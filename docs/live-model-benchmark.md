@@ -25,7 +25,9 @@ the effectiveness of automatic repair retries. All eight supervisors remained
 `BLOCKED` pending independent review, even after checks passed.
 
 Measured candidate code is commit `4879ca3`; the baseline is the preserved
-post-Prompt-1 source snapshot. The [data file](assets/benchmarks/live-model-2026-11-29.json)
+post-Prompt-1 source snapshot. Later commits align the configuration validator
+with the new skill format and publish these artifacts; they are not additional
+model measurements. The [data file](assets/benchmarks/live-model-2026-11-29.json)
 records exact source hashes, environment, protocol, every final-cohort result,
 the three earlier diagnostic runs, the failed configuration preflight, native
 loader results, and [actual patches](assets/benchmarks/patches). No model trial

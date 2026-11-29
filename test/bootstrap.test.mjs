@@ -1009,6 +1009,17 @@ test("full agent configuration validation accepts optional-index degraded mode",
   assert.match(result.stdout, /agent configuration validation passed/);
 });
 
+test("configuration validation still rejects generated skill drift", async () => {
+  const root = makeRepo("generated-skill-drift");
+  await runBootstrap(root);
+  fs.appendFileSync(path.join(root, ".agents", "skills", "start-task", "SKILL.md"), "\nUnexpected local edit\n");
+  const program = "import sys,json; from pathlib import Path; sys.path.insert(0,sys.argv[1]); from validate_agent_config import validate_skills; errors=[]; validate_skills(Path(sys.argv[2]),errors); print(json.dumps(errors))";
+  const result = spawnSync("python3", ["-B", "-c", program, path.resolve("assets/enterprise-ai-agent-os/.ai/scripts"), root], { encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  const errors = JSON.parse(result.stdout);
+  assert.deepEqual(errors, ["generated skill resource drift: .agents/skills/start-task/SKILL.md"]);
+});
+
 test("agent configuration validation rejects malformed and tagged YAML scalars", async () => {
   const root = makeRepo("invalid-yaml");
   await runBootstrap(root);
