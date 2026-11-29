@@ -1,53 +1,64 @@
-# AI Agent Kit
+<p align="center">
+  <img src="https://raw.githubusercontent.com/phamhungptithcm/SatsunicAIAgentKit/refs/heads/hunpeolabs/kit-2-0/docs/assets/readme/hero.png" alt="AI Agent Kit — From a coding request to a verified change." width="960">
+</p>
 
-**Give your coding agent a workflow that finishes with evidence.**
+<p align="center">
+  A workflow, memory, and verification layer for your coding agent.
+</p>
 
-AI Agent Kit helps an agent understand your repository, make a scoped change, run
-real checks, and pick up where it left off. It works alongside your coding agent
-and your existing test commands. A task is complete only when the required checks
-and review pass for the code being delivered.
+<p align="center">
+  <a href="https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/v2-release-checklist.md"><img src="https://img.shields.io/badge/2.0-preview-1d4ed8?style=flat-square" alt="Version 2.0 preview"></a>
+  <a href="https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/package.json"><img src="https://img.shields.io/badge/Node.js-20%2B-334155?style=flat-square" alt="Requires Node.js 20 or newer"></a>
+  <a href="https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/LICENSE"><img src="https://img.shields.io/badge/license-MIT-334155?style=flat-square" alt="MIT license"></a>
+</p>
 
-[Get started](#get-started) · [How it works](#how-verification-works) ·
-[Benchmarks](#measured-not-guessed) · [Documentation](#go-further)
+<p align="center">
+  <a href="#get-started">Get started</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#measured-results">Measured results</a> ·
+  <a href="#documentation">Documentation</a> ·
+  <a href="https://www.npmjs.com/package/@hunpeolabs/ai-agent-kit">npm</a>
+</p>
 
-> **2.0 preview.** This branch contains the next release candidate. Local validation
-> has passed; the full release matrix is still incomplete. The instructions below
-> use a package built from source. See the [release checklist](docs/v2-release-checklist.md)
-> before publishing or adopting it as a production control.
+---
 
-## Built for the repository you already have
+AI Agent Kit gives your coding agent a repeatable way to take a task from request
+to verified handoff. It finds the relevant code, remembers decisions across
+sessions, and runs your project's checks before accepting a change as complete.
+You keep your editor, agent, model, and test tools.
 
-Ask for a bug fix and the kit starts with the code. Ask for a new module and it
-keeps the surrounding architecture in view. Ask for a new project with a clear
-brief and it proceeds without a product questionnaire. Product discovery is
-available when you ask for it.
+- **Repository-aware.** Fix bugs, extend features, or add modules within the existing architecture.
+- **Verified handoffs.** Required checks and review are tied to the code being delivered.
+- **Resumable tasks.** Keep scope, decisions, and unfinished work across sessions.
 
-- **Keep the task moving.** One saved task holds the target, scope, acceptance
-  criteria, decisions, and verification history across sessions.
-- **Make “done” checkable.** A runner executes the required commands after the
-  worker exits. Failed checks feed a bounded repair loop; stale results cannot
-  approve a later edit.
-- **See what needs attention.** Status shows the selected workflow, running
-  checks, review state, and the next blocker.
-- **Keep control of delivery.** Review, commit, push, and release are separate
-  decisions. Passing a test does not grant permission to publish.
+> **Release status:** this README describes the **2.0 preview**, which is not yet
+> published to npm. Use the source installation below to try it. The published npm
+> version may have a different workflow. [Track release readiness →](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/v2-release-checklist.md)
 
 ## Get started
 
-You'll need Node.js 20 or newer, npm, Git, and a working coding-agent setup.
-Building this preview also needs Python 3. Native dependencies may need your
-platform's C/C++ build tools when a prebuilt binary is unavailable.
+**Requirements:** Node.js 20+, npm, Git, Python 3, and a configured coding agent.
+Native dependencies may also need your platform's C/C++ build tools.
+The examples use a POSIX shell, such as Bash, Zsh, or Git Bash on Windows.
 
-Build the package from a reviewed checkout:
+### 1. Build the preview
+
+Clone the 2.0 branch and create a local package:
 
 ```sh
-git clone https://github.com/phamhungptithcm/SatsunicAIAgentKit.git
+git clone --branch hunpeolabs/kit-2-0 --single-branch \
+  https://github.com/phamhungptithcm/SatsunicAIAgentKit.git
 cd SatsunicAIAgentKit
 npm ci
 npm pack
 ```
 
-Then install the resulting archive in the repository you want to work on:
+This creates `hunpeolabs-ai-agent-kit-2.0.0.tgz` in the kit directory.
+
+### 2. Add it to your project
+
+Open the repository you want your agent to work on. Replace the example paths
+with your project and the archive you just built:
 
 ```sh
 cd /path/to/your-project
@@ -55,26 +66,21 @@ npm install --save-dev /path/to/SatsunicAIAgentKit/hunpeolabs-ai-agent-kit-2.0.0
 npx --no-install ai-agent-kit doctor --format json
 ```
 
-Installation adds repository-local agent configuration and reports readiness.
-It preserves application source and does not start a task. To preview the import
-before installing, run `node bin/ai-agent-kit.mjs bootstrap --dry-run --agents codex
---target /path/to/your-project` from the kit checkout. If your package manager
-skips install scripts, run `npx --no-install ai-agent-kit bootstrap` explicitly.
+Installation sets up repository-local agent configuration and reports readiness.
+It preserves application source and waits for you to start a task. If your package
+manager skips install scripts, run `npx --no-install ai-agent-kit bootstrap`.
 
-Next, connect the project's actual verification commands:
+### 3. Connect your checks
 
 ```sh
 npx --no-install ai-agent-kit runtime policy install --id SETUP --detect
 ```
 
-Detection supports npm scripts and supported Maven projects. Inspect the detected
-commands before relying on them: a script called `test` can still be an empty test.
-If your project has no usable checks, [configure them first](docs/verification.md).
-An existing verification policy is preserved.
+The kit detects supported npm and Maven checks and preserves an existing policy.
+Review the selected commands: a script named `test` must actually test something.
+If checks are missing, [configure verification](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/verification.md) before running a task.
 
-## Your first task
-
-Describe the change and what success looks like:
+### 4. Give your agent a task
 
 ```sh
 npx --no-install ai-agent-kit work --id ACCOUNT-1 \
@@ -82,126 +88,134 @@ npx --no-install ai-agent-kit work --id ACCOUNT-1 \
   --acceptance "Missing accounts return 404; existing accounts behave as before"
 ```
 
-The kit resolves the target and returns a task handoff for your current agent.
-For a clear request in an existing repository, it asks no repository-type questions.
-If two possible targets would lead to different work, it asks once and saves the
-answer for that task.
-
-With a [configured worker](docs/verification.md#policy-and-evidence), add `--run`
-to let the foreground supervisor run the agent and check its changes:
+This creates a saved task and a handoff for your current agent. It does not launch
+a model by itself. Once you have [configured a worker](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/verification.md#policy-and-evidence),
+start the supervised run:
 
 ```sh
 npx --no-install ai-agent-kit work --id ACCOUNT-1 --run
 ```
 
-In another terminal, follow progress. After an interruption, resume the same task:
+The foreground supervisor runs the worker, executes the required checks, and
+reports the result or next blocker. It uses your existing host and model setup;
+a model subscription is not included. The default policy also requires
+independent review, which a trusted local reviewer can provide.
+
+**Follow progress** from another terminal, or **resume** after an interruption:
 
 ```sh
 npx --no-install ai-agent-kit status --id ACCOUNT-1 --watch
 npx --no-install ai-agent-kit work --id ACCOUNT-1 --hint "resume" --run
 ```
 
-The worker uses your existing host and model configuration. The kit does not
-include a model subscription or run as a background service. Independent review
-is required by the default policy; checks passing can leave a task waiting for
-review. A trusted local reviewer can provide it without a paid review service.
+## How it works
 
-For a different target, pass `--target /path/to/repository`. To explore a product
-idea explicitly, use `ai-agent-kit discover "Your product idea"`.
+A request becomes a saved task with a target, scope, and acceptance criteria.
+The worker makes the change. The supervisor then runs the project's required
+commands and binds their results to that exact code and task.
 
-## How verification works
-
-The pipeline lives in executable code. [`.ai/verification.json`](.ai/verification.json)
-defines this repository's required commands; the
-[managed runner](src/managed-runner.mjs) executes checks after each worker turn.
-It records results against the current source and task requirements.
-
-| When this happens | The kit does this |
+| At each step | What you can expect |
 | --- | --- |
-| The worker says “done” | Runs the required checks itself. |
-| A deterministic check fails | Returns diagnostics for another repair attempt, within the task budget. |
-| Code or requirements change | Invalidates old verification evidence. |
-| The same issue survives three substantive fixes | Stops for root-cause analysis. |
-| A tool, permission, or independent review is missing | Shows a blocker instead of counting it as a pass. |
-| A session ends | Keeps task decisions, attempt budgets, and pending validation for resume. |
+| **Find the target** | A clear existing-repository task starts with the code. Material ambiguity triggers one contextual question; its answer is saved. |
+| **Make the change** | A scoped workflow preserves the surrounding architecture and project contracts. |
+| **Run verification** | Failed checks return diagnostics for a bounded repair attempt. Missing tools or permissions remain visible blockers. |
+| **Review and hand off** | Completion requires current evidence and the configured review. Later edits invalidate old results. |
+| **Resume** | The same task keeps its decisions, attempt budget, and unfinished checks. |
 
-The trusted Stop hook and task-completion command use the same verification
-engine. [CI](.github/workflows/verification.yml) runs it too. Fast checks help during
-editing; they do not replace the full checks required for handoff or release.
+The pipeline is executable: [verification policy](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/.ai/verification.json) →
+[managed runner](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/src/managed-runner.mjs) →
+[CI workflow](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/.github/workflows/verification.yml). Supported Stop hooks and
+task-completion commands consult the same verification engine.
 
-**The enforcement boundary matters.** The host must trust and activate its hooks,
-and protect the installed verifier and Git control store from the writing agent.
-An unmanaged chat or arbitrary shell command is outside the supervisor's control.
-A Markdown rule alone cannot provide that protection. The
-[verification guide](docs/verification.md) explains setup, signed review, and limits.
+Enforcement depends on the host activating its hooks and protecting the verifier
+and control store from the writing agent. Unmanaged chats and arbitrary shell
+commands remain outside that boundary. Passing checks also does not grant
+permission to commit, push, or release. [Read the enforcement model →](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/verification.md)
 
-## Agents and projects
+## Fits the way you work
 
-The kit ships configuration adapters for Claude Code, Codex, GitHub Copilot,
-Cursor, Windsurf, Gemini CLI, Amazon Q, Junie, Cline, Devin, Aider, and Continue.
-Adapter availability does not mean every host supports the same hooks or has
-passed live integration testing. Check the [host matrix](docs/harness-test-matrix.md)
-when choosing an enforcement setup.
+**Existing projects.** Bug fixes, features, refactors, investigations, and reviews
+start with the relevant code. A new monorepo module keeps the surrounding contracts.
+A clear task requires no repository-type questionnaire.
 
-Routing tests cover existing Spring and React projects, monorepo modules,
-documentation and infrastructure repositories, starter scaffolds, empty targets,
-and unresolved paths. Installation files do not count as application code. The
-[workflow guide](docs/v2-workflows.md) covers explicit targets, corrections, and
-read-only investigation or review.
+**New projects.** A defined request can proceed from an empty target or starter
+scaffold. Product discovery is available explicitly with
+`ai-agent-kit discover "Your product idea"`.
 
-## Measured, not guessed
+**Different targets.** Add `--target /path/to/repository` to choose a repository.
+Status shows the detected target, evidence, selected workflow, and confirmation
+state. [See routing examples and corrections →](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/v2-workflows.md)
 
-The November 29, 2026 local snapshot checked seven engineering requests against
-an existing-source fixture. All seven selected the expected workflow with **zero
-repository-type questions**. The chart measures local routing overhead, without
-an LLM call; it is not a measure of agent coding speed.
+Configuration adapters are included for **Claude Code, Codex, GitHub Copilot,
+Cursor, Windsurf, Gemini CLI, Amazon Q, Junie, Cline, Devin, Aider, and Continue**.
+Hook support varies by host. Adapter availability is not live integration
+certification; the [host matrix](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/harness-test-matrix.md) records that distinction.
 
-![Local routing p95 latency for seven engineering requests; 30 samples per request.](docs/assets/benchmarks/routing-latency.svg)
+## Measured results
 
-The reference harness also caught **11 of 11 deliberately seeded regressions**
-across Node, React, Spring, and local security checks. These are known test cases,
-not a claim that every possible defect will be detected.
+The local snapshot below was recorded on **November 29, 2026**. Full data,
+environment details, and reproduction commands are in the
+[benchmark notes](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/benchmarks.md).
 
-![Seeded regressions caught: Node 5 of 5, React 1 of 1, Spring 3 of 3, local security 2 of 2.](docs/assets/benchmarks/regression-detection.svg)
+| Routing | Regression detection | Local verification |
+| :---: | :---: | :---: |
+| **7 / 7** expected workflows | **11 / 11** seeded defects caught | **19 / 19** handoff stages passed |
+| Zero repository-type questions in the fixture | Node, React, Spring, and local security references | Includes build and packed-install smoke |
 
-| Local audit result | Scope |
+### Fast local routing
+
+Seven requests, 30 samples each, against one existing-source fixture. These are
+local routing timings with warm filesystem caches and **no model call**.
+
+![Local routing p95 latency across seven engineering requests.](https://raw.githubusercontent.com/phamhungptithcm/SatsunicAIAgentKit/refs/heads/hunpeolabs/kit-2-0/docs/assets/benchmarks/routing-latency.svg)
+
+### Checks that catch known failures
+
+The reference harness introduces specific defects and verifies that its checks
+reject them. All 11 seeded regressions were detected; this is not exhaustive
+coverage or a clean dependency-advisory audit.
+
+![Seeded regressions detected: Node 5/5, React 1/1, Spring 3/3, local security 2/2.](https://raw.githubusercontent.com/phamhungptithcm/SatsunicAIAgentKit/refs/heads/hunpeolabs/kit-2-0/docs/assets/benchmarks/regression-detection.svg)
+
+The same recorded audit passed three upgrade paths and two additional packed-runtime
+smokes on macOS. Its full 45-row matrix had **16 passed, 1 unavailable, and 28 not
+run**. These dated results are not release approval. Model quality, token cost,
+and productivity gains have not yet been measured.
+
+## Need a hand?
+
+| If you see… | Try this |
 | --- | --- |
-| **19 / 19** required handoff stages passed | Includes tests, routing evaluations, Node reference checks, build, and packed-install smoke. |
-| **3 / 3** upgrade paths passed | 1.4.1, 1.7.1, and the earlier verification prototype; source, user content, policy, and history preserved. |
-| **2 / 2** additional packed-runtime smokes passed | The same archive on Node 20.20.2 and 24.22.3, on macOS. |
-| **45** harness obligations tracked | 16 passed, 1 unavailable, 28 not run in the recorded local matrix. |
+| No agent configuration after installation | Run `npx --no-install ai-agent-kit bootstrap` if install scripts were skipped. |
+| No usable verification commands | Add real project checks, then follow the [verification guide](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/verification.md). |
+| A task waiting for a worker or review | Configure the worker or trusted reviewer shown by status. Checks and review are separate requirements. |
+| The wrong target | Pass `--target /path/to/repository`; inspect the saved route with `status --id YOUR-TASK`. |
 
-These are dated snapshots, not live CI badges or release approval. Live host
-sessions, the full OS/Node matrix, model trials, and other release evidence remain
-open. No model-cost or productivity improvement has been measured.
-[Read the data, environment, and reproduction steps](docs/benchmarks.md).
+To inspect installation changes first, run the following from the kit checkout:
 
-## Go further
+```sh
+node bin/ai-agent-kit.mjs bootstrap --dry-run --agents codex --target /path/to/your-project
+```
 
-| You want to… | Start here |
+## Documentation
+
+| Guide | What it covers |
 | --- | --- |
-| Understand task routing and everyday workflows | [Developer workflow](docs/v2-workflows.md) |
-| Configure checks, supervision, and independent review | [Verification guide](docs/verification.md) |
-| Inspect status, delivery units, and metrics | [Status and delivery](docs/v2-status-delivery-metrics.md) |
-| Upgrade an existing installation | [2.0 migration guide](docs/v2-migration.md) |
-| Use advanced product, team, or specialist workflows | [Advanced kit](docs/advanced-kit.md) |
-| Review coverage and release gaps | [Harness matrix](docs/harness-test-matrix.md) · [Release checklist](docs/v2-release-checklist.md) |
+| [Developer workflow](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/v2-workflows.md) | Task routing, targets, corrections, and everyday use |
+| [Verification](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/verification.md) | Checks, worker setup, signed review, and enforcement limits |
+| [Status and delivery](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/v2-status-delivery-metrics.md) | Progress, delivery units, and metrics |
+| [Upgrade to 2.0](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/v2-migration.md) | Migration and preservation of existing installations |
+| [Advanced workflows](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/advanced-kit.md) | Product, team, and specialist workflows |
+| [Harness matrix](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/harness-test-matrix.md) | Coverage, host support, and outstanding validation |
+| [Release checklist](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/v2-release-checklist.md) | Requirements before publication |
 
 ## Contributing
 
-Run `npm ci` and `npm run check` from a checkout. The ordinary suite includes real
-Node workload checks and a clean packed-install smoke. `npm run syntax` checks
-JavaScript syntax; it is not semantic type checking.
+From a checkout, run `npm ci` and `npm run check`. The suite includes real Node
+workload checks, a build, and a clean packed-install smoke. For the broader audit,
+run `npm run harness:matrix -- --run --references` after preparing the
+[reference prerequisites](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/quality-coverage.md).
 
-Use `npm run harness:matrix -- --run --references` for the broader local audit.
-The React/browser, Spring/PostgreSQL, and security references have
-[additional prerequisites](docs/quality-coverage.md). `npm run release:readiness`
-reports the separate release decision and fails when required evidence is missing.
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for development conventions,
-[SECURITY.md](SECURITY.md) to report a vulnerability, and
-[CHANGELOG.md](CHANGELOG.md) for release history.
-
-## License
-
-[MIT](LICENSE).
+See the [contribution guide](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/CONTRIBUTING.md),
+[security policy](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/SECURITY.md), and [changelog](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/CHANGELOG.md).
+AI Agent Kit is released under the [MIT license](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/LICENSE).
