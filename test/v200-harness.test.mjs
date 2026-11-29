@@ -77,7 +77,9 @@ test("matrix rejects omitted, duplicated and missing tests, platforms and hosts"
 });
 
 test("CI preserves canonical obligations and accepts only unconditional required release extensions", t => {
-  const root = fixture(t), canonical = detectNpmPipeline(root);
+  const root = fixture(t);
+  fs.copyFileSync(path.join(source, "package.json"), path.join(root, "package.json"));
+  const canonical = JSON.parse(fs.readFileSync(path.join(source, ".ai/verification.json")));
   writePolicy(root, canonical); assert.doesNotThrow(() => assertCanonicalCiPolicy(root));
   const extra = { ...canonical.checks[0], id: "release-host-codex", tier: "release", commit: false };
   writePolicy(root, { ...canonical, checks: [...canonical.checks, extra] });
@@ -88,6 +90,33 @@ test("CI preserves canonical obligations and accepts only unconditional required
     { ...canonical, checks: [{ ...canonical.checks[0], required: false }, ...canonical.checks.slice(1)] },
     ...[{ required: false }, { tier: "handoff" }, { triggers: { paths: ["never/**"] } }].map(change => ({ ...canonical, checks: [...canonical.checks, { ...extra, ...change }] }))
   ]) { writePolicy(root, bad); assert.throws(() => assertCanonicalCiPolicy(root), /canonical/); }
+});
+
+test("CI requires v2 handoff checks independently of the unchanged baseline command", t => {
+  const root = fixture(t);
+  const manifest = JSON.parse(fs.readFileSync(path.join(source, "package.json")));
+  const policy = JSON.parse(fs.readFileSync(path.join(source, ".ai/verification.json")));
+  const writeManifest = value => fs.writeFileSync(path.join(root, "package.json"), JSON.stringify(value));
+  writeManifest(manifest);
+  const baseline = detectNpmPipeline(root).checks;
+  assert.ok(baseline.some(check => check.id === "typecheck"));
+  assert.equal(manifest.scripts.typecheck, "node scripts/typecheck.mjs");
+  writePolicy(root, policy);
+  assert.doesNotThrow(() => assertCanonicalCiPolicy(root));
+  for (const name of ["harness:inventory", "eval:developer", "quality:node"]) {
+    const id = name.replaceAll(":", "-");
+    assert.ok(!baseline.some(check => check.id === id), `${name} must be enforced separately`);
+    for (const change of [null, { required: false }, { tier: "release" }, { triggers: { paths: ["never/**"] } }, { args: ["run", "test"] }]) {
+      const checks = policy.checks.flatMap(check => check.id !== id ? [check] : change ? [{ ...check, ...change }] : []);
+      writePolicy(root, { ...policy, checks });
+      assert.throws(() => assertCanonicalCiPolicy(root), /canonical/, `${name} must not be omitted or weakened`);
+    }
+    writePolicy(root, policy);
+    const scripts = { ...manifest.scripts }; delete scripts[name];
+    writeManifest({ ...manifest, scripts });
+    assert.throws(() => assertCanonicalCiPolicy(root), /canonical CI extension script/);
+    writeManifest(manifest);
+  }
 });
 
 test("public release gate rejects missing authority even if a hand-authored matrix says passed", t => {
@@ -155,7 +184,8 @@ test("frozen archive rejects drift and substituted bytes even with a recomputed 
 test("real green handoff and release checks cannot replace missing matrix evidence or signed review", t => {
   const root = fixture(t);
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json")));
-  pkg.scripts = Object.fromEntries(["test", "check:release", "quality:node", "quality:react", "quality:spring", "quality:security"].map(name => [name, "node check.mjs"]));
+  pkg.scripts = Object.fromEntries(["test", "check:release", "harness:inventory", "eval:developer", "quality:node", "quality:react", "quality:spring", "quality:security"].map(name => [name, "node check.mjs"]));
+  pkg.scripts.check = "npm test && npm run harness:inventory && npm run eval:developer && npm run quality:node";
   fs.writeFileSync(path.join(root, "package.json"), JSON.stringify(pkg));
   fs.writeFileSync(path.join(root, "check.mjs"), "import assert from 'node:assert/strict'; assert.equal(2+3,5);\n");
   fs.mkdirSync(path.join(root, "test"));

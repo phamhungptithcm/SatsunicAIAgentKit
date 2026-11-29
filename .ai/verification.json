@@ -31,7 +31,7 @@
       "tool_version": "npm; package-lock.json pins dependencies"
     },
     {
-      "id": "syntax",
+      "id": "typecheck",
       "tier": "fast",
       "kind": "static",
       "required": true,
@@ -40,7 +40,7 @@
       "command": "npm",
       "args": [
         "run",
-        "syntax"
+        "typecheck"
       ],
       "timeout_ms": 600000,
       "tool_version": "npm; package-lock.json pins dependencies"
