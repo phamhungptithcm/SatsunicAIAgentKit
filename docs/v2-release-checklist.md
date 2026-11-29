@@ -35,7 +35,9 @@ handoff success alone cannot reach the publish step. Use
   requirements; writer and reviewer cannot be the same authority.
 - Remote CI and protection configured for the candidate. The local workflow
   intentionally rejects changed baseline verification scripts pending independent
-  policy review; the 2.0 script changes need that review, not a silent bypass.
+  policy review. Baseline package scripts are preserved; additional 2.0 checks
+  remain mandatory as separate candidate-bound CI handoff stages. Changes to
+  verification policy still need independent review.
 - Supported Linux/Windows and live agent-host validation. Conformance fixtures
   and macOS Node runtime smoke do not establish these environments.
 - Authorized live dependency advisory analysis and applicable native security

@@ -260,6 +260,14 @@ exit status and handoff. The open desktop conversation is not retroactively wrap
 Repository CI invokes `scripts/ci-verification.mjs` in the existing Node 20/24 jobs
 and the new `required-suite` job. It rejects a policy missing canonical npm stages,
 executes real checks through `runVerification`, and writes candidate-bound JSON.
+The baseline `check` and `typecheck` package scripts remain unchanged so the PR
+baseline guard can compare them exactly. The `syntax` alias remains available;
+`typecheck` still runs the same JavaScript syntax validator. CI additionally
+requires `harness:inventory`, `eval:developer`, and `quality:node` as separate,
+unconditional handoff checks in `.ai/verification.json`. The CI policy validator
+rejects their removal, weakening, or deferral to release scope. Run
+`node scripts/ci-verification.mjs` to exercise the complete handoff suite;
+`npm run check` runs the preserved baseline suite.
 CI reports executable checks only; it does not fabricate independent signed review.
 Merge protection must require checks and independent review on the remote host.
 Candidate-editable workflow/test implementations still need a protected baseline

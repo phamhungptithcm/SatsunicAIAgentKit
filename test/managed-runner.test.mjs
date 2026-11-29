@@ -129,7 +129,10 @@ test("npm detection preserves real suite stages and never replaces established p
 test("CI executes the same candidate-bound policy and rejects deleted stages", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "aak-ci-")); execFileSync("git", ["init", "-q"], { cwd: root });
   fs.writeFileSync(path.join(root, ".gitignore"), ".ai-agent-kit/\n");
-  fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ scripts: { test: "node check.mjs" } }));
+  fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ scripts: {
+    check: "npm test && npm run harness:inventory && npm run eval:developer && npm run quality:node",
+    test: "node check.mjs", "harness:inventory": "node check.mjs", "eval:developer": "node check.mjs", "quality:node": "node check.mjs"
+  } }));
   fs.writeFileSync(path.join(root, "package-lock.json"), "{}");
   fs.writeFileSync(path.join(root, "check.mjs"), "import fs from 'node:fs';fs.writeFileSync('.ai-agent-kit/ci-ran','actual execution');");
   installDetectedPipeline({ target: root });
