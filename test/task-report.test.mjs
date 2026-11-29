@@ -115,12 +115,12 @@ function advanceToReviewReady(root, id = "TASK-REPORT") {
     limitations: []
   })}\n`);
   recordFinalReview({ target: root, id, file: reviewFile });
-  transitionTask({
+  assert.throws(() => transitionTask({
     target: root,
     id,
     to: "REVIEW_READY",
     evidence: { tests: "passed", independent_verifier: "passed", final_review: "passed" }
-  });
+  }), /Completion blocked/);
 }
 
 function passDefaultChecks(root, id = "TASK-REPORT") {

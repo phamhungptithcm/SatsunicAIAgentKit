@@ -1,0 +1,169 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawnSync, execFileSync } from "node:child_process";
+import test from "node:test";
+import { loadHarnessMatrix, validateHarnessMatrix } from "../scripts/harness/catalog.mjs";
+import { assertCanonicalCiPolicy } from "../scripts/harness/ci-policy.mjs";
+import { detectNpmPipeline } from "../src/pipeline-policy.mjs";
+import crypto from "node:crypto";
+import { assertFrozenArchive } from "../scripts/harness/frozen-archive.mjs";
+import { createTask } from "../src/governed-runtime.mjs";
+import { installVerificationPolicy, runVerification } from "../src/verification.mjs";
+import { deliveryCandidate, runDeliveryCheck } from "../src/delivery-evidence.mjs";
+import { parseNodeReferenceProcess } from "../scripts/reference/node.mjs";
+import { releaseReadiness } from "../scripts/release-readiness.mjs";
+const source = path.resolve(import.meta.dirname, "..");
+function fixture(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "aak-harness-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  execFileSync("git", ["init", "-q"], { cwd: root });
+  fs.mkdirSync(path.join(root, ".ai"));
+  fs.writeFileSync(path.join(root, ".gitignore"), ".ai-agent-kit/\n");
+  fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ name: "fixture", version: "1.0.0", scripts: { test: "node --test", "check:release": "node --test" } }));
+  fs.writeFileSync(path.join(root, "package-lock.json"), '{"lockfileVersion":3}');
+  return root;
+}
+function writePolicy(root, policy) { fs.writeFileSync(path.join(root, ".ai/verification.json"), JSON.stringify(policy)); }
+
+test("harness inventory covers every existing suite, supported platform and registered host", () => {
+  const result = validateHarnessMatrix(source);
+  assert.equal(result.status, "PASSED");
+  assert.equal(result.mapped_test_files, fs.readdirSync(path.join(source, "test")).filter(file => file.endsWith(".test.mjs")).length);
+  assert.equal(loadHarnessMatrix().rows.filter(row => row.id.startsWith("platform-")).length, 9);
+  assert.equal(loadHarnessMatrix().rows.filter(row => row.id.startsWith("host-")).length, 12);
+});
+
+test("matrix rejects omitted, duplicated and missing tests, platforms and hosts", () => {
+  const catalog = loadHarnessMatrix();
+  for (const changed of [
+    { ...catalog, rows: catalog.rows.filter(row => row.id !== "tests-verification") },
+    { ...catalog, rows: [...catalog.rows, catalog.rows[0]] },
+    { ...catalog, rows: catalog.rows.filter(row => row.id !== "platform-win32-node22") },
+    { ...catalog, rows: catalog.rows.filter(row => row.id !== "host-codex") },
+    { ...catalog, rows: [...catalog.rows, { id: "missing-suite", level: "LOCAL_BEHAVIOR", area: "test", check_id: "test", expectation: "pass", files: ["test/not-real.test.mjs"] }] }
+  ]) assert.throws(() => validateHarnessMatrix(source, changed));
+});
+
+test("CI preserves canonical obligations and accepts only unconditional required release extensions", t => {
+  const root = fixture(t), canonical = detectNpmPipeline(root);
+  writePolicy(root, canonical); assert.doesNotThrow(() => assertCanonicalCiPolicy(root));
+  const extra = { ...canonical.checks[0], id: "release-host-codex", tier: "release", commit: false };
+  writePolicy(root, { ...canonical, checks: [...canonical.checks, extra] });
+  assert.doesNotThrow(() => assertCanonicalCiPolicy(root));
+  for (const bad of [
+    { ...canonical, review_required: false },
+    { ...canonical, checks: canonical.checks.slice(1) },
+    { ...canonical, checks: [{ ...canonical.checks[0], required: false }, ...canonical.checks.slice(1)] },
+    ...[{ required: false }, { tier: "handoff" }, { triggers: { paths: ["never/**"] } }].map(change => ({ ...canonical, checks: [...canonical.checks, { ...extra, ...change }] }))
+  ]) { writePolicy(root, bad); assert.throws(() => assertCanonicalCiPolicy(root), /canonical/); }
+});
+
+test("public release gate rejects missing authority even if a hand-authored matrix says passed", t => {
+  const root = fixture(t);
+  fs.mkdirSync(path.join(root, ".ai-agent-kit/harness"), { recursive: true });
+  fs.writeFileSync(path.join(root, ".ai-agent-kit/harness/matrix-report.json"), JSON.stringify({ status: "PASSED", release_status: "PASSED" }));
+  const before = fs.readFileSync(path.join(root, "package.json"));
+  const result = spawnSync(process.execPath, [path.join(source, "scripts/release-readiness.mjs"), "--archive"], { cwd: root, encoding: "utf8" });
+  assert.equal(result.status, 1, result.stderr);
+  const report = JSON.parse(result.stdout);
+  assert.equal(report.status, "BLOCKED");
+  assert.match(report.blockers.join(" "), /release pipeline/);
+  assert.deepEqual(fs.readFileSync(path.join(root, "package.json")), before);
+  assert.equal(releaseReadiness({ target: root }).status, "BLOCKED");
+});
+
+test("publish path runs release scope and both readiness gates before npm publication", () => {
+  const workflow = fs.readFileSync(path.join(source, ".github/workflows/npm-publish.yml"), "utf8");
+  const publishJob = workflow.slice(workflow.indexOf("  publish:"));
+  const commands = ["node scripts/ci-verification.mjs --tier release", "node scripts/release-readiness.mjs\n", "node scripts/freeze-release-candidate.mjs", "node scripts/release-readiness.mjs --archive", "npm publish .ai-agent-kit/release-candidate/package.tgz"];
+  let position = -1;
+  for (const command of commands) { const next = publishJob.indexOf(command); assert.ok(next > position, `Missing or out-of-order gate: ${command}`); position = next; }
+  assert.doesNotMatch(publishJob, /continue-on-error/);
+  assert.match(workflow, /node-version: \[20, 22, 24\]/);
+});
+
+test("actual local security finding remains failed when advisory lookup is unavailable", t => {
+  const root = fixture(t);
+  fs.writeFileSync(path.join(root, "unsafe.mjs"), "export function unsafe(source) { return eval(source); }\n");
+  const output = path.join(root, ".ai-agent-kit/security");
+  const result = spawnSync(process.execPath, [path.join(source, "scripts/reference/security.mjs"), "--target", root], { cwd: root, encoding: "utf8", env: { ...process.env, AAK_REFERENCE_OUTPUT: output }, timeout: 30000 });
+  assert.equal(result.status, 1);
+  const report = JSON.parse(fs.readFileSync(path.join(output, "security-reference.json")));
+  // Tool absence is explicit in environments without optional reference dependencies.
+  if (!fs.existsSync(path.join(source, "test/reference-security/node_modules/eslint/lib/api.js"))) {
+    assert.equal(report.status, "UNAVAILABLE"); return;
+  }
+  assert.equal(report.local_status, "FAILED");
+  assert.equal(report.advisory_status, "UNAVAILABLE");
+  assert.equal(report.status, "FAILED");
+  assert.ok(report.findings.some(finding => finding.rule === "security/detect-eval-with-expression"));
+});
+
+test("frozen archive rejects drift and substituted bytes even with a recomputed manifest hash", t => {
+  const root = fixture(t);
+  const directory = path.join(root, ".ai-agent-kit/release-candidate");
+  fs.mkdirSync(directory, { recursive: true });
+  const packed = spawnSync(process.platform === "win32" ? "npm.cmd" : "npm", ["pack", "--ignore-scripts", "--json", "--pack-destination", directory], { cwd: root, encoding: "utf8", env: { ...process.env, npm_config_cache: path.join(root, ".ai-agent-kit/cache") }, timeout: 30000 });
+  assert.equal(packed.status, 0, packed.stderr);
+  fs.renameSync(path.join(directory, JSON.parse(packed.stdout)[0].filename), path.join(directory, "package.tgz"));
+  const archive = path.join(directory, "package.tgz"), file = path.join(directory, "manifest.json");
+  const manifest = { schema_version: 2, package_name: "fixture", version: "1.0.0", archive: "package.tgz", candidate: deliveryCandidate(root), sha256: crypto.createHash("sha256").update(fs.readFileSync(archive)).digest("hex") };
+  fs.writeFileSync(file, JSON.stringify(manifest));
+  assert.equal(assertFrozenArchive(root).status, "PASSED");
+  fs.writeFileSync(path.join(root, "new-source.mjs"), "export const changed = true;\n");
+  assert.throws(() => assertFrozenArchive(root), /stale/);
+  fs.rmSync(path.join(root, "new-source.mjs"));
+  fs.writeFileSync(archive, "substituted package");
+  assert.throws(() => assertFrozenArchive(root), /altered/);
+  manifest.sha256 = crypto.createHash("sha256").update(fs.readFileSync(archive)).digest("hex");
+  fs.writeFileSync(file, JSON.stringify(manifest));
+  assert.throws(() => assertFrozenArchive(root), /do not match/);
+});
+
+test("real green handoff and release checks cannot replace missing matrix evidence or signed review", t => {
+  const root = fixture(t);
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json")));
+  pkg.scripts = Object.fromEntries(["test", "check:release", "quality:node", "quality:react", "quality:spring", "quality:security"].map(name => [name, "node check.mjs"]));
+  fs.writeFileSync(path.join(root, "package.json"), JSON.stringify(pkg));
+  fs.writeFileSync(path.join(root, "check.mjs"), "import assert from 'node:assert/strict'; assert.equal(2+3,5);\n");
+  fs.mkdirSync(path.join(root, "test"));
+  // Inventory placeholders exist only in this disposable gate fixture, never as
+  // substitute coverage/evidence for the real release candidate.
+  for (const file of loadHarnessMatrix().rows.flatMap(row => row.files ?? [])) fs.writeFileSync(path.join(root, file), "// Gate fixture inventory\n");
+  writePolicy(root, detectNpmPipeline(root));
+  createTask({ target: root, id: "CI-VERIFICATION", goal: "Exercise release boundary", acceptanceCriteria: ["Release cannot use handoff or unsigned claims"], orchestrate: false });
+  installVerificationPolicy({ target: root });
+  assert.equal(runVerification({ target: root, id: "CI-VERIFICATION", tier: "handoff" }).status, "PASSED");
+  const handoff = releaseReadiness({ target: root });
+  assert.equal(handoff.status, "BLOCKED");
+  assert.ok(handoff.blockers.some(reason => reason.includes("release pipeline")));
+  assert.equal(runVerification({ target: root, id: "CI-VERIFICATION", tier: "release" }).status, "PASSED");
+  const release = releaseReadiness({ target: root });
+  assert.equal(release.status, "BLOCKED");
+  assert.ok(release.blockers.some(reason => reason.includes("independently signed review")));
+  for (const row of loadHarnessMatrix().rows.filter(row => row.level === "EXTERNAL_REQUIRED")) assert.ok(release.blockers.some(reason => reason.startsWith(row.id + ":")), row.id);
+});
+
+test("check deleting its task requirements records STALE even when the subprocess exits zero", t => {
+  const root = fixture(t);
+  fs.writeFileSync(path.join(root, "check.mjs"), "import fs from 'node:fs'; fs.unlinkSync('.ai-agent-kit/runtime/tasks/DELETE-REQUIREMENTS.json');\n");
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json")));
+  pkg.scripts = { test: "node check.mjs" };
+  fs.writeFileSync(path.join(root, "package.json"), JSON.stringify(pkg));
+  writePolicy(root, detectNpmPipeline(root));
+  createTask({ target: root, id: "DELETE-REQUIREMENTS", goal: "Protect requirements", acceptanceCriteria: ["Deleted requirements cannot produce passing evidence"], orchestrate: false });
+  installVerificationPolicy({ target: root });
+  const receipt = runDeliveryCheck({ target: root, id: "DELETE-REQUIREMENTS", check: "test", command: "npm", args: ["run", "test"], authorized: true });
+  assert.equal(receipt.exit_code, 0);
+  assert.equal(receipt.candidate_unchanged, false);
+  assert.equal(receipt.status, "STALE");
+});
+
+test("Node reference preserves unavailable environments and rejects malformed or contradictory subprocess output", () => {
+  assert.throws(() => parseNodeReferenceProcess({ status: 1, stdout: JSON.stringify({ status: "UNAVAILABLE", reason: "listen EPERM" }) }), error => error.unavailable === true && /EPERM/.test(error.message));
+  assert.throws(() => parseNodeReferenceProcess({ status: 1, stdout: "", stderr: "listen denied" }), /invalid JSON.*listen denied/);
+  assert.throws(() => parseNodeReferenceProcess({ status: 1, stdout: JSON.stringify({ status: "PASSED", violations: [] }) }), /inconsistent/);
+  assert.equal(parseNodeReferenceProcess({ status: 1, stdout: JSON.stringify({ status: "FAILED", violations: ["seeded-regression"] }) }).status, "FAILED");
+});

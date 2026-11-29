@@ -31,6 +31,7 @@ jobs:
       matrix:
         node-version:
           - 20
+          - 22
           - 24
     steps:
       - name: Check out repository
@@ -46,16 +47,18 @@ jobs:
         run: npm ci
 
       - name: Run package checks
-        run: npm run check
+        run: node scripts/ci-verification.mjs
 
       - name: Verify package contents
         run: npm run release:dry-run
 
   cross-platform-smoke:
-    name: Smoke on ${{ matrix.os }}
+    name: Smoke on ${{ matrix.os }} / Node ${{ matrix.node-version }}
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
+        node-version: [20, 22, 24]
         os:
           - macos-latest
           - windows-latest
@@ -66,7 +69,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: 24
+          node-version: ${{ matrix.node-version }}
           cache: npm
 
       - name: Install dependencies
@@ -125,8 +128,17 @@ jobs:
             exit 1
           fi
 
+      - name: Execute all release obligations
+        run: node scripts/ci-verification.mjs --tier release
+
+      - name: Require signed review and full release matrix
+        run: node scripts/release-readiness.mjs
+
       - name: Freeze the exact release artifact
         run: node scripts/freeze-release-candidate.mjs
+
+      - name: Recheck release evidence and frozen candidate identity
+        run: node scripts/release-readiness.mjs --archive
 
       - name: Publish the frozen package
         run: npm publish .ai-agent-kit/release-candidate/package.tgz --access public --provenance

@@ -1,3 +1,5 @@
+import { installVerificationPolicy } from "../src/verification.mjs";
+import { writeDeliveryJson } from "../src/delivery-evidence.mjs";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -15,7 +17,7 @@ import { buildProofReplay } from "../src/proof-replay.mjs";
 import { recordCriterionStatus, recordQualityCheck } from "../src/task-report.mjs";
 import { briefHash, inspectTeamContext } from "../src/team-context.mjs";
 import { cancelTeamRun, dispatchTeamAssignment, ingestTeamResult } from "../src/team-executor.mjs";
-import { inspectTeam, startTeam } from "../src/team-orchestrator.mjs";
+import { inspectTeam, startTeam, planTeam } from "../src/team-orchestrator.mjs";
 import { deliveryDigest, deliveryInput, runDeliveryCheck } from "../src/delivery-evidence.mjs";
 import { createEd25519TeamIdentity, createSignedTeamAction, generateTeamSigningKeyPair } from "../src/team-control-contract.mjs";
 import { withTeamControlStore } from "../src/team-control-store.mjs";
@@ -40,6 +42,9 @@ function writeReview(root, id, authenticated = false) {
   const file = path.join(root, "review-input.json");
   const input = { schema_version: 1, task_id: id, status: "PASSED", dimensions, findings: [], residual_risks: [], limitations: [] };
   if (authenticated) {
+    writeDeliveryJson(root, ".ai/verification.json", { schema_version: 1, review_required: true, checks: [{ id: "fixture-content", kind: "test", required: true, commit: true, parser: "exit", command: process.execPath, args: ["-e", "require('node:assert/strict').match(require('node:fs').readFileSync('README.md','utf8'), /coupling fixture/)"], timeout_ms: 120000, tool_version: process.version }] });
+    git(root, "add", ".ai/verification.json"); git(root, "commit", "-qm", "configure fixture verification");
+    installVerificationPolicy({ target: root });
     const receipt = runDeliveryCheck({ target: root, id, check: "fixture-content", command: process.execPath, args: ["-e", "require('node:assert/strict').match(require('node:fs').readFileSync('README.md','utf8'), /coupling fixture/)"], authorized: true });
     const signer = (principal, roles, capabilities) => {
       const key = generateTeamSigningKeyPair({ keyId: principal });
@@ -81,6 +86,7 @@ test("skill routing and compiled context are bound into team dispatch provenance
   const logs = [];
   assert.equal(await main(["runtime", "task", "create", "--target", root, "--id", "ROUTED", "--goal", "Fix checkout bug", "--path", "src/**", "--routing-config", ".ai/config/skill-routing.json"], { log: (value) => logs.push(value) }), 0);
   const compiled = compileContext({ target: root, id: "ROUTED", budget: 100000 });
+  planTeam({ target: root, id: "ROUTED" });
   const started = startTeam({ target: root, id: "ROUTED", adapter: "codex" });
   assert.equal(started.planning.skill_routing.route_id, "fix-bug");
   assert.equal(started.planning.execution_context.content_hash, compiled.pack.contentHash);
@@ -96,13 +102,13 @@ test("proof and passport use the same fail-closed production readiness contract"
   const task = createTask({ target: root, id: "FAIL-CLOSED", goal: "Exercise degraded planner", acceptanceCriteria: ["Required behavior is verified"], approvalHash: approval, tools: ["read"], paths: ["src/**"] });
   fs.unlinkSync(path.join(runtime, "teams"));
   advance(root, task.id, approval, task.capability_hash); writeReview(root, task.id);
-  transitionTask({ target: root, id: task.id, to: "REVIEW_READY", evidence: { tests: "passed", independent_verifier: "passed", final_review: "passed" } });
+  assert.throws(() => transitionTask({ target: root, id: task.id, to: "REVIEW_READY", evidence: { tests: "passed", independent_verifier: "passed", final_review: "passed" } }), /Completion blocked/);
   const proof = buildProofReplay({ target: root, id: task.id });
   assert.equal(task.orchestration.status, "DEGRADED"); assert.equal(proof.readiness.status, "NOT_READY");
   assert.ok(proof.readiness.blockers.some((item) => item.includes("orchestration is DEGRADED")));
   assert.ok(proof.readiness.blockers.some((item) => item.includes("Acceptance criteria")));
   assert.ok(proof.readiness.blockers.some((item) => item.includes("quality gate tests")));
-  assert.throws(() => transitionTask({ target: root, id: task.id, to: "RELEASED", evidence: { release_reference: "fixture://release" } }), /release requires READY/);
+  assert.throws(() => transitionTask({ target: root, id: task.id, to: "RELEASED", evidence: { release_reference: "fixture://release" } }), /invalid transition|Completion blocked|release requires READY/);
   const key = generatePassportKey({ target: root, keyId: "maintainer" });
   assert.throws(() => issueChangePassport({ target: root, id: task.id, keyId: "maintainer", privateKey: key.private_key, apply: true }), /READY proof/);
 });
@@ -115,7 +121,9 @@ test("real READY proof can issue and verify a change passport", () => {
   advance(root, task.id, approval, task.capability_hash);
   recordCriterionStatus({ target: root, id: task.id, criterion: 1, status: "VERIFIED", source: "fixture://criterion" });
   for (const gate of ["lint", "typecheck", "tests", "build", "security"]) recordQualityCheck({ target: root, id: task.id, gate, status: "PASSED", source: `fixture://${gate}`, exitCode: 0 });
-  writeReview(root, task.id, true); transitionTask({ target: root, id: task.id, to: "REVIEW_READY", evidence: { tests: "passed", independent_verifier: "passed", final_review: "passed" } });
+  writeReview(root, task.id, true);
+  for (const gate of ["lint", "typecheck", "tests", "build", "security"]) recordQualityCheck({ target: root, id: task.id, gate, status: "PASSED", source: `fixture://${gate}`, exitCode: 0 });
+  transitionTask({ target: root, id: task.id, to: "REVIEW_READY", evidence: { tests: "passed", independent_verifier: "passed", final_review: "passed" } });
   const proof = buildProofReplay({ target: root, id: task.id }); assert.equal(proof.readiness.status, "READY");
   const issued = issueChangePassport({ target: root, id: task.id, keyId: "maintainer", privateKey: key.private_key, apply: true });
   assert.equal(verifyChangePassport({ target: root, file: issued.file }).status, "VERIFIED");

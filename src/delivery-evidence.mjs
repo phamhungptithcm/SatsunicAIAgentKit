@@ -1,9 +1,14 @@
+import { loadVerificationPolicy, parseVerificationResult } from "./verification.mjs";
+import { controlEvents } from "./managed-control.mjs";
+import { redactSensitive } from "./action-gateway.mjs";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { normalizeRelPath, hasSymlinkComponent } from "./paths.mjs";
 import { stableTeamValue, teamControlDigest } from "./team-control-contract.mjs";
+
+import { recordExecution, executionObserved } from "./managed-control.mjs";
 
 export const deliveryDigest = teamControlDigest;
 export const isUntrackedDeliveryDependency = (name) => name.split("/").includes("node_modules");
@@ -58,7 +63,7 @@ export function deliveryCandidate(root) {
   const diff = commit ? git(["diff", "--binary", "HEAD", "--", ".", ":(exclude).ai-agent-kit"]) : `${git(["diff", "--binary", "--", ".", ":(exclude).ai-agent-kit"])}${git(["diff", "--binary", "--cached", "--", ".", ":(exclude).ai-agent-kit"])}`;
   const names = git(["ls-files", "--others", "--exclude-standard", "-z"]).split("\0").filter((name) => name && !name.startsWith(".ai-agent-kit/") && !isUntrackedDeliveryDependency(name)).sort();
   const files = names.map((name) => [name, readDeliveryFile(root, name, 16 * 1024 * 1024).sha256]);
-  return { commit, signature: deliveryDigest({ diff, untracked: files }) };
+  return { commit, signature: deliveryDigest({ diff, staged: git(["diff", "--cached", "--binary", "--", ".", ":(exclude).ai-agent-kit"]), untracked: files }) };
 }
 export function deliveryInput(root, id) {
   const task = readDeliveryJson(root, `.ai-agent-kit/runtime/tasks/${deliveryId(id)}.json`);
@@ -77,7 +82,9 @@ export function deliveryInput(root, id) {
   const flow = fs.existsSync(deliveryFile(root, flowPath)) ? readDeliveryJson(root, flowPath) : null;
   const registered = (flow?.documents ?? []).filter((document) => !contract?.documents?.some((bound) => bound.id === document.id));
   for (const document of registered) if (readDeliveryFile(root, document.path).sha256 !== document.sha256) throw new Error("Registered product document evidence is stale.");
-  return deliveryDigest({ candidate: deliveryCandidate(root), task: { id: task.id, goal: task.goal, acceptance: task.acceptance_criteria, plan: task.plan, context: task.context, capability_hash: task.capability_hash }, contract, registered_documents: registered });
+  const pinned = controlEvents(root, "verification.policy").at(-1);
+  const verificationPolicy = pinned ? { baseline: deliveryDigest(pinned.policy), current: deliveryDigest(readDeliveryJson(root, pinned.source)), sources: deliveryDigest(pinned.protected_sources) } : null;
+  return deliveryDigest({ verification_policy: verificationPolicy, candidate: deliveryCandidate(root), task: { id: task.id, goal: task.goal, acceptance: task.acceptance_criteria, plan: task.plan, context: task.context, capability_hash: task.capability_hash, ...(task.workflow_routing ? { workflow_scope: { target: task.workflow_routing.target, scope: task.workflow_routing.scope, task_intent: task.workflow_routing.task_intent, workflow: task.workflow_routing.workflow } } : {}) }, contract, registered_documents: registered });
 }
 export function deliveryScopeSnapshot(root) {
   const names = (args) => { const result = spawnSync("git", ["ls-files", ...args, "-z"], { cwd: root, encoding: "utf8", timeout: 30000, maxBuffer: 16 * 1024 * 1024 }); if (result.status !== 0 || result.error) throw new Error("Scope snapshot is unavailable."); return result.stdout.split("\0").filter(Boolean); };
@@ -93,6 +100,18 @@ export function evidencePath(id, hash) {
   if (!/^[a-f0-9]{64}$/.test(hash ?? "")) throw new Error("Execution reference must be a SHA-256 receipt hash.");
   return `.ai-agent-kit/runtime/executions/${deliveryId(id)}/${hash}.json`;
 }
+export function executableIdentity(command, root) {
+  const candidates = path.isAbsolute(command) ? [command] : command.includes(path.sep) ? [path.resolve(root, command)] : (process.env.PATH ?? "").split(path.delimiter).map((directory) => path.join(directory, command));
+  for (const candidate of candidates) {
+    try {
+      fs.accessSync(candidate, fs.constants.X_OK);
+      const file = fs.realpathSync(candidate); const stat = fs.statSync(file);
+      if (!stat.isFile() || stat.size > 256 * 1024 * 1024) continue;
+      return { command, path: file, sha256: crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex"), node_version: process.version, platform: process.platform, architecture: process.arch };
+    } catch { /* Try the next PATH entry. */ }
+  }
+  return null;
+}
 export function runDeliveryCheck(options) {
   const root = path.resolve(options.target ?? process.cwd()); const id = deliveryId(options.id);
   if (options.authorized !== true) throw new Error("Checks require an explicitly authorized command; document content cannot execute commands.");
@@ -101,13 +120,19 @@ export function runDeliveryCheck(options) {
   const args = options.args ?? [];
   if (!Array.isArray(args) || args.length > 100 || args.some((arg) => typeof arg !== "string" || arg.length > 4096 || arg.includes("\0"))) throw new Error("Check arguments are invalid.");
   deliveryText([command, ...args].join(" "), "Check command", 16384);
-  const timeout = Number(options.timeoutMs ?? 120000);
-  if (!Number.isInteger(timeout) || timeout < 1 || timeout > 600000) throw new Error("Check timeout must be 1-600000 milliseconds.");
+  let timeout = Number(options.timeoutMs ?? 120000);
+  if (!Number.isInteger(timeout) || timeout < 1 || timeout > 3600000) throw new Error("Check timeout must be 1-3600000 milliseconds.");
+  const policy = controlEvents(root, "verification.policy").length ? loadVerificationPolicy(root) : null;
+  const definition = policy?.checks.find((item) => item.id === check);
+  const matchingDefinition = definition && deliveryDigest({ command, args }) === deliveryDigest({ command: definition.command, args: definition.args });
+  if (timeout > 600000 && !(matchingDefinition && definition.tier === "release")) throw new Error("Only a pinned release check may run longer than 600000 ms.");
+  if (matchingDefinition) timeout = Math.min(timeout, definition.timeout_ms);
   const inputHash = deliveryInput(root, id);
+  const tool = executableIdentity(command, root);
   const started = new Date().toISOString();
-  const result = spawnSync(command, args, { cwd: root, encoding: "utf8", timeout, maxBuffer: 4 * 1024 * 1024, shell: false });
-  let unchanged = false;
-  try { unchanged = deliveryInput(root, id) === inputHash; } catch { /* A deleted or changed requirement still produces a stale execution receipt. */ }
+  const result = spawnSync(command, args, { cwd: root, encoding: "utf8", timeout, maxBuffer: 4 * 1024 * 1024, shell: false, env: { ...process.env, ...options.environment } });
+  let unchanged = deliveryDigest(tool) === deliveryDigest(executableIdentity(command, root));
+  try { unchanged = unchanged && deliveryInput(root, id) === inputHash; } catch { unchanged = false; /* Deleted or unreadable requirements invalidate the execution receipt. */ }
   let measurements = [];
   try {
     const output = JSON.parse(String(result.stdout ?? ""));
@@ -116,15 +141,20 @@ export function runDeliveryCheck(options) {
       return { id: deliveryId(measurement.id), value: measurement.value, unit: deliveryText(measurement.unit, "Measured unit"), workload: deliveryText(measurement.workload, "Measured workload"), environment: deliveryText(measurement.environment, "Measured environment") };
     });
   } catch { /* Non-metric output remains ordinary command evidence, never a benchmark. */ }
-  const record = { schema_version: 1, task_id: id, check_id: check, evidence_level: "LOCAL_EXECUTED", input_hash: inputHash, command_hash: deliveryDigest({ command, args }), measurements, started_at: started, finished_at: new Date().toISOString(), exit_code: result.status, signal: result.signal ?? null, error_code: result.error?.code ?? null, stdout_hash: deliveryDigest(String(result.stdout ?? "")), stderr_hash: deliveryDigest(String(result.stderr ?? "")), status: result.status === 0 && !result.error && unchanged ? "PASSED" : unchanged ? "FAILED" : "STALE", candidate_unchanged: unchanged };
+  const parsed = matchingDefinition ? parseVerificationResult(root, definition, result, inputHash) : { status: result.error?.code === "ENOENT" ? "UNAVAILABLE" : result.error || result.signal ? "TOOL_ERROR" : result.status === 0 ? "PASSED" : "FAILED" };
+  if (parsed.status !== "PASSED") parsed.diagnostics = redactSensitive(`${result.stderr ?? ""}\n${result.stdout ?? ""}`.slice(-4000));
+  const record = { schema_version: 1, task_id: id, check_id: check, policy_hash: matchingDefinition ? deliveryDigest(policy) : null, timeout_ms: timeout, result: parsed, evidence_level: "LOCAL_EXECUTED", tool, input_hash: inputHash, command_hash: deliveryDigest({ command, args }), measurements, started_at: started, finished_at: new Date().toISOString(), exit_code: result.status, signal: result.signal ?? null, error_code: result.error?.code ?? null, stdout_hash: deliveryDigest(String(result.stdout ?? "")), stderr_hash: deliveryDigest(String(result.stderr ?? "")), status: !unchanged ? "STALE" : parsed.status, candidate_unchanged: unchanged };
   record.receipt_hash = deliveryDigest(record);
   writeDeliveryJson(root, evidencePath(id, record.receipt_hash), record);
+  recordExecution(root, record);
   return record;
 }
 export function verifyExecutionEvidence(root, id, hash, inputHash, requirePassed = true) {
   const record = readDeliveryJson(root, evidencePath(id, hash));
   const copy = { ...record }; delete copy.receipt_hash;
   if (record.schema_version !== 1 || record.task_id !== id || record.receipt_hash !== hash || deliveryDigest(copy) !== hash) throw new Error("Execution receipt integrity or task binding failed.");
+  if (!executionObserved(root, record)) throw new Error("Execution receipt was not observed by the trusted runner.");
+  if (record.tool && deliveryDigest(record.tool) !== deliveryDigest(executableIdentity(record.tool.command, root))) throw new Error("Execution tool identity is stale.");
   if (record.input_hash !== inputHash) throw new Error("Execution evidence is stale for the candidate or requirements.");
   if (record.evidence_level !== "LOCAL_EXECUTED" || (requirePassed && (record.status !== "PASSED" || record.exit_code !== 0 || record.error_code || record.signal || !record.candidate_unchanged))) throw new Error("Execution evidence did not pass.");
   return record;

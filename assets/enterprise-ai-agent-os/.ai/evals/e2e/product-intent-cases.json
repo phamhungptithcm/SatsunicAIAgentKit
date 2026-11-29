@@ -7,55 +7,305 @@
     "minimum_product_recall": 1
   },
   "cases": [
-    { "id": "vi-natural-app", "hint": "Mình muốn làm một ứng dụng giúp chủ salon giảm khách bỏ hẹn", "expect_status": "DETECTED", "expect_mode": "PRODUCT_GENESIS" },
-    { "id": "vi-natural-platform", "hint": "Tôi đang nghĩ tới một nền tảng học tiếng Anh cho trẻ em nhưng chưa biết bắt đầu từ đâu", "expect_status": "DETECTED", "expect_mode": "PRODUCT_GENESIS" },
-    { "id": "vi-natural-saas", "hint": "Giúp tôi xây SaaS quản lý kho từ con số không", "expect_status": "DETECTED", "expect_mode": "PRODUCT_GENESIS" },
-    { "id": "vi-idea-app", "hint": "Mình có ý tưởng app đặt lịch cho phòng khám nhỏ", "expect_status": "DETECTED", "expect_mode": "PRODUCT_GENESIS" },
-    { "id": "vi-create-service", "hint": "Tôi muốn tạo một dịch vụ giúp người cao tuổi đặt xe", "expect_status": "DETECTED", "expect_mode": "PRODUCT_GENESIS" },
-    { "id": "vi-build-tool", "hint": "Mình muốn xây công cụ theo dõi chi phí cho freelancer", "expect_status": "DETECTED", "expect_mode": "PRODUCT_GENESIS" },
-    { "id": "vi-start-product", "hint": "Bắt đầu một sản phẩm hỗ trợ giáo viên quản lý lớp học", "expect_status": "DETECTED", "expect_mode": "PRODUCT_GENESIS" },
-    { "id": "vi-greenfield-app", "hint": "Ứng dụng giao đồ ăn này chưa có code và mình muốn làm từ đầu", "expect_status": "DETECTED", "expect_mode": "PRODUCT_GENESIS" },
-    { "id": "vi-governed-flow", "hint": "Giúp mình từ ý tưởng đến sản phẩm thật, chốt biz requirement, spec và design rồi mới triển khai", "expect_status": "DETECTED", "expect_mode": "PRODUCT_GENESIS" },
-    { "id": "vi-no-assets", "hint": "Chưa có codebase chưa có requirement chưa có spec, chỉ mới có ý tưởng", "expect_status": "DETECTED", "expect_mode": "PRODUCT_GENESIS" },
-    { "id": "vi-new-website", "hint": "Tôi muốn làm trang web mới cho người thuê nhà tìm bạn cùng phòng", "expect_status": "DETECTED", "expect_mode": "PRODUCT_GENESIS" },
-    { "id": "vi-new-marketplace", "hint": "Mình muốn tạo chợ trực tuyến cho nông sản địa phương", "expect_status": "DETECTED", "expect_mode": "PRODUCT_GENESIS" },
-    { "id": "en-natural-app", "hint": "I want to build an app that helps salons reduce missed appointments", "expect_status": "DETECTED", "expect_mode": "PRODUCT_GENESIS" },
-    { "id": "en-natural-platform", "hint": "I am thinking about a platform for children to practice English", "expect_status": "DETECTED", "expect_mode": "PRODUCT_GENESIS" },
-    { "id": "en-natural-saas", "hint": "Help me build a SaaS inventory product from scratch", "expect_status": "DETECTED", "expect_mode": "PRODUCT_GENESIS" },
-    { "id": "en-idea-service", "hint": "I have an idea for a service that coordinates home care", "expect_status": "DETECTED", "expect_mode": "PRODUCT_GENESIS" },
-    { "id": "en-create-tool", "hint": "I want to create a tool for independent designers", "expect_status": "DETECTED", "expect_mode": "PRODUCT_GENESIS" },
-    { "id": "en-make-product", "hint": "I want to make a product for small restaurant owners", "expect_status": "DETECTED", "expect_mode": "PRODUCT_GENESIS" },
-    { "id": "en-launch-marketplace", "hint": "Launch a new marketplace for local repair professionals", "expect_status": "DETECTED", "expect_mode": "PRODUCT_GENESIS" },
-    { "id": "en-no-codebase", "hint": "Take me from idea to production; there is no codebase and no specification", "expect_status": "DETECTED", "expect_mode": "PRODUCT_GENESIS" },
-    { "id": "en-governed", "hint": "Business requirements, product specification and system design must be approved before writing code", "expect_status": "DETECTED", "expect_mode": "PRODUCT_GENESIS" },
-    { "id": "en-new-startup", "hint": "I have an idea for a startup but nothing exists yet", "expect_status": "DETECTED", "expect_mode": "PRODUCT_GENESIS" },
-    { "id": "resume-en", "hint": "Resume Product Genesis", "expect_status": "DETECTED", "expect_mode": "PRODUCT_CONTINUATION" },
-    { "id": "resume-en-natural", "hint": "Continue where we left off with the product", "expect_status": "DETECTED", "expect_mode": "PRODUCT_CONTINUATION" },
-    { "id": "resume-vi", "hint": "Tiếp tục sản phẩm từ bước trước", "expect_status": "DETECTED", "expect_mode": "PRODUCT_CONTINUATION" },
-    { "id": "resume-vi-next", "hint": "Bước tiếp theo của sản phẩm là gì", "expect_status": "DETECTED", "expect_mode": "PRODUCT_CONTINUATION" },
-    { "id": "existing-bug-en", "hint": "Fix the checkout bug and add a regression test", "expect_status": "DETECTED", "expect_mode": "EXISTING_SYSTEM" },
-    { "id": "existing-refactor-en", "hint": "Refactor the payment function without changing behavior", "expect_status": "DETECTED", "expect_mode": "EXISTING_SYSTEM" },
-    { "id": "existing-pr-en", "hint": "Review pull request 42", "expect_status": "DETECTED", "expect_mode": "EXISTING_SYSTEM" },
-    { "id": "existing-api-en", "hint": "Change API pagination in the existing repository", "expect_status": "DETECTED", "expect_mode": "EXISTING_SYSTEM" },
-    { "id": "existing-migration-en", "hint": "Prepare a database migration for the orders table", "expect_status": "DETECTED", "expect_mode": "EXISTING_SYSTEM" },
-    { "id": "existing-feature-en", "hint": "Implement feature for account export", "expect_status": "DETECTED", "expect_mode": "EXISTING_SYSTEM" },
-    { "id": "existing-bug-vi", "hint": "Sửa lỗi thanh toán bị lặp", "expect_status": "DETECTED", "expect_mode": "EXISTING_SYSTEM" },
-    { "id": "existing-refactor-vi", "hint": "Tái cấu trúc class xử lý đơn hàng", "expect_status": "DETECTED", "expect_mode": "EXISTING_SYSTEM" },
-    { "id": "existing-api-vi", "hint": "Đổi API của repository hiện có", "expect_status": "DETECTED", "expect_mode": "EXISTING_SYSTEM" },
-    { "id": "existing-feature-vi", "hint": "Phát triển tính năng xuất dữ liệu", "expect_status": "DETECTED", "expect_mode": "EXISTING_SYSTEM" },
-    { "id": "ambiguous-idea", "hint": "Mình có ý tưởng nhưng chưa rõ là sản phẩm hay cải tiến nội bộ", "expect_status": "AMBIGUOUS", "expect_mode": null },
-    { "id": "ambiguous-greenfield", "hint": "Từ con số không thì nên bắt đầu thế nào", "expect_status": "AMBIGUOUS", "expect_mode": null },
-    { "id": "ambiguous-product", "hint": "Product requirements", "expect_status": "AMBIGUOUS", "expect_mode": null },
-    { "id": "ambiguous-governance", "hint": "We need a product spec", "expect_status": "AMBIGUOUS", "expect_mode": null },
-    { "id": "ambiguous-conflict-en", "hint": "I want to build an app feature in existing code", "expect_status": "AMBIGUOUS", "expect_mode": null },
-    { "id": "ambiguous-conflict-vi", "hint": "Mình muốn làm ứng dụng nhưng sẽ thêm tính năng vào code hiện có", "expect_status": "AMBIGUOUS", "expect_mode": null },
-    { "id": "negative-product-definition", "hint": "Explain what the word product means", "expect_status": "ABSTAIN", "expect_mode": null },
-    { "id": "negative-app-definition", "hint": "What does the word app mean", "expect_status": "ABSTAIN", "expect_mode": null },
-    { "id": "negative-vague", "hint": "Please summarize this paragraph", "expect_status": "ABSTAIN", "expect_mode": null },
-    { "id": "negative-greeting", "hint": "Hello, can you help me today", "expect_status": "ABSTAIN", "expect_mode": null },
-    { "id": "negative-architecture", "hint": "Explain distributed architecture in plain language", "expect_status": "ABSTAIN", "expect_mode": null },
-    { "id": "negative-business", "hint": "What is business strategy", "expect_status": "ABSTAIN", "expect_mode": null },
-    { "id": "negative-idea", "hint": "Give me an idea", "expect_status": "ABSTAIN", "expect_mode": null },
-    { "id": "negative-translation", "hint": "Translate this sentence into Vietnamese", "expect_status": "ABSTAIN", "expect_mode": null }
+    {
+      "id": "vi-natural-app",
+      "hint": "Mình muốn làm một ứng dụng giúp chủ salon giảm khách bỏ hẹn",
+      "expect_status": "DETECTED",
+      "expect_mode": "EXISTING_SYSTEM"
+    },
+    {
+      "id": "vi-natural-platform",
+      "hint": "Tôi đang nghĩ tới một nền tảng học tiếng Anh cho trẻ em nhưng chưa biết bắt đầu từ đâu",
+      "expect_status": "DETECTED",
+      "expect_mode": "EXISTING_SYSTEM"
+    },
+    {
+      "id": "vi-natural-saas",
+      "hint": "Giúp tôi xây SaaS quản lý kho từ con số không",
+      "expect_status": "DETECTED",
+      "expect_mode": "EXISTING_SYSTEM"
+    },
+    {
+      "id": "vi-idea-app",
+      "hint": "Mình có ý tưởng app đặt lịch cho phòng khám nhỏ",
+      "expect_status": "DETECTED",
+      "expect_mode": "EXISTING_SYSTEM"
+    },
+    {
+      "id": "vi-create-service",
+      "hint": "Tôi muốn tạo một dịch vụ giúp người cao tuổi đặt xe",
+      "expect_status": "DETECTED",
+      "expect_mode": "EXISTING_SYSTEM"
+    },
+    {
+      "id": "vi-build-tool",
+      "hint": "Mình muốn xây công cụ theo dõi chi phí cho freelancer",
+      "expect_status": "DETECTED",
+      "expect_mode": "EXISTING_SYSTEM"
+    },
+    {
+      "id": "vi-start-product",
+      "hint": "Bắt đầu một sản phẩm hỗ trợ giáo viên quản lý lớp học",
+      "expect_status": "DETECTED",
+      "expect_mode": "EXISTING_SYSTEM"
+    },
+    {
+      "id": "vi-greenfield-app",
+      "hint": "Ứng dụng giao đồ ăn này chưa có code và mình muốn làm từ đầu",
+      "expect_status": "DETECTED",
+      "expect_mode": "EXISTING_SYSTEM"
+    },
+    {
+      "id": "vi-governed-flow",
+      "hint": "Giúp mình từ ý tưởng đến sản phẩm thật, chốt biz requirement, spec và design rồi mới triển khai",
+      "expect_status": "DETECTED",
+      "expect_mode": "PRODUCT_GENESIS"
+    },
+    {
+      "id": "vi-no-assets",
+      "hint": "Chưa có codebase chưa có requirement chưa có spec, chỉ mới có ý tưởng",
+      "expect_status": "AMBIGUOUS",
+      "expect_mode": null
+    },
+    {
+      "id": "vi-new-website",
+      "hint": "Tôi muốn làm trang web mới cho người thuê nhà tìm bạn cùng phòng",
+      "expect_status": "DETECTED",
+      "expect_mode": "EXISTING_SYSTEM"
+    },
+    {
+      "id": "vi-new-marketplace",
+      "hint": "Mình muốn tạo chợ trực tuyến cho nông sản địa phương",
+      "expect_status": "DETECTED",
+      "expect_mode": "EXISTING_SYSTEM"
+    },
+    {
+      "id": "en-natural-app",
+      "hint": "I want to build an app that helps salons reduce missed appointments",
+      "expect_status": "DETECTED",
+      "expect_mode": "EXISTING_SYSTEM"
+    },
+    {
+      "id": "en-natural-platform",
+      "hint": "I am thinking about a platform for children to practice English",
+      "expect_status": "DETECTED",
+      "expect_mode": "EXISTING_SYSTEM"
+    },
+    {
+      "id": "en-natural-saas",
+      "hint": "Help me build a SaaS inventory product from scratch",
+      "expect_status": "DETECTED",
+      "expect_mode": "EXISTING_SYSTEM"
+    },
+    {
+      "id": "en-idea-service",
+      "hint": "I have an idea for a service that coordinates home care",
+      "expect_status": "DETECTED",
+      "expect_mode": "EXISTING_SYSTEM"
+    },
+    {
+      "id": "en-create-tool",
+      "hint": "I want to create a tool for independent designers",
+      "expect_status": "DETECTED",
+      "expect_mode": "EXISTING_SYSTEM"
+    },
+    {
+      "id": "en-make-product",
+      "hint": "I want to make a product for small restaurant owners",
+      "expect_status": "DETECTED",
+      "expect_mode": "EXISTING_SYSTEM"
+    },
+    {
+      "id": "en-launch-marketplace",
+      "hint": "Launch a new marketplace for local repair professionals",
+      "expect_status": "DETECTED",
+      "expect_mode": "EXISTING_SYSTEM"
+    },
+    {
+      "id": "en-no-codebase",
+      "hint": "Take me from idea to production; there is no codebase and no specification",
+      "expect_status": "DETECTED",
+      "expect_mode": "PRODUCT_GENESIS"
+    },
+    {
+      "id": "en-governed",
+      "hint": "Business requirements, product specification and system design must be approved before writing code",
+      "expect_status": "DETECTED",
+      "expect_mode": "EXISTING_SYSTEM"
+    },
+    {
+      "id": "en-new-startup",
+      "hint": "I have an idea for a startup but nothing exists yet",
+      "expect_status": "DETECTED",
+      "expect_mode": "EXISTING_SYSTEM"
+    },
+    {
+      "id": "resume-en",
+      "hint": "Resume Product Genesis",
+      "expect_status": "DETECTED",
+      "expect_mode": "PRODUCT_CONTINUATION"
+    },
+    {
+      "id": "resume-en-natural",
+      "hint": "Continue where we left off with the product",
+      "expect_status": "DETECTED",
+      "expect_mode": "PRODUCT_CONTINUATION"
+    },
+    {
+      "id": "resume-vi",
+      "hint": "Tiếp tục sản phẩm từ bước trước",
+      "expect_status": "DETECTED",
+      "expect_mode": "PRODUCT_CONTINUATION"
+    },
+    {
+      "id": "resume-vi-next",
+      "hint": "Bước tiếp theo của sản phẩm là gì",
+      "expect_status": "DETECTED",
+      "expect_mode": "PRODUCT_CONTINUATION"
+    },
+    {
+      "id": "existing-bug-en",
+      "hint": "Fix the checkout bug and add a regression test",
+      "expect_status": "DETECTED",
+      "expect_mode": "EXISTING_SYSTEM"
+    },
+    {
+      "id": "existing-refactor-en",
+      "hint": "Refactor the payment function without changing behavior",
+      "expect_status": "DETECTED",
+      "expect_mode": "EXISTING_SYSTEM"
+    },
+    {
+      "id": "existing-pr-en",
+      "hint": "Review pull request 42",
+      "expect_status": "DETECTED",
+      "expect_mode": "EXISTING_SYSTEM"
+    },
+    {
+      "id": "existing-api-en",
+      "hint": "Change API pagination in the existing repository",
+      "expect_status": "DETECTED",
+      "expect_mode": "EXISTING_SYSTEM"
+    },
+    {
+      "id": "existing-migration-en",
+      "hint": "Prepare a database migration for the orders table",
+      "expect_status": "DETECTED",
+      "expect_mode": "EXISTING_SYSTEM"
+    },
+    {
+      "id": "existing-feature-en",
+      "hint": "Implement feature for account export",
+      "expect_status": "DETECTED",
+      "expect_mode": "EXISTING_SYSTEM"
+    },
+    {
+      "id": "existing-bug-vi",
+      "hint": "Sửa lỗi thanh toán bị lặp",
+      "expect_status": "DETECTED",
+      "expect_mode": "EXISTING_SYSTEM"
+    },
+    {
+      "id": "existing-refactor-vi",
+      "hint": "Tái cấu trúc class xử lý đơn hàng",
+      "expect_status": "DETECTED",
+      "expect_mode": "EXISTING_SYSTEM"
+    },
+    {
+      "id": "existing-api-vi",
+      "hint": "Đổi API của repository hiện có",
+      "expect_status": "DETECTED",
+      "expect_mode": "EXISTING_SYSTEM"
+    },
+    {
+      "id": "existing-feature-vi",
+      "hint": "Phát triển tính năng xuất dữ liệu",
+      "expect_status": "DETECTED",
+      "expect_mode": "EXISTING_SYSTEM"
+    },
+    {
+      "id": "ambiguous-idea",
+      "hint": "Mình có ý tưởng nhưng chưa rõ là sản phẩm hay cải tiến nội bộ",
+      "expect_status": "DETECTED",
+      "expect_mode": "EXISTING_SYSTEM"
+    },
+    {
+      "id": "ambiguous-greenfield",
+      "hint": "Từ con số không thì nên bắt đầu thế nào",
+      "expect_status": "AMBIGUOUS",
+      "expect_mode": null
+    },
+    {
+      "id": "ambiguous-product",
+      "hint": "Product requirements",
+      "expect_status": "AMBIGUOUS",
+      "expect_mode": null
+    },
+    {
+      "id": "ambiguous-governance",
+      "hint": "We need a product spec",
+      "expect_status": "AMBIGUOUS",
+      "expect_mode": null
+    },
+    {
+      "id": "ambiguous-conflict-en",
+      "hint": "I want to build an app feature in existing code",
+      "expect_status": "DETECTED",
+      "expect_mode": "EXISTING_SYSTEM"
+    },
+    {
+      "id": "ambiguous-conflict-vi",
+      "hint": "Mình muốn làm ứng dụng nhưng sẽ thêm tính năng vào code hiện có",
+      "expect_status": "DETECTED",
+      "expect_mode": "EXISTING_SYSTEM"
+    },
+    {
+      "id": "negative-product-definition",
+      "hint": "Explain what the word product means",
+      "expect_status": "ABSTAIN",
+      "expect_mode": null
+    },
+    {
+      "id": "negative-app-definition",
+      "hint": "What does the word app mean",
+      "expect_status": "ABSTAIN",
+      "expect_mode": null
+    },
+    {
+      "id": "negative-vague",
+      "hint": "Please summarize this paragraph",
+      "expect_status": "ABSTAIN",
+      "expect_mode": null
+    },
+    {
+      "id": "negative-greeting",
+      "hint": "Hello, can you help me today",
+      "expect_status": "ABSTAIN",
+      "expect_mode": null
+    },
+    {
+      "id": "negative-architecture",
+      "hint": "Explain distributed architecture in plain language",
+      "expect_status": "ABSTAIN",
+      "expect_mode": null
+    },
+    {
+      "id": "negative-business",
+      "hint": "What is business strategy",
+      "expect_status": "ABSTAIN",
+      "expect_mode": null
+    },
+    {
+      "id": "negative-idea",
+      "hint": "Give me an idea",
+      "expect_status": "ABSTAIN",
+      "expect_mode": null
+    },
+    {
+      "id": "negative-translation",
+      "hint": "Translate this sentence into Vietnamese",
+      "expect_status": "ABSTAIN",
+      "expect_mode": null
+    }
   ]
 }

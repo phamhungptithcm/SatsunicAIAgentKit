@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.0.0 - Unreleased candidate
+
+- Make repository-aware engineering the default entry; product discovery is explicit.
+- Preserve Prompt-1 authoritative checks, independent review, staged verification and bounded recovery.
+- Add task status/watch, executable check tiers, scoped work units and recoverable installation lifecycle.
+- Keep provider simulations, local reference runs, remote CI and authenticated review distinct.
+- `typecheck` remains a deprecated alias; `syntax` names the kit's JavaScript syntax validation honestly.
+- See `docs/v2-migration.md` and the generated release evidence for supported scope and outstanding gates.
+
 ## 1.7.1 - 2026-10-02
 
 - Initialize the clean-install Git repository before package postinstall.

@@ -188,7 +188,22 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="fail if generated files are out of date")
     args = parser.parse_args()
-    return sync(check=args.check)
+    result = sync(check=args.check)
+    root = repo_root()
+    source = root / ".ai/core/agent-entry.md"
+    if source.exists():
+        expected = generated_content(".ai/core/agent-entry.md", source.read_text(encoding="utf-8"))
+        for name in ("AGENTS.md", "CLAUDE.md", "GEMINI.md", "CONVENTIONS.md"):
+            destination = root / name
+            rendered = expected + ("\n@./.ai/core/required-workflow.md\n" if name == "GEMINI.md" else "")
+            reject_symlink_components(root, destination, "generate entry instructions")
+            if args.check:
+                if not destination.exists() or destination.read_text(encoding="utf-8") != rendered:
+                    print(f"ERROR: stale generated entry: {name}", file=sys.stderr)
+                    result = 1
+            else:
+                destination.write_text(rendered, encoding="utf-8")
+    return result
 
 
 if __name__ == "__main__":

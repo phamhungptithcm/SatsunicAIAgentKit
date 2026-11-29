@@ -12,7 +12,7 @@ const DEFAULT_RULES = [
 ];
 const TYPES = new Set([
   ...DEFAULT_RULES.map((rule) => rule.type),
-  "forbidden-dependency", "required-dependency", "reachable-dependency", "public-api-only", "layer-order", "no-new-findings"
+  "new-duplication", "forbidden-dependency", "required-dependency", "reachable-dependency", "public-api-only", "layer-order", "no-new-findings"
 ]);
 const SEVERITIES = new Set(["info", "warning", "block"]);
 const TIER_RANK = new Map([["SOURCE_FALLBACK", 0], ["AST_VERIFIED", 1], ["RESOLVER_VERIFIED", 2], ["INDEX_VERIFIED", 3], ["EXPLICIT_MANIFEST", 4]]);
@@ -129,6 +129,7 @@ function aggregateDelta(type, baseline, current) {
 }
 
 function instancesForRule(rule, changes, current) {
+  if (rule.type === "new-duplication") return changes.new.filter((finding) => finding.type === "duplication");
   if (rule.type === "new-cycles") return changes.new.filter((finding) => finding.type === "cycle");
   if (rule.type === "boundary-violations") return changes.new.filter((finding) => ["boundary", "layer-order", "public-api"].includes(finding.type));
   if (rule.type === "no-new-findings") return changes.new;
@@ -188,7 +189,7 @@ export function evaluatePulsePolicy({ baseline, current, verification, rules, wa
       applied.push({ fingerprint: finding.fingerprint, ...waiver });
       return false;
     });
-    const identityRule = new Set(["new-cycles", "boundary-violations", "no-new-findings", "forbidden-dependency", "required-dependency", "reachable-dependency", "public-api-only", "layer-order"]).has(rule.type);
+    const identityRule = new Set(["new-duplication", "new-cycles", "boundary-violations", "no-new-findings", "forbidden-dependency", "required-dependency", "reachable-dependency", "public-api-only", "layer-order"]).has(rule.type);
     const delta = finiteMetric(identityRule ? active.length : aggregateDelta(rule.type, baseline, current), `${rule.id} delta`);
     const violated = delta > rule.threshold;
     const requiredTier = rule.evidence_tier ?? blockingMinimumTier;

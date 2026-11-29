@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "id": "core-capabilities-v2",
+  "verification_authority": "runtime verification policy; capabilities never waive required checks or permissions",
+  "capabilities": [
+    {
+      "id": "work",
+      "trigger": "Implement a scoped feature or change",
+      "skills": [
+        "start-task/SKILL.md",
+        "implement-feature/SKILL.md",
+        "fix-bug/SKILL.md"
+      ],
+      "inputs": [
+        "request",
+        "resolved target",
+        "acceptance criteria"
+      ],
+      "outputs": [
+        "bounded patch",
+        "verification evidence"
+      ],
+      "bounded_workflow": [
+        "inspect contracts",
+        "implement a coherent change",
+        "run required checks",
+        "resolve findings"
+      ],
+      "required_tool_capabilities": [
+        "read",
+        "edit",
+        "exec"
+      ],
+      "verification_handoff": "Bind actual required checks and independent review to the current task candidate before claiming completion. Missing mandatory capabilities block the affected obligation.",
+      "regression_examples": [
+        "Fix duplicate order creation",
+        "Them tinh nang xuat du lieu"
+      ]
+    },
+    {
+      "id": "investigate",
+      "trigger": "Understand behavior and find supported causes",
+      "skills": [
+        "repository-intelligence/SKILL.md",
+        "performance-investigation/SKILL.md"
+      ],
+      "inputs": [
+        "question or reproduction",
+        "target and logs"
+      ],
+      "outputs": [
+        "reproduction",
+        "evidence-backed findings"
+      ],
+      "bounded_workflow": [
+        "inspect bounded evidence",
+        "reproduce safely",
+        "compare hypotheses",
+        "report cause and next action"
+      ],
+      "required_tool_capabilities": [
+        "read",
+        "exec"
+      ],
+      "verification_handoff": "Bind actual required checks and independent review to the current task candidate before claiming completion. Missing mandatory capabilities block the affected obligation.",
+      "regression_examples": [
+        "Investigate increasing query latency",
+        "Tim nguyen nhan loi"
+      ]
+    },
+    {
+      "id": "design",
+      "trigger": "Design appropriate UX/UI or solution boundaries",
+      "skills": [
+        "design-taste-website/SKILL.md",
+        "design-scalable-systems/SKILL.md",
+        "animation-design-engineering/SKILL.md"
+      ],
+      "inputs": [
+        "user flow",
+        "existing components and contracts",
+        "constraints"
+      ],
+      "outputs": [
+        "design artifact or prototype",
+        "state and accessibility evidence"
+      ],
+      "bounded_workflow": [
+        "inspect existing system",
+        "compare relevant options",
+        "design required states",
+        "inspect rendering when implementation is in scope"
+      ],
+      "required_tool_capabilities": [
+        "read",
+        "design",
+        "browser"
+      ],
+      "verification_handoff": "Bind actual required checks and independent review to the current task candidate before claiming completion. Missing mandatory capabilities block the affected obligation.",
+      "regression_examples": [
+        "Design a responsive account dashboard",
+        "Thiet ke giao dien thanh toan"
+      ]
+    },
+    {
+      "id": "refactor",
+      "trigger": "Improve structure while preserving specified behavior",
+      "skills": [
+        "change-impact-plan/SKILL.md",
+        "implement-feature/SKILL.md",
+        "test-strategy/SKILL.md"
+      ],
+      "inputs": [
+        "behavior baseline",
+        "scope",
+        "contracts"
+      ],
+      "outputs": [
+        "structural patch",
+        "differential or regression evidence"
+      ],
+      "bounded_workflow": [
+        "record behavior baseline",
+        "make bounded structural changes",
+        "check affected consumers",
+        "run broader gate"
+      ],
+      "required_tool_capabilities": [
+        "read",
+        "edit",
+        "exec"
+      ],
+      "verification_handoff": "Bind actual required checks and independent review to the current task candidate before claiming completion. Missing mandatory capabilities block the affected obligation.",
+      "regression_examples": [
+        "Refactor order totals without changing behavior",
+        "Tai cau truc xu ly don hang"
+      ]
+    },
+    {
+      "id": "review",
+      "trigger": "Independent findings grounded in current code and evidence",
+      "skills": [
+        "code-review/SKILL.md",
+        "security-review/SKILL.md",
+        "final-implementation-review/SKILL.md"
+      ],
+      "inputs": [
+        "exact candidate",
+        "requirements",
+        "verification evidence"
+      ],
+      "outputs": [
+        "prioritized findings",
+        "authenticated review when required"
+      ],
+      "bounded_workflow": [
+        "inspect changes and impact",
+        "validate suspected defects",
+        "bind findings to candidate",
+        "handoff independent verdict"
+      ],
+      "required_tool_capabilities": [
+        "read",
+        "exec",
+        "review_identity"
+      ],
+      "verification_handoff": "Bind actual required checks and independent review to the current task candidate before claiming completion. Missing mandatory capabilities block the affected obligation.",
+      "regression_examples": [
+        "Review the migration for locking risks",
+        "Review code thanh toan"
+      ]
+    },
+    {
+      "id": "deliver",
+      "trigger": "Organize verified changes into reviewable units and draft PRs",
+      "skills": [
+        "delivery-documentation/SKILL.md",
+        "release-readiness/SKILL.md",
+        "jira-completion-package/SKILL.md"
+      ],
+      "inputs": [
+        "verified candidate",
+        "unit dependencies",
+        "scoped remote authority"
+      ],
+      "outputs": [
+        "local patch or confirmed draft PR",
+        "CI and readiness state"
+      ],
+      "bounded_workflow": [
+        "check unit boundaries",
+        "verify exact candidate",
+        "prepare metadata",
+        "perform only authorized remote operations"
+      ],
+      "required_tool_capabilities": [
+        "read",
+        "exec",
+        "git",
+        "github_optional"
+      ],
+      "verification_handoff": "Bind actual required checks and independent review to the current task candidate before claiming completion. Missing mandatory capabilities block the affected obligation.",
+      "regression_examples": [
+        "Prepare a draft PR for the verified fix",
+        "Chuan bi patch de review"
+      ]
+    }
+  ]
+}

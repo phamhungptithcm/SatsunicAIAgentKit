@@ -436,7 +436,7 @@ test("status, doctor, and diff are read-only", async () => {
   assert.match(logs.join("\n"), /No files were modified/);
 });
 
-test("update requires an explicit mode while uninstall remains preview-only", async () => {
+test("update and uninstall require an explicit mode and previews preserve files", async () => {
   const root = makeRepo("lifecycle-preview");
   await runBootstrap(root);
   const before = status(root);
@@ -446,7 +446,7 @@ test("update requires an explicit mode while uninstall remains preview-only", as
   const deps = { runner, packageVersion: "0.2.0-test" };
 
   await assert.rejects(() => main(["update", "--target", root], io, deps), /exactly one/);
-  await assert.rejects(() => main(["uninstall", "--target", root], io, deps), /preview-only/);
+  await assert.rejects(() => main(["uninstall", "--target", root], io, deps), /exactly one/);
   await main(["update", "--dry-run", "--target", root], io, deps);
   await main(["uninstall", "--dry-run", "--target", root], io, deps);
 

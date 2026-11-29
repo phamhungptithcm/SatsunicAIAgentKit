@@ -30,7 +30,7 @@ test("product intent config stays aligned with the Product Genesis stage contrac
   assert.deepEqual(config.product_stages, PRODUCT_STAGES);
 });
 
-test("natural Vietnamese and English raw ideas auto-enter Product Genesis", () => {
+test("natural Vietnamese and English implementation requests do not implicitly start discovery", () => {
   const target = root();
   for (const hint of [
     "Mình muốn làm một ứng dụng giúp chủ salon giảm khách bỏ hẹn",
@@ -40,9 +40,9 @@ test("natural Vietnamese and English raw ideas auto-enter Product Genesis", () =
   ]) {
     const result = detectProductEntry({ target, hint, config: configFile });
     assert.equal(result.status, "DETECTED");
-    assert.equal(result.mode, "PRODUCT_GENESIS");
-    assert.equal(result.action, "START_PRODUCT_GENESIS");
-    assert.equal(result.entry_skill, "run-product-genesis");
+    assert.equal(result.mode, "EXISTING_SYSTEM");
+    assert.equal(result.action, "START_EXISTING_SYSTEM_WORKFLOW");
+    assert.equal(result.entry_skill, null);
     assert.equal(JSON.stringify(result).includes(hint), false);
     assert.deepEqual(result.privacy, { output_contains_raw_prompt: false, routing_persists_raw_prompt: false });
   }
@@ -59,11 +59,11 @@ test("existing engineering and explanation requests do not auto-enter Product Ge
   assert.equal(explanation.mode, null);
 });
 
-test("conflicting product and existing-system signals require confirmation", () => {
+test("scoped existing-code feature requests need no repository-type clarification", () => {
   const result = detectProductEntry({ target: root(), hint: "I want to build an app feature in existing code", config: configFile });
-  assert.equal(result.status, "AMBIGUOUS");
-  assert.equal(result.requires_confirmation, true);
-  assert.ok(result.reason_codes.includes("CONFLICT_PRODUCT_AND_EXISTING_SYSTEM"));
+  assert.equal(result.status, "DETECTED");
+  assert.equal(result.requires_confirmation, false);
+  assert.ok(result.reason_codes.includes("SCOPED_EXISTING_IMPLEMENTATION"));
 });
 
 test("one active workspace resumes and a new idea requires start-or-resume selection", () => {
@@ -77,8 +77,8 @@ test("one active workspace resumes and a new idea requires start-or-resume selec
   assert.equal(resumed.action, "RESUME_PRODUCT_GENESIS");
   assert.equal(resumed.product_id, "salon-pilot");
   const newIdea = detectProductEntry({ target, hint: "Mình muốn làm một ứng dụng quản lý phòng gym", config: configFile });
-  assert.equal(newIdea.status, "AMBIGUOUS");
-  assert.equal(newIdea.action, "SELECT_OR_START_PRODUCT");
+  assert.equal(newIdea.status, "DETECTED");
+  assert.equal(newIdea.action, "START_EXISTING_SYSTEM_WORKFLOW");
 });
 
 test("multiple active workspaces never select a product silently", () => {
@@ -154,21 +154,21 @@ test("intent and product discovery CLI surfaces are machine-readable", async () 
   const target = root();
   const logs = [];
   assert.equal(await main(["intent", "detect", "--target", target, "--config", configFile, "--stdin"], { log: (value) => logs.push(value) }, { readStdin: async () => "Mình muốn làm một ứng dụng cho salon" }), 0);
-  assert.equal(JSON.parse(logs.at(-1)).action, "START_PRODUCT_GENESIS");
+  assert.equal(JSON.parse(logs.at(-1)).action, "START_EXISTING_SYSTEM_WORKFLOW");
   assert.equal(await main(["product", "discover", "--target", target], { log: (value) => logs.push(value) }), 0);
   assert.equal(JSON.parse(logs.at(-1)).status, "EMPTY");
   assert.equal(await main(["intent", "eval", "--config", configFile, "--fixture", fixtureFile], { log: (value) => logs.push(value) }), 0);
   assert.equal(JSON.parse(logs.at(-1)).status, "PASSED");
 });
 
-test("governed task creation routes natural raw ideas through the Product Genesis orchestrator", () => {
+test("governed task creation reserves Product Genesis for explicit discovery", () => {
   const target = root();
   fs.mkdirSync(path.join(target, ".ai/config"), { recursive: true });
   fs.mkdirSync(path.join(target, ".ai/skills-src/run-product-genesis"), { recursive: true });
   fs.copyFileSync(configFile, path.join(target, ".ai/config/product-intent.json"));
   fs.copyFileSync(path.join(repoRoot, "assets/enterprise-ai-agent-os/.ai/config/skill-routing.json"), path.join(target, ".ai/config/skill-routing.json"));
   fs.cpSync(path.join(repoRoot, "assets/enterprise-ai-agent-os/.ai/skills-src"), path.join(target, ".ai/skills-src"), { recursive: true });
-  const task = createTask({ target, id: "RAW-IDEA", goal: "Mình muốn làm một ứng dụng giúp salon giảm khách bỏ hẹn" });
+  const task = createTask({ target, id: "RAW-IDEA", goal: "Product discovery: Mình muốn làm một ứng dụng giúp salon giảm khách bỏ hẹn" });
   assert.equal(task.skill_routing.status, "ROUTED");
   assert.equal(task.skill_routing.route_id, "run-product-genesis");
   assert.equal(task.skill_routing.entry_action, "START_PRODUCT_GENESIS");
@@ -177,8 +177,8 @@ test("governed task creation routes natural raw ideas through the Product Genesi
   assert.equal(specification.skill_routing.status, "ROUTED");
   assert.equal(specification.skill_routing.route_id, "write-product-specification");
   const conflicting = createTask({ target, id: "CONFLICT", goal: "I want to build an app feature in existing code" });
-  assert.equal(conflicting.skill_routing.status, "ABSTAIN");
-  assert.equal(conflicting.skill_routing.reason, "PRODUCT_INTENT_AMBIGUOUS");
+  assert.notEqual(conflicting.skill_routing.reason, "PRODUCT_INTENT_AMBIGUOUS");
+  assert.notEqual(conflicting.skill_routing.route_id, "run-product-genesis");
 });
 
 test("all twelve adapter instruction paths expose the Conversation Entry Gate", () => {

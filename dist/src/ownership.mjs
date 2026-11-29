@@ -32,6 +32,8 @@ export function createOwnershipPlan(files, { selectedAdapters }) {
   const add = (filePath, mode, generatedFrom) => entries.set(filePath, { path: filePath, mode, generatedFrom });
 
   for (const relPath of files.keys()) {
+    // Verification policy belongs to the operator after initial scaffolding.
+    if (relPath === ".ai/verification.json") continue;
     const mode = ["AGENTS.md", "CLAUDE.md", "GEMINI.md", "CONVENTIONS.md"].includes(relPath)
       ? "managed-section"
       : "generated-file";

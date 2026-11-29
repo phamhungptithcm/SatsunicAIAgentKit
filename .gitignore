@@ -5,3 +5,7 @@ node_modules/
 **/.codegraph/
 **/.cocoindex_code/
 .ai-agent-kit/
+
+# Isolated reference build outputs
+test/reference-*/target/
+test/reference-*/dist/

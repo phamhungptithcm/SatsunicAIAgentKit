@@ -2,9 +2,11 @@
 
 Use this workflow when a request is incomplete, broad, ambiguous, high-risk, or requires codebase discovery before edits.
 
-For an end-to-end product goal, use `.ai/workflows/develop-product.md` to start
-or resume the visible product flow. Derive reviewable acceptance criteria for
-the user instead of demanding a technical specification from a novice.
+For explicit product discovery or an explicitly identified discovery resumption,
+use `.ai/workflows/develop-product.md`. Otherwise resolve the target and current
+intent through `work`; a sufficiently defined new project proceeds to engineering
+implementation. Derive reviewable acceptance criteria from the request and evidence
+instead of demanding a technical specification from a novice.
 
 1. Run the Repository Intelligence Gate and stop if it is blocked.
 2. Restate the business outcome.

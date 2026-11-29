@@ -13,6 +13,7 @@
     "timeout_ms": { "type": "integer", "minimum": 1, "maximum": 600000 },
     "max_artifact_bytes": { "type": "integer", "minimum": 1, "maximum": 16777216 },
     "graph_shard_bytes": { "type": "integer", "minimum": 1, "maximum": 8388608 },
+    "duplication": { "type": "object", "properties": { "min_lines": { "type": "integer", "minimum": 6, "maximum": 100 } }, "additionalProperties": false },
     "blocking_minimum_tier": { "$ref": "#/$defs/tier" },
     "resolvers": {
       "type": "object",
@@ -79,7 +80,7 @@
         "required": ["id", "type"],
         "properties": {
           "id": { "type": "string" },
-          "type": { "enum": ["new-cycles", "boundary-violations", "depth-increase", "cohesion-loss", "hotspot-growth", "blast-radius-growth", "coverage-drop", "confidence-drop", "forbidden-dependency", "required-dependency", "reachable-dependency", "public-api-only", "layer-order", "no-new-findings"] },
+          "type": { "enum": ["new-duplication", "new-cycles", "boundary-violations", "depth-increase", "cohesion-loss", "hotspot-growth", "blast-radius-growth", "coverage-drop", "confidence-drop", "forbidden-dependency", "required-dependency", "reachable-dependency", "public-api-only", "layer-order", "no-new-findings"] },
           "threshold": { "type": "number", "minimum": 0 },
           "severity": { "enum": ["info", "warning", "block"] },
           "from": { "type": "string" },

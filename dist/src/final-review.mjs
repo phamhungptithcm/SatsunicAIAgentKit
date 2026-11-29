@@ -1,3 +1,4 @@
+import { assertVerifiedCompletion } from "./verification.mjs";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -343,5 +344,7 @@ export function inspectFinalReview(options, deps = {}) {
 export function assertFinalReviewPassed(options, deps = {}) {
   const review = inspectFinalReview(options, deps);
   if (review.status !== "PASSED") throw new Error(`final implementation review is ${review.status}`);
+  if (review.assurance?.status !== "VERIFIED") throw new Error(`final implementation review requires authenticated assurance: ${review.assurance?.status ?? "LEGACY_UNVERIFIED"}`);
+  assertVerifiedCompletion(options, deps);
   return review;
 }

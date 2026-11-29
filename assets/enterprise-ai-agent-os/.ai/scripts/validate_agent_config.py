@@ -1310,7 +1310,7 @@ def validate_governed_runtime(root: Path, errors: list[str]) -> None:
         if fragment.lower() not in report_normalized:
             fail(errors, f"task completion report missing contract fragment: {fragment}")
     finalizer = read(root / ".ai" / "scripts" / "final_task_report.mjs")
-    for fragment in ["AI_AGENT_KIT_TASK_ID", "buildFinalTaskReport", "renderFinalTaskReport"]:
+    for fragment in ["AI_AGENT_KIT_TASK_ID", "runStopVerification", 'decision: "block"']:
         if fragment not in finalizer:
             fail(errors, f"final task report hook missing fragment: {fragment}")
 

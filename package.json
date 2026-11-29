@@ -1,7 +1,7 @@
 {
   "name": "@hunpeolabs/ai-agent-kit",
-  "version": "1.7.1",
-  "description": "The governed agent operating system that turns rough product ideas into approved requirements, specifications, delivery, and evidence-backed software.",
+  "version": "2.0.0",
+  "description": "Repository-aware engineering workflows with automatic verification, durable recovery, and evidence-bound delivery.",
   "type": "module",
   "bin": {
     "ai-agent-kit": "./dist/bin/ai-agent-kit.mjs"
@@ -76,7 +76,7 @@
     "SECURITY.md"
   ],
   "scripts": {
-    "check": "npm run lint && npm run typecheck && npm test && npm run validate:capabilities && npm run eval:pulse && npm run eval:gate && npm run eval:system-design && npm run eval:team && npm run eval:routing && npm run eval:intent && npm run eval:memory && npm run conformance:adapters && npm run evidence:verify && npm run security:supply-chain && npm run build && npm run smoke:packed",
+    "check": "npm run lint && npm run syntax && npm run harness:inventory && npm test && npm run validate:capabilities && npm run eval:pulse && npm run eval:gate && npm run eval:system-design && npm run eval:team && npm run eval:routing && npm run eval:intent && npm run eval:developer && npm run eval:memory && npm run conformance:adapters && npm run evidence:verify && npm run security:supply-chain && npm run quality:node && npm run build && npm run smoke:packed",
     "validate:capabilities": "python3 assets/enterprise-ai-agent-os/.ai/scripts/validate_capability_coverage.py --root assets/enterprise-ai-agent-os/.ai",
     "eval:pulse": "node scripts/pulse-benchmark.mjs",
     "eval:gate": "node bin/ai-agent-kit.mjs eval gate --baseline test/fixtures/v070/eval-pass.json --candidate test/fixtures/v070/eval-pass.json",
@@ -91,14 +91,24 @@
     "evidence:verify": "node scripts/verify-release-evidence.mjs",
     "conformance:adapters": "node scripts/adapter-conformance.mjs",
     "lint": "node scripts/lint.mjs",
-    "typecheck": "node scripts/typecheck.mjs",
+    "typecheck": "npm run syntax",
     "test": "node --test",
     "build": "node scripts/build.mjs",
     "smoke:packed": "node scripts/smoke-packed.mjs",
     "release:dry-run": "npm pack --dry-run",
     "security:supply-chain": "node scripts/supply-chain-check.mjs",
     "postinstall": "node dist/bin/postinstall.mjs",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "syntax": "node scripts/typecheck.mjs",
+    "quality:node": "node scripts/reference/node.mjs --regressions",
+    "quality:react": "node scripts/reference/react.mjs",
+    "quality:spring": "node scripts/reference/spring.mjs",
+    "check:release": "npm run quality:react && npm run quality:spring && npm run quality:security",
+    "quality:security": "node scripts/reference/security.mjs",
+    "eval:developer": "node scripts/eval-developer.mjs",
+    "harness:inventory": "node scripts/harness-matrix.mjs --inventory",
+    "harness:matrix": "node scripts/harness-matrix.mjs",
+    "release:readiness": "node scripts/release-readiness.mjs"
   },
   "engines": {
     "node": ">=20"

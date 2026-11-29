@@ -1,3 +1,4 @@
+import { installVerificationPolicy, proposeVerificationPolicy, migrateVerificationPolicy, runVerification } from "../src/verification.mjs";
 import { PRODUCTION_RULES, productionHarnessReport, inspectProductionHarness } from "../src/production-harness.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -16,7 +17,7 @@ import { withTeamControlStore } from "../src/team-control-store.mjs";
 import { resolveRepositoryIdentity } from "../src/memory-contract.mjs";
 
 const id = "PRODUCT-1";
-function fixture() {
+function fixture({ releaseTier = false } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "aak-product-flow-"));
   execFileSync("git", ["init", "--quiet"], { cwd: root });
   execFileSync("git", ["config", "user.email", "fixture@example.invalid"], { cwd: root });
@@ -26,6 +27,8 @@ function fixture() {
   fs.writeFileSync(path.join(root, "check.mjs"), "import assert from 'node:assert/strict'; import {allowed} from './app.mjs'; assert.equal(allowed('a','a'),true); assert.equal(allowed('a','b'),false);\n");
   fs.writeFileSync(path.join(root, "outside.mjs"), "export {};\n");
   execFileSync("git", ["add", "."], { cwd: root }); execFileSync("git", ["commit", "-qm", "fixture"], { cwd: root });
+  writeDeliveryJson(root, ".ai/verification.json", { schema_version: 1, review_required: true, checks: [{ id: "ownership", ...(releaseTier ? { tier: "handoff" } : {}), kind: "test", required: true, commit: true, parser: "exit", command: process.execPath, args: ["check.mjs"], timeout_ms: 120000, tool_version: process.version }, ...(releaseTier ? [{ id: "release-soak", tier: "release", kind: "test", required: true, commit: false, parser: "exit", command: process.execPath, args: ["-e", "const fs=require('node:fs');process.exit(fs.existsSync('.ai-agent-kit/release-fail')?1:0)"], timeout_ms: 2000, tool_version: process.version }] : [])] });
+  installVerificationPolicy({ target: root });
   startProductFlow({ target: root, id, goal: "Only account owners can view their account" });
   const documents = ["discovery", "business_rules", "specification", "design", "plan", "implementation"].map((kind) => {
     const relative = `.ai-agent-kit/product/${id}/${kind}.md`;
@@ -54,6 +57,13 @@ function review(root, receipt, author, reviewer, status = "PASSED", findings = [
   const dimensions = Object.fromEntries(["requirement_match", "security", "code_quality", "failure_paths", "error_handling", "production_readiness", "trade_offs"].map((name) => [name, { status: status === "BLOCKED" && name === "security" ? "FAILED" : "PASSED", summary: `${name} assessed within local fixture scope`, evidence_refs: [`execution:${receipt.receipt_hash}`] }]));
   if (status === "BLOCKED") for (const dimension of Object.values(dimensions)) dimension.status = "FAILED";
   return signRecord(root, { schema_version: 2, task_id: id, input_hash: deliveryInput(root, id), status, dimensions, findings, residual_risks: ["Live host and production acceptance not executed"], limitations: [], author_identity: author.identity, reviewer_identity: reviewer.identity }, reviewer);
+}
+function approveFixtureVerificationChange(root) {
+  const operator = trusted(root, `operator-${Date.now()}`, ["operator"], ["trust.admin"]);
+  const payload = proposeVerificationPolicy({ target: root, file: ".ai/verification.json" });
+  const action = createSignedTeamAction({ privateKeyPem: operator.key.private_key_pem, keyId: operator.key.key_id, principalId: operator.identity.principal_id, repositoryId: resolveRepositoryIdentity({ target: root }).repository_id, taskId: id, operation: "verification.policy", payloadHash: deliveryDigest(payload) });
+  writeDeliveryJson(root, ".ai-agent-kit/policy-action.json", action);
+  migrateVerificationPolicy({ target: root, file: ".ai/verification.json", input: ".ai-agent-kit/policy-action.json", actorId: "fixture-writer" });
 }
 function execute(root, code = null) {
   if (code) fs.writeFileSync(path.join(root, "app.mjs"), code);
@@ -279,8 +289,10 @@ test("production contract binds every document control, stack, budget, story and
   const observations = contract.quality.measurements.map((m) => ({ id: m.id, value: 5, unit: m.unit, workload: m.workload, environment: m.environment }));
   const checkFile = path.join(root, "check.mjs"); const script = fs.readFileSync(checkFile, "utf8");
   observations[0].value = 11; fs.writeFileSync(checkFile, script + `console.log(${JSON.stringify(JSON.stringify({ measurements: observations }))});\n`);
+  approveFixtureVerificationChange(root);
   execute(root); assert.equal(inspectProductFlow({ target: root, id }).quality.controls.find((c) => c.id === "PERF-BUDGET").status, "FAILED");
   observations[0].value = 5; fs.writeFileSync(checkFile, script + `console.log(${JSON.stringify(JSON.stringify({ measurements: observations }))});\n`);
+  approveFixtureVerificationChange(root);
   execute(root); assert.equal(inspectProductFlow({ target: root, id }).quality.evidence_complete, true);
   assert.equal(inspectProductionHarness(root, id).evidence_complete, true);
   const sourcePath = `.ai-agent-kit/product/${id}/external-source.md`; fs.writeFileSync(path.join(root, sourcePath), "Synthetic independently located source\n");
@@ -325,4 +337,31 @@ test("delivery view commands keep the execution namespace distinct from Genesis"
     assert.match(html,/ai-agent-kit delivery view/);
     assert.doesNotMatch(html,/ai-agent-kit product (next|view)/);
   } finally {fs.rmSync(root,{recursive:true,force:true});}
+});
+
+test("release-scoped transition and product records cannot reuse handoff-only evidence", () => {
+  const root = fixture({ releaseTier: true }); const receipt = execute(root);
+  const author = trusted(root, "author", ["implementer"], ["result.publish"]); const reviewer = trusted(root, "reviewer", ["reviewer"], ["review.submit"]);
+  assert.equal(runVerification({ target: root, id, tier: "handoff" }).status, "PASSED"); saveReview(root, review(root, receipt, author, reviewer));
+  assert.equal(inspectProductFlow({ target: root, id }).next_step.id, "release");
+  const productionReport = buildFinalTaskReport({ target: root, id, productionTarget: true });
+  assert.equal(productionReport.verification.status, "PASSED");
+  assert.equal(productionReport.release_verification.status, "BLOCKED");
+  assert.equal(productionReport.production_readiness.status, "NOT_READY");
+  assert.ok(productionReport.production_readiness.blockers.some((blocker) => /release.*pipeline|release-soak/.test(blocker)));
+  transitionTask({ target: root, id, to: "VERIFYING", evidence: { diff_scope: "app.mjs check.mjs" } });
+  transitionTask({ target: root, id, to: "REVIEW_READY", evidence: { tests: "executed", independent_verifier: "authenticated", final_review: "candidate-bound" } });
+  assert.throws(() => transitionTask({ target: root, id, to: "RELEASED", evidence: { release_reference: "fixture://release/current" } }), /Completion blocked.*release/);
+  const operator = trusted(root, "operator", ["operator"], ["release.record"]);
+  const artifactPath = `.ai-agent-kit/product/${id}/release-artifact.txt`; fs.writeFileSync(path.join(root, artifactPath), "fixture artifact");
+  const file = `.ai-agent-kit/product/${id}/release-scope.json`;
+  writeDeliveryJson(root, file, signRecord(root, { schema_version: 1, task_id: id, input_hash: deliveryInput(root, id), artifact: { path: artifactPath, sha256: readDeliveryFile(root, artifactPath).sha256 }, environment: "fixture target", environment_kind: "FIXTURE", release_reference: "fixture://release/1", rollback_reference: "fixture://release/previous", observation_plan: "Observe fixture behavior after acceptance", identity: operator.identity }, operator, "release.record"));
+  assert.throws(() => recordProductRelease({ target: root, id, file }), /Completion blocked.*release/);
+  assert.equal(runVerification({ target: root, id, tier: "release" }).status, "PASSED");
+  const accepted = recordProductRelease({ target: root, id, file }); assert.equal(accepted.next_step.id, "sanity"); assert.equal(accepted.release_verification.status, "PASSED");
+  // Passing the release tier does not invent production evidence for this v1 fixture.
+  assert.throws(() => transitionTask({ target: root, id, to: "RELEASED", evidence: { release_reference: "fixture://release/1" } }), /release requires READY/);
+  fs.writeFileSync(path.join(root, ".ai-agent-kit/release-fail"), "injected failing release observation");
+  assert.equal(runVerification({ target: root, id, tier: "release" }).status, "BLOCKED");
+  const failed = inspectProductFlow({ target: root, id }); assert.equal(failed.release_verification.status, "BLOCKED"); assert.notEqual(failed.next_step.id, "sanity"); assert.ok(failed.blockers.some((blocker) => /release|pipeline/i.test(blocker)));
 });
