@@ -29,8 +29,8 @@ export function verifyTeamWorkspacePlan(plan) {
   safeTeamId(plan.task_id, "task id"); safeTeamId(plan.assignment_id, "assignment id");
   if (!/^[A-Za-z0-9][A-Za-z0-9._/-]{0,240}$/.test(plan.branch ?? "") || plan.branch.includes("..")) throw new Error("workspace plan branch is invalid");
   if (!/^[a-f0-9]{40,64}$/.test(plan.parent_commit ?? "")) throw new Error("workspace plan parent commit is invalid");
-  const repositoryRoot = fs.realpathSync(path.resolve(plan.repository_root)); const inspected = inspectTeamWorkspace({ target: repositoryRoot });
-  if (!sameFilesystemPath(fs.realpathSync(path.resolve(plan.common_git_dir)), inspected.common_git_dir)) throw new Error("workspace plan Git common directory mismatch");
+  const repositoryRoot = fs.realpathSync.native(path.resolve(plan.repository_root)); const inspected = inspectTeamWorkspace({ target: repositoryRoot });
+  if (!sameFilesystemPath(fs.realpathSync.native(path.resolve(plan.common_git_dir)), inspected.common_git_dir)) throw new Error("workspace plan Git common directory mismatch");
   const approvedRoot = path.resolve(plan.approved_root); const worktreePath = path.resolve(plan.worktree_path); const relative = path.relative(approvedRoot, worktreePath);
   if (relative.startsWith("..") || path.isAbsolute(relative) || worktreePath === approvedRoot) throw new Error("workspace plan path escapes its approved root");
   assertNoSymlinkComponents(approvedRoot, "approved worktree root"); assertNoSymlinkComponents(path.dirname(worktreePath), "worktree parent path");
@@ -44,7 +44,7 @@ export function inspectTeamWorkspace(options = {}) {
   const root = path.resolve(options.target ?? process.cwd());
   const toplevelPath = path.resolve(requireGit(root, ["rev-parse", "--show-toplevel"]));
   const commonGitPath = path.resolve(root, requireGit(root, ["rev-parse", "--git-common-dir"]));
-  const toplevel = fs.realpathSync(toplevelPath); const commonGitDir = fs.realpathSync(commonGitPath);
+  const toplevel = fs.realpathSync.native(toplevelPath); const commonGitDir = fs.realpathSync.native(commonGitPath);
   const branch = requireGit(root, ["branch", "--show-current"]) || null;
   const commit = requireGit(root, ["rev-parse", "HEAD"]);
   const status = requireGit(root, ["status", "--porcelain=v1", "--untracked-files=all"]);
@@ -109,7 +109,7 @@ export function cleanupTeamWorkspace(options = {}) {
   if (!fs.existsSync(marker) || fs.lstatSync(marker).isSymbolicLink()) throw new Error("refusing to remove an unowned worktree");
   const ownership = JSON.parse(fs.readFileSync(marker, "utf8"));
   if (ownership.plan_hash !== plan.plan_hash || ownership.task_id !== plan.task_id || ownership.assignment_id !== plan.assignment_id) throw new Error("worktree ownership marker does not match the plan");
-  const listed = requireGit(plan.repository_root, ["worktree", "list", "--porcelain"]); const realWorktree = fs.realpathSync(plan.worktree_path);
+  const listed = requireGit(plan.repository_root, ["worktree", "list", "--porcelain"]); const realWorktree = fs.realpathSync.native(plan.worktree_path);
   if (!listed.split(/\r?\n/).filter((line) => line.startsWith("worktree ")).map((line) => line.slice("worktree ".length)).some((candidate) => sameFilesystemPath(candidate, realWorktree))) throw new Error("owned path is not a registered Git worktree");
   const result = git(plan.repository_root, ["worktree", "remove", plan.worktree_path]);
   if (result.code !== 0) throw new Error(result.stderr || "Git worktree cleanup failed");

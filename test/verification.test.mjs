@@ -22,7 +22,7 @@ function command(root, args, expected = 0) {
 }
 function fixture(extra = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "aak-verification-"));
-  git(root, ["init", "-q"]); git(root, ["config", "user.name", "Fixture"]); git(root, ["config", "user.email", "fixture@example.invalid"]);
+  git(root, ["init", "-q"]); git(root, ["config", "core.autocrlf", "false"]); git(root, ["config", "user.name", "Fixture"]); git(root, ["config", "user.email", "fixture@example.invalid"]);
   fs.writeFileSync(path.join(root, ".gitignore"), ".ai-agent-kit/\nnode_modules/\n");
   fs.writeFileSync(path.join(root, "app.mjs"), "export const sum = (a,b) => a+b;\n");
   fs.writeFileSync(path.join(root, "check.mjs"), "import assert from 'node:assert/strict'; import {sum} from './app.mjs'; assert.equal(sum(2,3),5);\n");
@@ -273,4 +273,13 @@ test("rechecking an unchanged failing patch is not three substantive fixes", () 
     const state = action("finish", { attempt_id: `repeat-${i}`, receipt_hash: receipt.receipt_hash, observation: "Same patch failed" });
     assert.equal(state.status, "ACTIVE"); assert.equal(state.attempts.at(-1).status, "NO_CHANGE");
   }
+});
+
+
+test("npm verification runs through the public receipt interface", () => {
+  const { root } = fixture();
+  const result = runDeliveryCheck({ target: root, id, check: "npm-version", command: "npm", args: ["--version"], authorized: true });
+  assert.equal(result.status, "PASSED", JSON.stringify(result));
+  assert.ok(result.tool?.sha256, "the executed npm tool is fingerprinted");
+  if (process.platform === "win32") assert.ok(result.tool.runtime?.sha256, "the Node interpreter is fingerprinted too");
 });

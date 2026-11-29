@@ -48,9 +48,9 @@ function trusted(root, principal, roles, capabilities) {
   withTeamControlStore({ target: root }, (store) => store.putTrustedKey({ key_id: key.key_id, issuer: "fixture", principal_id: principal, public_key_pem: key.public_key_pem, roles, capabilities, max_ttl_seconds: 7200, valid_from: issued }, { administeredBy: "fixture-owner", authorizationEvidenceHash: deliveryDigest({ fixtureApproval: principal }) }));
   return { key, identity };
 }
-function signRecord(root, record, signer, operation = "review.submit") {
+function signRecord(root, record, signer, operation = "review.submit", nonce = undefined) {
   const copy = { ...record }; delete copy.reviewer_action; delete copy.action;
-  const action = createSignedTeamAction({ privateKeyPem: signer.key.private_key_pem, keyId: signer.key.key_id, principalId: signer.identity.principal_id, repositoryId: resolveRepositoryIdentity({ target: root }).repository_id, taskId: id, operation, payloadHash: deliveryDigest(copy) });
+  const action = createSignedTeamAction({ privateKeyPem: signer.key.private_key_pem, keyId: signer.key.key_id, principalId: signer.identity.principal_id, repositoryId: resolveRepositoryIdentity({ target: root }).repository_id, taskId: id, operation, payloadHash: deliveryDigest(copy), nonce });
   return { ...copy, [operation === "review.submit" ? "reviewer_action" : "action"]: action };
 }
 function review(root, receipt, author, reviewer, status = "PASSED", findings = []) {
@@ -172,7 +172,7 @@ test("failed atomic review write preserves retry authority and concurrent signed
   assert.throws(() => recordFinalReview({ target: root, id, file: path.join(root, firstFile) }, { renameSync: () => { throw new Error("injected append failure"); } }), /injected append/);
   recordFinalReview({ target: root, id, file: path.join(root, firstFile) });
   const files = [2, 3].map((number) => { const file = `.ai-agent-kit/product/${id}/review-${number}.json`; writeDeliveryJson(root, file, review(root, receipt, author, reviewer)); return file; });
-  const code = `import {recordFinalReview} from ${JSON.stringify(new URL("../src/final-review.mjs", import.meta.url).href)}; for(let i=0;i<100;i++){try{recordFinalReview({target:process.argv[1],id:process.argv[2],file:process.argv[3]}); process.exit(0)}catch(e){if(!e.message.includes('being updated')){console.error(e.message);process.exit(1)}Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,20)}}process.exit(1)`;
+  const code = `import {recordFinalReview} from ${JSON.stringify(new URL("../src/final-review.mjs", import.meta.url).href)}; const deadline=Date.now()+60000; let lastError; while(Date.now()<deadline){try{recordFinalReview({target:process.argv[1],id:process.argv[2],file:process.argv[3]}); process.exit(0)}catch(e){lastError=e; if(!e.message.includes('being updated')){console.error(e.message);process.exit(1)}Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,50)}}console.error(lastError?.message ?? "Review retry deadline exceeded");process.exit(1)`;
   const results = await Promise.all(files.map((file) => child(code, [root, id, path.join(root, file)]))); for (const result of results) assert.equal(result.status, 0, result.error);
   const inspection = inspectFinalReview({ target: root, id }); assert.equal(inspection.status, "PASSED"); assert.equal(inspection.cycle_count, 3);
 });
@@ -231,6 +231,8 @@ test("release/sanity require signed operator evidence bound to the exact artifac
   assert.throws(() => recordProductSanity({ target: root, id, file: sanityFile }), /already been persisted/);
   const withoutRelease = { ...persisted, release: null }; delete withoutRelease.flow_hash; withoutRelease.flow_hash = deliveryDigest(withoutRelease);
   writeDeliveryJson(root, `.ai-agent-kit/product/${id}/flow.json`, withoutRelease);
+  // Refresh only the time bound; the persisted nonce must still reject replay.
+  writeDeliveryJson(root, file, signRecord(root, release, operator, "release.record", release.action.nonce));
   assert.throws(() => recordProductRelease({ target: root, id, file }), /already been persisted/);
   restoreFlow(); assert.equal(accepted.evidence.level, "OPERATOR_ATTESTED_FIXTURE"); assert.equal(accepted.status, "TARGET_ATTESTED");
   assert.equal(accepted.next_step.id, "monitor");

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
-import { spawnSync } from "node:child_process";
+import { spawnCommandSync } from "../../src/command.mjs";
 import { deliveryCandidate, deliveryDigest, readDeliveryFile, readDeliveryJson } from "../../src/delivery-evidence.mjs";
 
 export function assertFrozenArchive(root) {
@@ -15,7 +15,7 @@ export function assertFrozenArchive(root) {
   // the verified source, without lifecycle scripts or changes to dist.
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), "aak-repack-"));
   try {
-    const result = spawnSync(process.platform === "win32" ? "npm.cmd" : "npm", ["pack", "--ignore-scripts", "--json", "--pack-destination", temp], { cwd: root, encoding: "utf8", timeout: 180000, maxBuffer: 4 * 1024 * 1024, env: { ...process.env, npm_config_cache: path.join(temp, "cache") } });
+    const result = spawnCommandSync("npm", ["pack", "--ignore-scripts", "--json", "--pack-destination", temp], { cwd: root, encoding: "utf8", timeout: 180000, maxBuffer: 4 * 1024 * 1024, env: { ...process.env, npm_config_cache: path.join(temp, "cache") } });
     if (result.status !== 0 || result.error) throw new Error("Frozen archive reproducibility check failed to execute.");
     const records = JSON.parse(result.stdout);
     const name = records[0]?.filename;

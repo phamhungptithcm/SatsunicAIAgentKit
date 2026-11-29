@@ -44,7 +44,7 @@ function taskFile(options) {
 }
 function normalizeRemote(value) { return String(value).replace(/^git@([^:]+):/, "https://$1/").replace(/\.git$/, "").replace(/\/(?:issues|pull)\/\d+.*$/, "").replace(/\/$/, "").toLowerCase(); }
 function targetFromHint(hint) {
-  return String(hint ?? "").match(/(?:\bin\b|\bat\b|\btarget\b|\brepository\b|\brepo\b|\buse\b)\s+["'`]?((?:\/|\.\/|\.\.\/)[^\s"'`,;]+)/i)?.[1] ?? null;
+  return String(hint ?? "").match(/(?:\bin\b|\bat\b|\btarget\b|\brepository\b|\brepo\b|\buse\b)\s+["'`]?((?:[A-Za-z]:[\\/]|\\\\|\/|\.\/|\.\.\/)[^\s"'`,;]+)/i)?.[1] ?? null;
 }
 function resolveTarget(options, previous) {
   const cwd = path.resolve(options.cwd ?? process.cwd());

@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync, execFileSync } from "node:child_process";
+import { spawnCommandSync } from "../src/command.mjs";
 import test from "node:test";
 import { loadHarnessMatrix, validateHarnessMatrix } from "../scripts/harness/catalog.mjs";
 import { assertCanonicalCiPolicy } from "../scripts/harness/ci-policy.mjs";
@@ -134,13 +135,15 @@ test("public release gate rejects missing authority even if a hand-authored matr
 });
 
 test("publish path runs release scope and both readiness gates before npm publication", () => {
-  const workflow = fs.readFileSync(path.join(source, ".github/workflows/npm-publish.yml"), "utf8");
+  const workflow = fs.readFileSync(path.join(source, ".github/workflows/npm-publish.yml"), "utf8").replaceAll("\r\n", "\n");
   const publishJob = workflow.slice(workflow.indexOf("  publish:"));
   const commands = ["node scripts/ci-verification.mjs --tier release", "node scripts/release-readiness.mjs\n", "node scripts/freeze-release-candidate.mjs", "node scripts/release-readiness.mjs --archive", "npm publish .ai-agent-kit/release-candidate/package.tgz"];
   let position = -1;
   for (const command of commands) { const next = publishJob.indexOf(command); assert.ok(next > position, `Missing or out-of-order gate: ${command}`); position = next; }
   assert.doesNotMatch(publishJob, /continue-on-error/);
   assert.match(workflow, /node-version: \[20, 22, 24\]/);
+  assert.ok(workflow.includes('"[0-9]*.[0-9]*.[0-9]*"'), "literal 2.0.0 tags trigger the guarded release path");
+  assert.ok(workflow.includes('tag_version="${GITHUB_REF_NAME#v}"'));
 });
 
 test("actual local security finding remains failed when advisory lookup is unavailable", t => {
@@ -164,7 +167,7 @@ test("frozen archive rejects drift and substituted bytes even with a recomputed 
   const root = fixture(t);
   const directory = path.join(root, ".ai-agent-kit/release-candidate");
   fs.mkdirSync(directory, { recursive: true });
-  const packed = spawnSync(process.platform === "win32" ? "npm.cmd" : "npm", ["pack", "--ignore-scripts", "--json", "--pack-destination", directory], { cwd: root, encoding: "utf8", env: { ...process.env, npm_config_cache: path.join(root, ".ai-agent-kit/cache") }, timeout: 30000 });
+  const packed = spawnCommandSync("npm", ["pack", "--ignore-scripts", "--json", "--pack-destination", directory], { cwd: root, encoding: "utf8", env: { ...process.env, npm_config_cache: path.join(root, ".ai-agent-kit/cache") }, timeout: 30000 });
   assert.equal(packed.status, 0, packed.stderr);
   fs.renameSync(path.join(directory, JSON.parse(packed.stdout)[0].filename), path.join(directory, "package.tgz"));
   const archive = path.join(directory, "package.tgz"), file = path.join(directory, "manifest.json");

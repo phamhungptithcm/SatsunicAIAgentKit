@@ -5,6 +5,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { commandInvocation, spawnCommandSync } from "./command.mjs";
 import { normalizeRelPath, hasSymlinkComponent } from "./paths.mjs";
 import { stableTeamValue, teamControlDigest } from "./team-control-contract.mjs";
 
@@ -101,6 +102,11 @@ export function evidencePath(id, hash) {
   return `.ai-agent-kit/runtime/executions/${deliveryId(id)}/${hash}.json`;
 }
 export function executableIdentity(command, root) {
+  const invocation = commandInvocation(command, [], { cwd: root });
+  if (invocation.script) {
+    const runtime = executableIdentity(invocation.command, root);
+    return runtime && { command, path: invocation.script, sha256: crypto.createHash("sha256").update(fs.readFileSync(invocation.script)).digest("hex"), runtime };
+  }
   const candidates = path.isAbsolute(command) ? [command] : command.includes(path.sep) ? [path.resolve(root, command)] : (process.env.PATH ?? "").split(path.delimiter).map((directory) => path.join(directory, command));
   for (const candidate of candidates) {
     try {
@@ -130,7 +136,7 @@ export function runDeliveryCheck(options) {
   const inputHash = deliveryInput(root, id);
   const tool = executableIdentity(command, root);
   const started = new Date().toISOString();
-  const result = spawnSync(command, args, { cwd: root, encoding: "utf8", timeout, maxBuffer: 4 * 1024 * 1024, shell: false, env: { ...process.env, ...options.environment } });
+  const result = spawnCommandSync(command, args, { cwd: root, encoding: "utf8", timeout, maxBuffer: 4 * 1024 * 1024, shell: false, env: { ...process.env, ...options.environment } });
   let unchanged = deliveryDigest(tool) === deliveryDigest(executableIdentity(command, root));
   try { unchanged = unchanged && deliveryInput(root, id) === inputHash; } catch { unchanged = false; /* Deleted or unreadable requirements invalidate the execution receipt. */ }
   let measurements = [];

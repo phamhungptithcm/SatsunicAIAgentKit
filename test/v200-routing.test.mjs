@@ -79,9 +79,21 @@ test("partial unreadable and unresolved targets remain unknown with actionable n
     const result = routeTask({ target: destination, hint: "Fix the authentication bug", noninteractive: true, projectState: "existing_implementation" });
     assert.equal(result.project_state, "unknown"); assert.equal(result.status, "BLOCKED"); assert.match(result.blocker, /--target/);
   }
-  write(target, "src/main.java", "class Main {}" ); fs.chmodSync(path.join(target, "src/main.java"), 0);
-  assert.equal(detectProjectContext(target).project_state, "unknown");
-  fs.chmodSync(path.join(target, "src/main.java"), 0o600);
+  write(target, "src/main.java", "class Main {}" );
+  const file = path.join(target, "src/main.java");
+  // chmod cannot remove read access on Windows. Exercise the actual read-error
+  // path there; POSIX also covers permission bits even when run as root.
+  if (process.platform === "win32") {
+    const read = fs.readFileSync;
+    try {
+      fs.readFileSync = (name, ...args) => { if (name === file) throw Object.assign(new Error("Access denied"), { code: "EACCES" }); return read(name, ...args); };
+      assert.equal(detectProjectContext(target).project_state, "unknown");
+    } finally { fs.readFileSync = read; }
+  } else {
+    fs.chmodSync(file, 0);
+    try { assert.equal(detectProjectContext(target).project_state, "unknown"); }
+    finally { fs.chmodSync(file, 0o600); }
+  }
 });
 
 test("one clarification persists on the existing task across resume and failed check metadata", t => {

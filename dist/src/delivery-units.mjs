@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { spawnSync } from "node:child_process";
+import { sameFilesystemPath } from "./paths.mjs";
 import { controlMutation, controlEvents } from "./managed-control.mjs";
 import { deliveryId, deliveryText, deliveryDigest, readDeliveryJson, writeDeliveryJson, deliveryFile } from "./delivery-evidence.mjs";
 import { planTeamWorkspace, verifyTeamWorkspacePlan, inspectTeamWorkspace } from "./team-workspace.mjs";
@@ -20,7 +21,7 @@ function overlap(a, b) { return a === b || a.startsWith(`${b}/`) || b.startsWith
 function states(events, taskId) { return [...new Map(events.filter((event) => event.type === "delivery.unit" && (!taskId || event.unit.task_id === taskId)).map((event) => [`${event.unit.task_id}/${event.unit.id}`, event.unit])).values()]; }
 function latest(target, taskId) { return states(controlEvents(target, "delivery.unit"), taskId); }
 function requirementSnapshot(task) { const route = task.workflow_routing; return { goal: task.goal, acceptance: task.acceptance_criteria, plan: task.plan, context: task.context, capability_hash: task.capability_hash, workflow_scope: route ? { target: route.target, scope: route.scope, task_intent: route.task_intent, workflow: route.workflow } : null }; }
-function canonicalExistingAncestor(value) { const resolved = path.resolve(value); let ancestor = resolved; while (!fs.existsSync(ancestor) && path.dirname(ancestor) !== ancestor) ancestor = path.dirname(ancestor); return path.resolve(fs.realpathSync(ancestor), path.relative(ancestor, resolved)); }
+function canonicalExistingAncestor(value) { const resolved = path.resolve(value); let ancestor = resolved; while (!fs.existsSync(ancestor) && path.dirname(ancestor) !== ancestor) ancestor = path.dirname(ancestor); return path.resolve(fs.realpathSync.native(ancestor), path.relative(ancestor, resolved)); }
 function relocateRouting(route, repositoryRoot, worktreeRoot) {
   if (!route) return undefined;
   const moved = structuredClone(route);
@@ -225,7 +226,7 @@ export async function deliverUnit(options = {}) {
 export function verifyDeliveryIntegration(options = {}) {
   const target = path.resolve(options.target ?? process.cwd()); const taskId = deliveryId(options.taskId ?? options.id);
   const integrated = path.resolve(options.integrationTarget ?? target); const workspace = inspectTeamWorkspace({ target: integrated });
-  if (workspace.common_git_dir !== inspectTeamWorkspace({ target }).common_git_dir || !workspace.clean) throw new Error("Combined candidate must be a clean worktree of this repository");
+  if (!sameFilesystemPath(workspace.common_git_dir, inspectTeamWorkspace({ target }).common_git_dir) || !workspace.clean) throw new Error("Combined candidate must be a clean worktree of this repository");
   const units = latest(target, taskId); if (!units.length) throw new Error("No delivery plan");
   const heads = units.map((unit) => { const facts = unitFacts(target, unit); if (facts.verification_report.status !== "PASSED") throw new Error(`Unit ${unit.id} still needs current verified evidence`); git(integrated, ["merge-base", "--is-ancestor", facts.head_commit, "HEAD"]); return { id: unit.id, head_commit: facts.head_commit, input_hash: facts.verification_report.input_hash }; });
   const verificationTask = options.verificationTaskId ?? taskId;

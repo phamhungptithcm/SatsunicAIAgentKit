@@ -2,6 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { spawnCommandSync } from "./command.mjs";
 import { loadVerificationPolicy, parseVerificationResult, verifyIsolatedPolicy } from "./verification.mjs";
 import { deliveryDigest, deliveryCandidate, deliveryId, deliveryText, executableIdentity } from "./delivery-evidence.mjs";
 import { controlMutation } from "./managed-control.mjs";
@@ -41,7 +42,7 @@ export function managedCommit(options) {
       const relocate = (value) => path.isAbsolute(value) && value.startsWith(`${root}${path.sep}`) ? path.join(isolated, path.relative(root, value)) : value;
       const command = relocate(check.command);
       const tool = executableIdentity(command, isolated);
-      const result = spawnSync(command, check.args.map(relocate), { cwd: isolated, env: { ...process.env, AAK_CANDIDATE_HASH: tree }, encoding: "utf8", timeout: check.timeout_ms, maxBuffer: 4 * 1024 * 1024, shell: false });
+      const result = spawnCommandSync(command, check.args.map(relocate), { cwd: isolated, env: { ...process.env, AAK_CANDIDATE_HASH: tree }, encoding: "utf8", timeout: check.timeout_ms, maxBuffer: 4 * 1024 * 1024, shell: false });
       const parsed = parseVerificationResult(isolated, check, result, tree);
       if (parsed.status === "PASSED" && (!tool || deliveryDigest(tool) !== deliveryDigest(executableIdentity(command, isolated)))) {
         parsed.status = "TOOL_ERROR"; parsed.reason = "Executable identity changed during staged verification.";
