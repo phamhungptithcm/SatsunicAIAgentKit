@@ -120,5 +120,8 @@
   },
   "dependencies": {
     "better-sqlite3": "12.11.1"
+  },
+  "config": {
+    "source_date_epoch": 1795972147
   }
 }

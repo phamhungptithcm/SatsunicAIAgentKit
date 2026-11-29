@@ -84,3 +84,17 @@ publish path therefore fails closed until those integrations, authority, evidenc
 and independent review exist. GitHub branch protection, environment approval and
 trusted CI configuration must be configured remotely by the operator. No local
 file enables them automatically.
+
+## Reproducible CI builds
+
+The Windows cells use `windows-2022` so the Node 20 native build fallback can find
+Visual Studio 2022. Newer `windows-latest` images can ship a Visual Studio version
+that the node-gyp bundled with Node 20 does not recognize. All three declared Node
+versions remain in the Windows matrix.
+
+SBOM generation uses `package.json` → `config.source_date_epoch` as its default
+source timestamp. This value is reviewed release metadata, not the time of a CI
+run. `SOURCE_DATE_EPOCH` can override it for a separately reviewed build; absent
+both values, source-only fixtures use epoch zero. Git HEAD timestamps are not used:
+a PR merge commit, a shallow checkout, or an archive must not change build bytes.
+Invalid timestamps fail the build.

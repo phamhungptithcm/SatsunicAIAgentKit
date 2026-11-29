@@ -14,6 +14,7 @@ import { installVerificationPolicy, runVerification } from "../src/verification.
 import { deliveryCandidate, runDeliveryCheck } from "../src/delivery-evidence.mjs";
 import { parseNodeReferenceProcess } from "../scripts/reference/node.mjs";
 import { releaseReadiness } from "../scripts/release-readiness.mjs";
+import { generateSbom } from "../scripts/generate-sbom.mjs";
 const source = path.resolve(import.meta.dirname, "..");
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "aak-harness-"));
@@ -26,6 +27,35 @@ function fixture(t) {
   return root;
 }
 function writePolicy(root, policy) { fs.writeFileSync(path.join(root, ".ai/verification.json"), JSON.stringify(policy)); }
+
+test("SBOM bytes survive merge metadata and a source-only checkout", t => {
+  const root = fixture(t);
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json")));
+  pkg.config = { source_date_epoch: 1767225600 };
+  fs.writeFileSync(path.join(root, "package.json"), JSON.stringify(pkg));
+  const git = (args, date) => execFileSync("git", args, { cwd: root, env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date } });
+  git(["config", "user.name", "SBOM fixture"]);
+  git(["config", "user.email", "sbom@example.invalid"]);
+  git(["add", "."]);
+  git(["commit", "-qm", "source"], "2026-01-01T00:00:00Z");
+  const read = () => fs.readFileSync(generateSbom({ root }), "utf8");
+  const before = read();
+  git(["commit", "--allow-empty", "-qm", "merge metadata"], "2026-02-01T00:00:00Z");
+  assert.equal(read(), before, "Commit metadata must not change build output");
+  fs.rmSync(path.join(root, ".git"), { recursive: true, force: true });
+  assert.equal(read(), before, "Source-only packaging must preserve SBOM bytes");
+});
+
+test("SBOM honors explicit source epoch and rejects invalid timestamps", t => {
+  const root = fixture(t), original = process.env.SOURCE_DATE_EPOCH;
+  t.after(() => { if (original === undefined) delete process.env.SOURCE_DATE_EPOCH; else process.env.SOURCE_DATE_EPOCH = original; });
+  process.env.SOURCE_DATE_EPOCH = "1767225600";
+  assert.equal(JSON.parse(fs.readFileSync(generateSbom({ root }))).creationInfo.created, "2026-01-01T00:00:00.000Z");
+  for (const value of ["-1", "invalid", "253402300800", "1.5"]) {
+    process.env.SOURCE_DATE_EPOCH = value;
+    assert.throws(() => generateSbom({ root }), /valid epoch second/);
+  }
+});
 
 test("harness inventory covers every existing suite, supported platform and registered host", () => {
   const result = validateHarnessMatrix(source);

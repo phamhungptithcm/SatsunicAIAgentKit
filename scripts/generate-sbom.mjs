@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -13,8 +12,9 @@ export function generateSbom({ root = process.cwd(), output = path.join("dist", 
     downloadLocation: "NOASSERTION",
     filesAnalyzed: false
   }));
-  const commitTime = spawnSync("git", ["show", "-s", "--format=%ct", "HEAD"], { cwd: root, encoding: "utf8", timeout: 30000 });
-  const epoch = Number(process.env.SOURCE_DATE_EPOCH ?? (commitTime.status === 0 ? commitTime.stdout.trim() : 0));
+  // PR merge commits and shallow/source-only checkouts must build identical bytes.
+  // Pin the release source epoch in the manifest instead of reading Git HEAD.
+  const epoch = Number(process.env.SOURCE_DATE_EPOCH ?? packageData.config?.source_date_epoch ?? 0);
   if (!Number.isSafeInteger(epoch) || epoch < 0 || epoch > 253402300799) throw new Error("SOURCE_DATE_EPOCH must be a valid epoch second.");
   const identity = crypto.createHash("sha256").update(JSON.stringify({ packageData, lockData })).digest("hex");
   const document = {
