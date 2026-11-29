@@ -37,9 +37,35 @@ You keep your editor, agent, model, and test tools.
 
 ## Get started
 
-**Requirements:** Node.js 20+, npm, Git, Python 3, and a configured coding agent.
-Native dependencies may also need your platform's C/C++ build tools.
-The examples use a POSIX shell, such as Bash, Zsh, or Git Bash on Windows.
+Run one command from your Git repository (`git init` first for a new project).
+Choose your agent:
+
+**Codex**
+
+```sh
+npx --yes @hunpeolabs/ai-agent-kit@latest bootstrap --agents codex
+```
+
+**Claude Code**
+
+```sh
+npx --yes @hunpeolabs/ai-agent-kit@latest bootstrap --agents claude
+```
+
+You'll need Node.js 20+, npm, Git, and your chosen agent installed and configured.
+The kit uses your existing model access; it does not include a subscription.
+Use `--target /path/to/repository` to select a different project directory.
+
+These commands use the **published npm version**. The `work` and supervised
+verification workflow described below belong to the **2.0 preview**.
+
+## Try the 2.0 preview
+
+<details>
+<summary><strong>Build and install from source</strong></summary>
+
+Building the preview requires Python 3. Native dependencies may also need your
+platform's C/C++ build tools. The examples use Bash, Zsh, or Git Bash on Windows.
 
 ### 1. Build the preview
 
@@ -70,7 +96,9 @@ Installation sets up repository-local agent configuration and reports readiness.
 It preserves application source and waits for you to start a task. If your package
 manager skips install scripts, run `npx --no-install ai-agent-kit bootstrap`.
 
-### 3. Connect your checks
+</details>
+
+### Connect your checks
 
 ```sh
 npx --no-install ai-agent-kit runtime policy install --id SETUP --detect
@@ -80,7 +108,7 @@ The kit detects supported npm and Maven checks and preserves an existing policy.
 Review the selected commands: a script named `test` must actually test something.
 If checks are missing, [configure verification](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/verification.md) before running a task.
 
-### 4. Give your agent a task
+### Give your agent a task
 
 ```sh
 npx --no-install ai-agent-kit work --id ACCOUNT-1 \
@@ -110,17 +138,20 @@ npx --no-install ai-agent-kit work --id ACCOUNT-1 --hint "resume" --run
 
 ## How it works
 
-A request becomes a saved task with a target, scope, and acceptance criteria.
-The worker makes the change. The supervisor then runs the project's required
-commands and binds their results to that exact code and task.
+**Skills** guide how the agent works. **Rules** describe repository constraints.
+The **harness** runs the worker, executes configured checks, records evidence,
+and decides whether the task can finish.
 
-| At each step | What you can expect |
-| --- | --- |
-| **Find the target** | A clear existing-repository task starts with the code. Material ambiguity triggers one contextual question; its answer is saved. |
-| **Make the change** | A scoped workflow preserves the surrounding architecture and project contracts. |
-| **Run verification** | Failed checks return diagnostics for a bounded repair attempt. Missing tools or permissions remain visible blockers. |
-| **Review and hand off** | Completion requires current evidence and the configured review. Later edits invalidate old results. |
-| **Resume** | The same task keeps its decisions, attempt budget, and unfinished checks. |
+[![AI Agent Kit harness: request, repository routing, guided work, executable checks, bounded repair loop, independent review, and verified handoff. Saved task state supports resume.](https://raw.githubusercontent.com/phamhungptithcm/SatsunicAIAgentKit/refs/heads/hunpeolabs/kit-2-0/docs/assets/readme/harness-workflow.png)](https://raw.githubusercontent.com/phamhungptithcm/SatsunicAIAgentKit/refs/heads/hunpeolabs/kit-2-0/docs/assets/readme/harness-workflow.svg)
+
+[Open the full-size diagram](https://raw.githubusercontent.com/phamhungptithcm/SatsunicAIAgentKit/refs/heads/hunpeolabs/kit-2-0/docs/assets/readme/harness-workflow.svg) ·
+[Walk through the decisions and source code](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/harness-overview.md)
+
+A clear request proceeds directly. Material target ambiguity is clarified once
+and saved. After the worker exits, the supervisor runs real checks against the
+current code. Deterministic failures feed a bounded repair loop; three changed
+fixes that leave the same issue unresolved require root-cause analysis before
+resume. Missing tools, permissions, or review remain blockers.
 
 The pipeline is executable: [verification policy](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/.ai/verification.json) →
 [managed runner](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/src/managed-runner.mjs) →
