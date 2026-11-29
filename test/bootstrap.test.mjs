@@ -1017,7 +1017,7 @@ test("configuration validation still rejects generated skill drift", async () =>
   const result = spawnSync("python3", ["-B", "-c", program, path.resolve("assets/enterprise-ai-agent-os/.ai/scripts"), root], { encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr);
   const errors = JSON.parse(result.stdout);
-  assert.deepEqual(errors, ["generated skill resource drift: .agents/skills/start-task/SKILL.md"]);
+  assert.deepEqual(errors, [`generated skill resource drift: ${path.join(".agents", "skills", "start-task", "SKILL.md")}`]);
 });
 
 test("agent configuration validation rejects malformed and tagged YAML scalars", async () => {
