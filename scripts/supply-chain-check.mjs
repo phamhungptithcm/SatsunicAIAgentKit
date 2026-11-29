@@ -17,6 +17,6 @@ assert.match(workflow, /npm publish \.ai-agent-kit\/release-candidate\/package\.
 assert.match(workflow, /node scripts\/freeze-release-candidate\.mjs/, "exact archive must be frozen before publication");
 assert.match(workflow, /node scripts\/verify-published-package\.mjs/, "published artifact must be read back and clean-install verified");
 assert.match(workflow, /Release tag must point to a commit on main/, "tag ancestry gate is required");
-assert.match(workflow, /Tag v\$\{tag_version\} does not match package version/, "tag/package version gate is required");
+assert.match(workflow, /Tag \$\{GITHUB_REF_NAME\} does not match package version/, "tag/package version gate is required");
 
 console.log("supply-chain checks passed");
