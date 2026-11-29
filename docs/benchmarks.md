@@ -1,4 +1,12 @@
-# Benchmark notes
+# Benchmark evidence
+
+The [real-model pilot](live-model-benchmark.md) compares the preserved
+post-Prompt-1 kit with the 2.0 candidate on historical bugs in two public
+repositories. It uses live Codex model calls, upstream regression tests, measured
+time and token usage. Its protocol and limitations are separate from the local
+fixture measurements below.
+
+## Earlier local snapshot
 
 The README uses a dated local snapshot, recorded on **November 29, 2026**. It is
 intended to make the kit's behavior inspectable. It is not a live CI badge, a
@@ -20,8 +28,9 @@ separate warmup phase and no LLM call.
 The environment was macOS 26.6.2, Apple M1 Pro (arm64), Node 25.9.0. All seven
 requests selected `existing_project_developer`; none required clarification.
 This is a narrow fixture result, not a claim about every user request. Repeated
-model trials, task-completion quality, token costs, and productivity gains have
-not been measured.
+model trials, task-completion quality, token costs, and productivity gains are
+outside this routing experiment; see the real-model pilot above for that separate
+measurement.
 
 Run the measurement again from a checkout:
 

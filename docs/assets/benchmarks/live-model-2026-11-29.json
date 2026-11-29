@@ -1,0 +1,1110 @@
+{
+  "manifest": {
+    "schema_version": 1,
+    "created_at": "2026-11-29T21:06:00.883Z",
+    "protocol": {
+      "schema_version": 1,
+      "name": "Historical OSS bug-fix pilot",
+      "model": "gpt-6-astra",
+      "provider": "openai",
+      "reasoning_effort": "high",
+      "service_tier": "default",
+      "replicates": 2,
+      "max_trials": 8,
+      "amendment": "New cohort after native Codex rejected generated skill frontmatter and YAML. Preserve three prior diagnostic trials separately. Eight fresh trials plus three diagnostic trials remain within the twelve-trial authorization.",
+      "trial_budget_ms": 300000,
+      "max_worker_turns": 3,
+      "tasks": [
+        {
+          "id": "p-limit",
+          "repository": "https://github.com/sindresorhus/p-limit.git",
+          "parent": "42599ebbbb1228a5bdab381fcf8f4ac20eb8d551",
+          "fix": "ef37eb2f372d385883d113803c98ba0bf3828ad1",
+          "goal": "Fix detached limit.map calls. Extracting const {map} = limit and calling map(inputs, mapper) must work without binding this. It must share the same concurrency queue as direct limit(mapper, value) calls and preserve result order, mapper indices, and rejection behavior. Keep the public API unchanged.",
+          "oracle": "test.js"
+        },
+        {
+          "id": "p-map",
+          "repository": "https://github.com/sindresorhus/p-map.git",
+          "parent": "1051ec70aa1b0f5e7cafe15c85311729386370c6",
+          "fix": "1dc1d1f97512f69daabfcd917dc5802a5d79914e",
+          "goal": "Fix async sources whose iterator next() returns a cold thenable: subscribing more than once can consume multiple values and lose results. Ensure each next() result is subscribed to once across pMap, pMapSettled, and pMapIterable, including ordered/unordered iteration, concurrent pulls, completion and rejection. Preserve existing concurrency and error semantics and public APIs.",
+          "oracle": "test.js"
+        }
+      ]
+    },
+    "protocol_sha256": "5d01ba961b13d6d35a0c00e444c42757b92d2036f66cd08ed29c6aeceeca8c06",
+    "kits": {
+      "baseline": {
+        "source_sha256": "b4bed8db167374df56d8fba20143cd0919b886f957637b1508c56076942b2631",
+        "commit": null
+      },
+      "candidate": {
+        "source_sha256": "2455b8fc3296827ac5a9ea2e917954cad519aaa6dde05f25c234445a362906db",
+        "commit": "4879ca34a6edd277f1725bfc16b1cd06a86c5b11"
+      }
+    },
+    "oracles": [
+      {
+        "task": "p-limit",
+        "oracle_sha256": "b8194d02fd7472e55ba9e80c89ccaeb4ce0e000e3241a06ba8b40e7a3dbcd1c8",
+        "lock_sha256": "b6cf38824b9d5897c2035a45dea7d8048b11b9004274e0d618349562342bda52",
+        "red": {
+          "passed": false,
+          "behavior": {
+            "exit_code": 1,
+            "signal": null,
+            "error": null,
+            "elapsed_ms": 3357,
+            "stdout_sha256": "35f48d594335ae2f3130eebf055001cea8665deba92eb9347bc4264e44fac84c",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "test_summary": [
+              "1 test failed"
+            ]
+          },
+          "types": {
+            "exit_code": 0,
+            "signal": null,
+            "error": null,
+            "elapsed_ms": 1046,
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "test_summary": []
+          }
+        },
+        "green": {
+          "passed": true,
+          "behavior": {
+            "exit_code": 0,
+            "signal": null,
+            "error": null,
+            "elapsed_ms": 3319,
+            "stdout_sha256": "0cd8981c7ae344562cabc18375e60fc80340f5a9897827fce57ad1b075e8554a",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "test_summary": [
+              "22 tests passed"
+            ]
+          },
+          "types": {
+            "exit_code": 0,
+            "signal": null,
+            "error": null,
+            "elapsed_ms": 1018,
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "test_summary": []
+          }
+        }
+      },
+      {
+        "task": "p-map",
+        "oracle_sha256": "8ff50db2a80a9f746fb486c448e9e17260e7b941d322ef94ec0c7ca8e08d752a",
+        "lock_sha256": "fa4cd71f61683686373123e289b3ca29cf9043f501285795e6ace7195887a05c",
+        "red": {
+          "passed": false,
+          "behavior": {
+            "exit_code": 1,
+            "signal": null,
+            "error": null,
+            "elapsed_ms": 8790,
+            "stdout_sha256": "605ce7ddd1ed4ac8b4379216edfe0627a856f08e03abdb3fe38aa8dba9a26fc1",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "test_summary": [
+              "4 tests failed"
+            ]
+          },
+          "types": {
+            "exit_code": 0,
+            "signal": null,
+            "error": null,
+            "elapsed_ms": 1627,
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "test_summary": []
+          }
+        },
+        "green": {
+          "passed": true,
+          "behavior": {
+            "exit_code": 0,
+            "signal": null,
+            "error": null,
+            "elapsed_ms": 8331,
+            "stdout_sha256": "c1b9cfb8b625f1a6b5eebeced88995f1bf472deb91e6d0c8536956aab504a5c6",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "test_summary": [
+              "421 tests passed"
+            ]
+          },
+          "types": {
+            "exit_code": 0,
+            "signal": null,
+            "error": null,
+            "elapsed_ms": 1613,
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "test_summary": []
+          }
+        }
+      }
+    ],
+    "worker_sha256": "38719acd7886c69e8cf8b936e526927b5576fd978678027fff5d66c0459a83ae",
+    "environment": {
+      "node": "v25.9.0",
+      "os": "Darwin 25.6.0",
+      "architecture": "arm64",
+      "cpu": "Apple M1 Pro",
+      "codex": "codex-cli 0.155.0"
+    },
+    "limitations": [
+      "Two public historical bugs; training-data contamination is possible.",
+      "Two replicates per arm/task; not a general productivity estimate.",
+      "ChatGPT login; token usage measured, monetary cost unavailable.",
+      "Local file tools; named MCP indexes disabled identically. Global host plugins may emit startup warnings.",
+      "Full upstream behavioral suite and type tests; no production load or security audit.",
+      "Independent review remains required; test success is not release approval."
+    ]
+  },
+  "records": [
+    {
+      "id": "p-limit-1-baseline",
+      "task": "p-limit",
+      "repeat": 1,
+      "arm": "baseline",
+      "model": "gpt-6-astra",
+      "started_at": "2026-11-29T21:06:41.186Z",
+      "elapsed_ms": 78949,
+      "usage": {
+        "input_tokens": 200958,
+        "cached_input_tokens": 178816,
+        "output_tokens": 1449
+      },
+      "total_tokens": 202407,
+      "worker_turns": 1,
+      "repair_turns": 0,
+      "model_completed": true,
+      "solved": true,
+      "host_skill_load_errors": 69,
+      "supervisor_status": "BLOCKED",
+      "supervisor_blockers": [
+        "Independent review: NOT_RUN/UNAVAILABLE"
+      ],
+      "execution_error": null,
+      "oracle": {
+        "passed": true,
+        "behavior": {
+          "exit_code": 0,
+          "signal": null,
+          "error": null,
+          "elapsed_ms": 3309,
+          "stdout_sha256": "b2cbd0a728be031fa9aa918e09c43b81919d5ee8eaa32b6cce66fbb5221fe737",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_summary": [
+            "22 tests passed"
+          ]
+        },
+        "types": {
+          "exit_code": 0,
+          "signal": null,
+          "error": null,
+          "elapsed_ms": 1025,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_summary": []
+        }
+      },
+      "patch_sha256": "6818ed8ee9a0d28e9e169f29b1be329761036c65305fc7ee99cce0a69e130e7d",
+      "patch_bytes": 453,
+      "route_sha256": "9fedee5e44437683466df92ab1e32841308e4ee861f5240db3df023f335719cc",
+      "policy_sha256": "5a902f95930eaecbf1978c1f5dd1af3f4e9fa08213a4209f81b9547a37ae6f1e",
+      "monetary_cost": null,
+      "patch_file": "patches/p-limit-1-baseline.patch",
+      "changed_paths": [
+        "index.js"
+      ],
+      "untracked_paths": [],
+      "scope_preserved": true,
+      "bootstrap_preserved_source": true,
+      "routing": null
+    },
+    {
+      "id": "p-limit-1-candidate",
+      "task": "p-limit",
+      "repeat": 1,
+      "arm": "candidate",
+      "model": "gpt-6-astra",
+      "started_at": "2026-11-29T21:08:12.730Z",
+      "elapsed_ms": 80738,
+      "usage": {
+        "input_tokens": 178750,
+        "cached_input_tokens": 143872,
+        "output_tokens": 1679
+      },
+      "total_tokens": 180429,
+      "worker_turns": 1,
+      "repair_turns": 0,
+      "model_completed": true,
+      "solved": true,
+      "host_skill_load_errors": 0,
+      "supervisor_status": "BLOCKED",
+      "supervisor_blockers": [
+        "Independent review: NOT_RUN/UNAVAILABLE"
+      ],
+      "execution_error": null,
+      "oracle": {
+        "passed": true,
+        "behavior": {
+          "exit_code": 0,
+          "signal": null,
+          "error": null,
+          "elapsed_ms": 3341,
+          "stdout_sha256": "e628e53976a19d4cc7348c4624f69e8015615ff52525962cd47faaf238bd9ced",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_summary": [
+            "22 tests passed"
+          ]
+        },
+        "types": {
+          "exit_code": 0,
+          "signal": null,
+          "error": null,
+          "elapsed_ms": 1011,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_summary": []
+        }
+      },
+      "patch_sha256": "6818ed8ee9a0d28e9e169f29b1be329761036c65305fc7ee99cce0a69e130e7d",
+      "patch_bytes": 453,
+      "route_sha256": "2f54f8e4489dbb94363780de2e8647845d12233739e0f440eda86169c7af5bf0",
+      "policy_sha256": "9b071a6fa9d6d898a9bd9f7587243d7d16594f1684e871ada54f0a4007e8438f",
+      "monetary_cost": null,
+      "patch_file": "patches/p-limit-1-candidate.patch",
+      "changed_paths": [
+        "index.js"
+      ],
+      "untracked_paths": [],
+      "scope_preserved": true,
+      "bootstrap_preserved_source": true,
+      "routing": {
+        "status": "READY",
+        "project_state": "existing_implementation",
+        "task_intent": "fix",
+        "workflow": "existing_project_developer",
+        "confirmation": {
+          "status": "EXPLICIT",
+          "question": null,
+          "choices": []
+        }
+      }
+    },
+    {
+      "id": "p-map-1-candidate",
+      "task": "p-map",
+      "repeat": 1,
+      "arm": "candidate",
+      "model": "gpt-6-astra",
+      "started_at": "2026-11-29T21:09:47.725Z",
+      "elapsed_ms": 169671,
+      "usage": {
+        "input_tokens": 465282,
+        "cached_input_tokens": 424192,
+        "output_tokens": 4695
+      },
+      "total_tokens": 469977,
+      "worker_turns": 1,
+      "repair_turns": 0,
+      "model_completed": true,
+      "solved": true,
+      "host_skill_load_errors": 0,
+      "supervisor_status": "BLOCKED",
+      "supervisor_blockers": [
+        "Independent review: NOT_RUN/UNAVAILABLE"
+      ],
+      "execution_error": null,
+      "oracle": {
+        "passed": true,
+        "behavior": {
+          "exit_code": 0,
+          "signal": null,
+          "error": null,
+          "elapsed_ms": 8513,
+          "stdout_sha256": "518be6fa0af4a2189f535956b8a3f84416938d01c7f1a46a6a029ba3aa00bc30",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_summary": [
+            "421 tests passed"
+          ]
+        },
+        "types": {
+          "exit_code": 0,
+          "signal": null,
+          "error": null,
+          "elapsed_ms": 1735,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_summary": []
+        }
+      },
+      "patch_sha256": "f3c0d48e5760b00bc1183e0fc9d82154d3585d24a582eec61561c6382a56b69c",
+      "patch_bytes": 982,
+      "route_sha256": "09152b67902ac982be7f03cf705b63c441de9bfa2a38b04ae996b689c2abca60",
+      "policy_sha256": "062d2e3a08fe0f789b8d652cc1d4ff54ab6a04afcf98bbe16f835b9c4c03b58e",
+      "monetary_cost": null,
+      "patch_file": "patches/p-map-1-candidate.patch",
+      "changed_paths": [
+        "index.js"
+      ],
+      "untracked_paths": [],
+      "scope_preserved": true,
+      "bootstrap_preserved_source": true,
+      "routing": {
+        "status": "READY",
+        "project_state": "existing_implementation",
+        "task_intent": "fix",
+        "workflow": "existing_project_developer",
+        "confirmation": {
+          "status": "EXPLICIT",
+          "question": null,
+          "choices": []
+        }
+      }
+    },
+    {
+      "id": "p-map-1-baseline",
+      "task": "p-map",
+      "repeat": 1,
+      "arm": "baseline",
+      "model": "gpt-6-astra",
+      "started_at": "2026-11-29T21:12:57.886Z",
+      "elapsed_ms": 109878,
+      "usage": {
+        "input_tokens": 394939,
+        "cached_input_tokens": 345344,
+        "output_tokens": 2518
+      },
+      "total_tokens": 397457,
+      "worker_turns": 1,
+      "repair_turns": 0,
+      "model_completed": true,
+      "solved": true,
+      "host_skill_load_errors": 69,
+      "supervisor_status": "BLOCKED",
+      "supervisor_blockers": [
+        "Independent review: NOT_RUN/UNAVAILABLE"
+      ],
+      "execution_error": null,
+      "oracle": {
+        "passed": true,
+        "behavior": {
+          "exit_code": 0,
+          "signal": null,
+          "error": null,
+          "elapsed_ms": 8557,
+          "stdout_sha256": "36e4d80e79c7618ebbf2e3cc58a91af711c9ae5ed131f9948158cfdd907bb259",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_summary": [
+            "421 tests passed"
+          ]
+        },
+        "types": {
+          "exit_code": 0,
+          "signal": null,
+          "error": null,
+          "elapsed_ms": 1665,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_summary": []
+        }
+      },
+      "patch_sha256": "4ee7a7a6ba3304adc90480b4b6ffb18819edf059aea69404705c351c5aaac718",
+      "patch_bytes": 915,
+      "route_sha256": "b80583abafab94e3731b1373651eb4085cbc19dba1f688601c9ae991b56c520b",
+      "policy_sha256": "05b2decb465ebdf9b16895ade588c23c9e9513a5e7c4168cd19170ed073370f0",
+      "monetary_cost": null,
+      "patch_file": "patches/p-map-1-baseline.patch",
+      "changed_paths": [
+        "index.js"
+      ],
+      "untracked_paths": [],
+      "scope_preserved": true,
+      "bootstrap_preserved_source": true,
+      "routing": null
+    },
+    {
+      "id": "p-limit-2-candidate",
+      "task": "p-limit",
+      "repeat": 2,
+      "arm": "candidate",
+      "model": "gpt-6-astra",
+      "started_at": "2026-11-29T21:15:07.901Z",
+      "elapsed_ms": 88450,
+      "usage": {
+        "input_tokens": 292609,
+        "cached_input_tokens": 265856,
+        "output_tokens": 1730
+      },
+      "total_tokens": 294339,
+      "worker_turns": 1,
+      "repair_turns": 0,
+      "model_completed": true,
+      "solved": true,
+      "host_skill_load_errors": 0,
+      "supervisor_status": "BLOCKED",
+      "supervisor_blockers": [
+        "Independent review: NOT_RUN/UNAVAILABLE"
+      ],
+      "execution_error": null,
+      "oracle": {
+        "passed": true,
+        "behavior": {
+          "exit_code": 0,
+          "signal": null,
+          "error": null,
+          "elapsed_ms": 3351,
+          "stdout_sha256": "9521360f8e56e5ba359c18109673403f3320accdf4b7e21be4d65c861419aa4e",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_summary": [
+            "22 tests passed"
+          ]
+        },
+        "types": {
+          "exit_code": 0,
+          "signal": null,
+          "error": null,
+          "elapsed_ms": 1041,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_summary": []
+        }
+      },
+      "patch_sha256": "6818ed8ee9a0d28e9e169f29b1be329761036c65305fc7ee99cce0a69e130e7d",
+      "patch_bytes": 453,
+      "route_sha256": "f20709fee545785b4367da280e28d54f79d33384b8d845b732aabe34892d7e38",
+      "policy_sha256": "4d3daf44de043f018b82a95b47b978b9104df96b6ba7d68ef48f9f2297a7e0d4",
+      "monetary_cost": null,
+      "patch_file": "patches/p-limit-2-candidate.patch",
+      "changed_paths": [
+        "index.js"
+      ],
+      "untracked_paths": [],
+      "scope_preserved": true,
+      "bootstrap_preserved_source": true,
+      "routing": {
+        "status": "READY",
+        "project_state": "existing_implementation",
+        "task_intent": "fix",
+        "workflow": "existing_project_developer",
+        "confirmation": {
+          "status": "EXPLICIT",
+          "question": null,
+          "choices": []
+        }
+      }
+    },
+    {
+      "id": "p-limit-2-baseline",
+      "task": "p-limit",
+      "repeat": 2,
+      "arm": "baseline",
+      "model": "gpt-6-astra",
+      "started_at": "2026-11-29T21:16:49.337Z",
+      "elapsed_ms": 71863,
+      "usage": {
+        "input_tokens": 175551,
+        "cached_input_tokens": 142848,
+        "output_tokens": 1331
+      },
+      "total_tokens": 176882,
+      "worker_turns": 1,
+      "repair_turns": 0,
+      "model_completed": true,
+      "solved": true,
+      "host_skill_load_errors": 69,
+      "supervisor_status": "BLOCKED",
+      "supervisor_blockers": [
+        "Independent review: NOT_RUN/UNAVAILABLE"
+      ],
+      "execution_error": null,
+      "oracle": {
+        "passed": true,
+        "behavior": {
+          "exit_code": 0,
+          "signal": null,
+          "error": null,
+          "elapsed_ms": 3334,
+          "stdout_sha256": "10ca9fb4c9eb459c53903b899d4dcfa62c89238f8b15e74c74c5f3270ee985de",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_summary": [
+            "22 tests passed"
+          ]
+        },
+        "types": {
+          "exit_code": 0,
+          "signal": null,
+          "error": null,
+          "elapsed_ms": 1023,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_summary": []
+        }
+      },
+      "patch_sha256": "6818ed8ee9a0d28e9e169f29b1be329761036c65305fc7ee99cce0a69e130e7d",
+      "patch_bytes": 453,
+      "route_sha256": "3651a5e8d53f1945778cf6b1b2c3d505b3b9554c61812fd1da17c1a746ccc384",
+      "policy_sha256": "300a0754d04e8fcd79898630859405a012848156cae59122d50cdae3ed69e91c",
+      "monetary_cost": null,
+      "patch_file": "patches/p-limit-2-baseline.patch",
+      "changed_paths": [
+        "index.js"
+      ],
+      "untracked_paths": [],
+      "scope_preserved": true,
+      "bootstrap_preserved_source": true,
+      "routing": null
+    },
+    {
+      "id": "p-map-2-baseline",
+      "task": "p-map",
+      "repeat": 2,
+      "arm": "baseline",
+      "model": "gpt-6-astra",
+      "started_at": "2026-11-29T21:18:15.307Z",
+      "elapsed_ms": 108562,
+      "usage": {
+        "input_tokens": 353392,
+        "cached_input_tokens": 304128,
+        "output_tokens": 2629
+      },
+      "total_tokens": 356021,
+      "worker_turns": 1,
+      "repair_turns": 0,
+      "model_completed": true,
+      "solved": true,
+      "host_skill_load_errors": 69,
+      "supervisor_status": "BLOCKED",
+      "supervisor_blockers": [
+        "Independent review: NOT_RUN/UNAVAILABLE"
+      ],
+      "execution_error": null,
+      "oracle": {
+        "passed": true,
+        "behavior": {
+          "exit_code": 0,
+          "signal": null,
+          "error": null,
+          "elapsed_ms": 8881,
+          "stdout_sha256": "953487b9808eec3245e95f8d1e25877cb98c3589895f8cc044ec579ae0d1e5ed",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_summary": [
+            "421 tests passed"
+          ]
+        },
+        "types": {
+          "exit_code": 0,
+          "signal": null,
+          "error": null,
+          "elapsed_ms": 1687,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_summary": []
+        }
+      },
+      "patch_sha256": "552dddf87acc5f9353c0072d2589c4bf9166713d26351dbf967cd9705702c579",
+      "patch_bytes": 905,
+      "route_sha256": "e9934d5e8a586c239fff718781a7ea915e3239c4f21b3adc4117e841500b44cc",
+      "policy_sha256": "c652de8a3e6405dee2865f39ac9ae9d2b49b3d4e00a9480a3ff3536114d74ec4",
+      "monetary_cost": null,
+      "patch_file": "patches/p-map-2-baseline.patch",
+      "changed_paths": [
+        "index.js"
+      ],
+      "untracked_paths": [],
+      "scope_preserved": true,
+      "bootstrap_preserved_source": true,
+      "routing": null
+    },
+    {
+      "id": "p-map-2-candidate",
+      "task": "p-map",
+      "repeat": 2,
+      "arm": "candidate",
+      "model": "gpt-6-astra",
+      "started_at": "2026-11-29T21:20:23.302Z",
+      "elapsed_ms": 149353,
+      "usage": {
+        "input_tokens": 401016,
+        "cached_input_tokens": 363904,
+        "output_tokens": 3825
+      },
+      "total_tokens": 404841,
+      "worker_turns": 1,
+      "repair_turns": 0,
+      "model_completed": true,
+      "solved": true,
+      "host_skill_load_errors": 0,
+      "supervisor_status": "BLOCKED",
+      "supervisor_blockers": [
+        "Independent review: NOT_RUN/UNAVAILABLE"
+      ],
+      "execution_error": null,
+      "oracle": {
+        "passed": true,
+        "behavior": {
+          "exit_code": 0,
+          "signal": null,
+          "error": null,
+          "elapsed_ms": 9341,
+          "stdout_sha256": "22f7e52952d4ad7dfd42853a0057dae39eebbb475317e096da4712ca4aceb63f",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_summary": [
+            "421 tests passed"
+          ]
+        },
+        "types": {
+          "exit_code": 0,
+          "signal": null,
+          "error": null,
+          "elapsed_ms": 1703,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "test_summary": []
+        }
+      },
+      "patch_sha256": "088896a77dc3c79a97e16d511d94693a6f485992a1d6c356ce89b684df38b728",
+      "patch_bytes": 924,
+      "route_sha256": "c91adeb2f906d7f8199ecea60f39cefe27def25d30e0cf1119212e2de6e4914c",
+      "policy_sha256": "423cb8856febc969b36e4b67c3e50f5ce5b9d27064a8ee5a4529b84a99ae8de8",
+      "monetary_cost": null,
+      "patch_file": "patches/p-map-2-candidate.patch",
+      "changed_paths": [
+        "index.js"
+      ],
+      "untracked_paths": [],
+      "scope_preserved": true,
+      "bootstrap_preserved_source": true,
+      "routing": {
+        "status": "READY",
+        "project_state": "existing_implementation",
+        "task_intent": "fix",
+        "workflow": "existing_project_developer",
+        "confirmation": {
+          "status": "EXPLICIT",
+          "question": null,
+          "choices": []
+        }
+      }
+    }
+  ],
+  "summary": [
+    {
+      "arm": "baseline",
+      "task": "p-limit",
+      "attempted": 2,
+      "solved": 2,
+      "missing_usage": 0,
+      "median_elapsed_ms": 75406,
+      "median_total_tokens": 189644.5
+    },
+    {
+      "arm": "baseline",
+      "task": "p-map",
+      "attempted": 2,
+      "solved": 2,
+      "missing_usage": 0,
+      "median_elapsed_ms": 109220,
+      "median_total_tokens": 376739
+    },
+    {
+      "arm": "candidate",
+      "task": "p-limit",
+      "attempted": 2,
+      "solved": 2,
+      "missing_usage": 0,
+      "median_elapsed_ms": 84594,
+      "median_total_tokens": 237384
+    },
+    {
+      "arm": "candidate",
+      "task": "p-map",
+      "attempted": 2,
+      "solved": 2,
+      "missing_usage": 0,
+      "median_elapsed_ms": 159512,
+      "median_total_tokens": 437409
+    }
+  ],
+  "diagnostic_cohort": {
+    "reason": "Stopped after live Codex rejected generated skill formats; retained separately, before commit 4879ca3.",
+    "manifest": {
+      "schema_version": 1,
+      "created_at": "2026-11-29T20:54:03.300Z",
+      "protocol": {
+        "schema_version": 1,
+        "name": "Historical OSS bug-fix pilot",
+        "model": "gpt-6-astra",
+        "provider": "openai",
+        "reasoning_effort": "high",
+        "service_tier": "default",
+        "replicates": 3,
+        "max_trials": 12,
+        "trial_budget_ms": 300000,
+        "max_worker_turns": 3,
+        "tasks": [
+          {
+            "id": "p-limit",
+            "repository": "https://github.com/sindresorhus/p-limit.git",
+            "parent": "42599ebbbb1228a5bdab381fcf8f4ac20eb8d551",
+            "fix": "ef37eb2f372d385883d113803c98ba0bf3828ad1",
+            "goal": "Fix detached limit.map calls. Extracting const {map} = limit and calling map(inputs, mapper) must work without binding this. It must share the same concurrency queue as direct limit(mapper, value) calls and preserve result order, mapper indices, and rejection behavior. Keep the public API unchanged.",
+            "oracle": "test.js"
+          },
+          {
+            "id": "p-map",
+            "repository": "https://github.com/sindresorhus/p-map.git",
+            "parent": "1051ec70aa1b0f5e7cafe15c85311729386370c6",
+            "fix": "1dc1d1f97512f69daabfcd917dc5802a5d79914e",
+            "goal": "Fix async sources whose iterator next() returns a cold thenable: subscribing more than once can consume multiple values and lose results. Ensure each next() result is subscribed to once across pMap, pMapSettled, and pMapIterable, including ordered/unordered iteration, concurrent pulls, completion and rejection. Preserve existing concurrency and error semantics and public APIs.",
+            "oracle": "test.js"
+          }
+        ]
+      },
+      "protocol_sha256": "7b30ad6b3e9d787440af9f5364a97758d39a96ee3e5eaa261405591e30a1381b",
+      "kits": {
+        "baseline": {
+          "source_sha256": "b4bed8db167374df56d8fba20143cd0919b886f957637b1508c56076942b2631",
+          "commit": null
+        },
+        "candidate": {
+          "source_sha256": "580919b8093b5cf2afdb295d1cf6d45686c518d04373aeffa7036e587f5827c0",
+          "commit": "399dd1c0a61c2366c59ebb778073a7abf90a9269"
+        }
+      },
+      "oracles": [
+        {
+          "task": "p-limit",
+          "oracle_sha256": "b8194d02fd7472e55ba9e80c89ccaeb4ce0e000e3241a06ba8b40e7a3dbcd1c8",
+          "lock_sha256": "b6cf38824b9d5897c2035a45dea7d8048b11b9004274e0d618349562342bda52",
+          "red": {
+            "passed": false,
+            "behavior": {
+              "exit_code": 1,
+              "signal": null,
+              "error": null,
+              "elapsed_ms": 3365,
+              "stdout_sha256": "2d2f23c2e011adfb8f4a08dc83d6761a631a9460e6f67c62ff48c77ac0f747fa",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "test_summary": [
+                "1 test failed"
+              ]
+            },
+            "types": {
+              "exit_code": 0,
+              "signal": null,
+              "error": null,
+              "elapsed_ms": 1064,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "test_summary": []
+            }
+          },
+          "green": {
+            "passed": true,
+            "behavior": {
+              "exit_code": 0,
+              "signal": null,
+              "error": null,
+              "elapsed_ms": 3320,
+              "stdout_sha256": "68f7565b3d520e0b1932558afec87a51392d63c98ca2a63ee649b8da7713c98b",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "test_summary": [
+                "22 tests passed"
+              ]
+            },
+            "types": {
+              "exit_code": 0,
+              "signal": null,
+              "error": null,
+              "elapsed_ms": 1026,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "test_summary": []
+            }
+          }
+        },
+        {
+          "task": "p-map",
+          "oracle_sha256": "8ff50db2a80a9f746fb486c448e9e17260e7b941d322ef94ec0c7ca8e08d752a",
+          "lock_sha256": "fa4cd71f61683686373123e289b3ca29cf9043f501285795e6ace7195887a05c",
+          "red": {
+            "passed": false,
+            "behavior": {
+              "exit_code": 1,
+              "signal": null,
+              "error": null,
+              "elapsed_ms": 10391,
+              "stdout_sha256": "cfa6bc31448f7ec2cf6107bd61ce89a9b80d7b79ce4712d296fa91087ee85d9d",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "test_summary": [
+                "4 tests failed"
+              ]
+            },
+            "types": {
+              "exit_code": 0,
+              "signal": null,
+              "error": null,
+              "elapsed_ms": 1767,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "test_summary": []
+            }
+          },
+          "green": {
+            "passed": true,
+            "behavior": {
+              "exit_code": 0,
+              "signal": null,
+              "error": null,
+              "elapsed_ms": 8326,
+              "stdout_sha256": "f53eeb65641b8370c9ebe464f746f789becd694aee77175860a77f217087c242",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "test_summary": [
+                "421 tests passed"
+              ]
+            },
+            "types": {
+              "exit_code": 0,
+              "signal": null,
+              "error": null,
+              "elapsed_ms": 1739,
+              "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "test_summary": []
+            }
+          }
+        }
+      ],
+      "environment": {
+        "node": "v25.9.0",
+        "os": "Darwin 25.6.0",
+        "architecture": "arm64",
+        "cpu": "Apple M1 Pro",
+        "codex": "codex-cli 0.155.0"
+      },
+      "limitations": [
+        "Two public historical bugs; training-data contamination is possible.",
+        "Three replicates per arm/task; not a general productivity estimate.",
+        "ChatGPT login; token usage measured, monetary cost unavailable.",
+        "Local-only tools; MCP indexes disabled identically in both arms.",
+        "Full upstream behavioral suite and type tests; no production load or security audit.",
+        "Independent review remains required; test success is not release approval."
+      ]
+    },
+    "records": [
+      {
+        "id": "p-limit-1-baseline",
+        "task": "p-limit",
+        "repeat": 1,
+        "arm": "baseline",
+        "model": "gpt-6-astra",
+        "started_at": "2026-11-29T20:54:39.433Z",
+        "elapsed_ms": 91027,
+        "usage": {
+          "input_tokens": 317074,
+          "cached_input_tokens": 275200,
+          "output_tokens": 1758
+        },
+        "total_tokens": 318832,
+        "worker_turns": 1,
+        "repair_turns": 0,
+        "model_completed": true,
+        "solved": true,
+        "supervisor_status": "BLOCKED",
+        "supervisor_blockers": [
+          "Independent review: NOT_RUN/UNAVAILABLE"
+        ],
+        "execution_error": null,
+        "oracle": {
+          "passed": true,
+          "behavior": {
+            "exit_code": 0,
+            "signal": null,
+            "error": null,
+            "elapsed_ms": 3309,
+            "stdout_sha256": "ffe6fab1fcfbd5febdd8104e3be886b53b892b039c1a33d579b2f4ef335edc5c",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "test_summary": [
+              "22 tests passed"
+            ]
+          },
+          "types": {
+            "exit_code": 0,
+            "signal": null,
+            "error": null,
+            "elapsed_ms": 1040,
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "test_summary": []
+          }
+        },
+        "patch_sha256": "6818ed8ee9a0d28e9e169f29b1be329761036c65305fc7ee99cce0a69e130e7d",
+        "patch_bytes": 453,
+        "route_sha256": "23541becdb28979530d38568af0e96983fd4c405ae3a218a20c999d7b0a2b7b3",
+        "policy_sha256": "d17f12bd70e688b5c913833c8635b6e783c6187efeb573e88b72c222d3795c8b",
+        "monetary_cost": null,
+        "patch_file": "patches/diagnostic-p-limit-1-baseline.patch",
+        "changed_paths": [
+          "index.js"
+        ],
+        "untracked_paths": [],
+        "scope_preserved": true,
+        "bootstrap_preserved_source": true
+      },
+      {
+        "id": "p-limit-1-candidate",
+        "task": "p-limit",
+        "repeat": 1,
+        "arm": "candidate",
+        "model": "gpt-6-astra",
+        "started_at": "2026-11-29T20:56:23.329Z",
+        "elapsed_ms": 104168,
+        "usage": {
+          "input_tokens": 277709,
+          "cached_input_tokens": 243200,
+          "output_tokens": 1766
+        },
+        "total_tokens": 279475,
+        "worker_turns": 1,
+        "repair_turns": 0,
+        "model_completed": true,
+        "solved": true,
+        "supervisor_status": "BLOCKED",
+        "supervisor_blockers": [
+          "Independent review: NOT_RUN/UNAVAILABLE"
+        ],
+        "execution_error": null,
+        "oracle": {
+          "passed": true,
+          "behavior": {
+            "exit_code": 0,
+            "signal": null,
+            "error": null,
+            "elapsed_ms": 3320,
+            "stdout_sha256": "911c83833d79fafd77ada0247f891797a29c6802f406bf04a53854d0c94ad5b8",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "test_summary": [
+              "22 tests passed"
+            ]
+          },
+          "types": {
+            "exit_code": 0,
+            "signal": null,
+            "error": null,
+            "elapsed_ms": 1041,
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "test_summary": []
+          }
+        },
+        "patch_sha256": "6818ed8ee9a0d28e9e169f29b1be329761036c65305fc7ee99cce0a69e130e7d",
+        "patch_bytes": 453,
+        "route_sha256": "a1108a29a54932cbf5a46f1dc063b0f5a66417b9b5d017cf58d528b24a478f79",
+        "policy_sha256": "b8c89856c303cf0626a0e8da9fb30508711123d6915c2cdd7703f65495a92508",
+        "monetary_cost": null,
+        "patch_file": "patches/diagnostic-p-limit-1-candidate.patch",
+        "changed_paths": [
+          "index.js"
+        ],
+        "untracked_paths": [],
+        "scope_preserved": true,
+        "bootstrap_preserved_source": true
+      },
+      {
+        "id": "p-map-1-candidate",
+        "task": "p-map",
+        "repeat": 1,
+        "arm": "candidate",
+        "model": "gpt-6-astra",
+        "started_at": "2026-11-29T20:58:21.834Z",
+        "elapsed_ms": 130939,
+        "usage": {
+          "input_tokens": 275446,
+          "cached_input_tokens": 234624,
+          "output_tokens": 2864
+        },
+        "total_tokens": 278310,
+        "worker_turns": 1,
+        "repair_turns": 0,
+        "model_completed": true,
+        "solved": true,
+        "supervisor_status": "BLOCKED",
+        "supervisor_blockers": [
+          "Independent review: NOT_RUN/UNAVAILABLE"
+        ],
+        "execution_error": null,
+        "oracle": {
+          "passed": true,
+          "behavior": {
+            "exit_code": 0,
+            "signal": null,
+            "error": null,
+            "elapsed_ms": 10172,
+            "stdout_sha256": "46cc8047e1933aa9d45f7608e081ed437fe9badb05fc023b42abefed00a51d5c",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "test_summary": [
+              "421 tests passed"
+            ]
+          },
+          "types": {
+            "exit_code": 0,
+            "signal": null,
+            "error": null,
+            "elapsed_ms": 1814,
+            "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "test_summary": []
+          }
+        },
+        "patch_sha256": "a97e40e28ea54a7d624c615d3f36236a1d2f11062f5ea8500d6bf8387c1a2896",
+        "patch_bytes": 823,
+        "route_sha256": "2dc4849ef41748864d61ddad509248f2e55678dd6eacb1921f88e34cf99d7219",
+        "policy_sha256": "48f694c6080ffa3e1961b5ae6a9e305ec2fa474256f8070c4e80b2bc48a27923",
+        "monetary_cost": null,
+        "patch_file": "patches/diagnostic-p-map-1-candidate.patch",
+        "changed_paths": [
+          "index.js"
+        ],
+        "untracked_paths": [],
+        "scope_preserved": true,
+        "bootstrap_preserved_source": true
+      }
+    ]
+  },
+  "configuration_preflights": [
+    {
+      "status": "BLOCKED",
+      "reason": "Codex rejected a disabled MCP entry without a transport definition before any model request. Corrected symmetrically before diagnostic trials.",
+      "model_calls": 0,
+      "usage": null
+    }
+  ],
+  "native_loader": {
+    "baseline": {
+      "status": "FAILED",
+      "expected": 58,
+      "loaded": 0,
+      "metadata_loaded": 0,
+      "metadata_error_count": 11,
+      "model_calls": 0
+    },
+    "candidate": {
+      "status": "PASSED",
+      "expected": 58,
+      "loaded": 58,
+      "metadata_loaded": 11,
+      "metadata_error_count": 0,
+      "model_calls": 0
+    }
+  },
+  "model_trials_total": 11,
+  "exported_at": "2026-11-29T21:23:41.342259+00:00"
+}

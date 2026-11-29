@@ -1,0 +1,2 @@
+# Recorded Git patches need their original context prefixes and whitespace.
+docs/assets/benchmarks/patches/*.patch -whitespace

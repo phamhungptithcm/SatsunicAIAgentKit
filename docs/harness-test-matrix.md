@@ -2,7 +2,7 @@
 
 The source of truth for coverage obligations is
 [`scripts/harness/matrix.json`](../scripts/harness/matrix.json). It currently maps
-all 35 JavaScript test files into 13 behavioral groups and defines 45 rows overall.
+all 37 JavaScript test files into 13 behavioral groups and defines 45 rows overall.
 It is a coverage inventory, not a claim of exhaustive correctness or an approval
 store. New test files, missing files, duplicate ownership, omitted registered hosts
 and omitted declared platform cells fail `harness:inventory`, a required CI stage.
@@ -27,6 +27,9 @@ The platform axis is Linux/macOS/Windows × Node 20/22/24 (nine cells). The host
 axis includes all twelve registry adapters: Claude, Codex, Copilot, Cursor,
 Windsurf, Gemini, Amazon Q, Junie, Cline, Devin, Aider and Continue. Registry
 conformance alone proves neither live integration nor enforced Stop support.
+The [real-model pilot](live-model-benchmark.md) adds actual Codex foreground-worker
+runs and a native skill-loader check. It does not certify Codex Stop hooks or turn
+the broader host row green; those enforcement obligations remain separate.
 For advisory-only hosts, record the limitation and independently review narrower
 support claims before release. Newer Node versions accepted by `engines` are not
 implicitly validated by the declared matrix.

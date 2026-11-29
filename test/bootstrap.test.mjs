@@ -551,6 +551,32 @@ test("bootstrap rejects symlinked canonical skill resources", { skip: process.pl
   assert.equal(fs.existsSync(path.join(root, ".agents", "skills", "humanize-writing", "references", "external.md")), false);
 });
 
+test("bootstrap installs host-loadable skill frontmatter and executable resources", async () => {
+  const root = makeRepo("native-skill-formats");
+  await runBootstrap(root, { options: { agents: "codex" } });
+  const installed = path.join(root, ".agents", "skills");
+  for (const name of fs.readdirSync(installed)) {
+    const canonical = path.join(root, ".ai", "skills-src", name);
+    const original = fs.readFileSync(path.join(canonical, "SKILL.md"), "utf8");
+    const frontmatter = original.match(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/)?.[0];
+    assert.ok(frontmatter, `${name}: canonical skill needs frontmatter`);
+    const actual = fs.readFileSync(path.join(installed, name, "SKILL.md"), "utf8");
+    assert.ok(actual.startsWith(frontmatter), `${name}: the host must see frontmatter first`);
+    const metadata = path.join(installed, name, "agents", "openai.yaml");
+    if (fs.existsSync(metadata)) {
+      const yaml = fs.readFileSync(metadata, "utf8");
+      assert.ok(!yaml.includes("<!--"), `${name}: YAML cannot contain an HTML ownership header`);
+      assert.ok(yaml.endsWith(fs.readFileSync(path.join(canonical, "agents", "openai.yaml"), "utf8")));
+    }
+  }
+  const scripts = path.join(installed, "design-scalable-systems", "scripts");
+  for (const name of fs.readdirSync(scripts).filter(name => name.endsWith(".py"))) {
+    const source = fs.readFileSync(path.join(scripts, name), "utf8");
+    const result = spawnSync("python3", ["-B", "-c", "import sys; compile(sys.stdin.read(), 'installed-skill.py', 'exec')"], { input: source, encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+  }
+});
+
 test("bootstrap bounds canonical skill resource size", async () => {
   const root = makeRepo("skill-source-size");
   await runBootstrap(root);

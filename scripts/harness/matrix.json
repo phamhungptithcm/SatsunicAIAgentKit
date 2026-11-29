@@ -9,6 +9,7 @@
       "check_id": "test",
       "files": [
         "test/bootstrap.test.mjs",
+        "test/skill-resource-format.test.mjs",
         "test/v200-lifecycle.test.mjs"
       ],
       "expectation": "All named behavioral tests pass; skipped cases remain explicit in the test log."
@@ -74,7 +75,8 @@
       "level": "LOCAL_BEHAVIOR",
       "check_id": "test",
       "files": [
-        "test/v200-status-delivery-metrics.test.mjs"
+        "test/v200-status-delivery-metrics.test.mjs",
+        "test/live-benchmark.test.mjs"
       ],
       "expectation": "All named behavioral tests pass; skipped cases remain explicit in the test log."
     },

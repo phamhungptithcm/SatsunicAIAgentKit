@@ -184,34 +184,26 @@ certification; the [host matrix](https://github.com/phamhungptithcm/SatsunicAIAg
 
 ## Measured results
 
-The local snapshot below was recorded on **November 29, 2026**. Full data,
-environment details, and reproduction commands are in the
-[benchmark notes](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/benchmarks.md).
+We ran **eight real-model trials** on historical bugs in
+[p-limit](https://github.com/sindresorhus/p-limit) and
+[p-map](https://github.com/sindresorhus/p-map), using Codex with `gpt-6-astra`
+and high reasoning. Each kit version got fresh repository snapshots, the same
+requests and limits, and two runs per task. Upstream regression tests graded the
+patches independently.
 
-| Routing | Regression detection | Local verification |
-| :---: | :---: | :---: |
-| **7 / 7** expected workflows | **11 / 11** seeded defects caught | **19 / 19** handoff stages passed |
-| Zero repository-type questions in the fixture | Node, React, Spring, and local security references | Includes build and packed-install smoke |
+**Both versions passed 4/4 evaluations.** The 2.0 candidate used more time and
+tokens on these tasks. This small pilot does not establish a general speedup or
+productivity gain.
 
-### Fast local routing
+![Eight real-model trials: both versions passed all upstream tests; the 2.0 candidate had higher median time and token usage on both tasks.](https://raw.githubusercontent.com/phamhungptithcm/SatsunicAIAgentKit/refs/heads/hunpeolabs/kit-2-0/docs/assets/benchmarks/live-model.svg)
 
-Seven requests, 30 samples each, against one existing-source fixture. These are
-local routing timings with warm filesystem caches and **no model call**.
+The audit also caught and fixed a skill packaging defect. Codex's native loader
+now accepts **58/58 skills and all 11 metadata files**. Passing tests still leaves
+final delivery blocked until the required independent review is recorded.
 
-![Local routing p95 latency across seven engineering requests.](https://raw.githubusercontent.com/phamhungptithcm/SatsunicAIAgentKit/refs/heads/hunpeolabs/kit-2-0/docs/assets/benchmarks/routing-latency.svg)
-
-### Checks that catch known failures
-
-The reference harness introduces specific defects and verifies that its checks
-reject them. All 11 seeded regressions were detected; this is not exhaustive
-coverage or a clean dependency-advisory audit.
-
-![Seeded regressions detected: Node 5/5, React 1/1, Spring 3/3, local security 2/2.](https://raw.githubusercontent.com/phamhungptithcm/SatsunicAIAgentKit/refs/heads/hunpeolabs/kit-2-0/docs/assets/benchmarks/regression-detection.svg)
-
-The same recorded audit passed three upgrade paths and two additional packed-runtime
-smokes on macOS. Its full 45-row matrix had **16 passed, 1 unavailable, and 28 not
-run**. These dated results are not release approval. Model quality, token cost,
-and productivity gains have not yet been measured.
+[Results, protocol and limitations →](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/live-model-benchmark.md)
+· [Per-trial data and patches](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/assets/benchmarks/live-model-2026-11-29.json)
+· [Local harness measurements](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/benchmarks.md)
 
 ## Need a hand?
 

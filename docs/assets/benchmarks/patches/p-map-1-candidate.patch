@@ -1,0 +1,25 @@
+diff --git a/index.js b/index.js
+index 401f7ad..2678012 100644
+--- a/index.js
++++ b/index.js
+@@ -649,13 +649,17 @@ function createPuller(iterator) {
+ 			return result;
+ 		}
+ 
++		// Share one promise so a cold thenable is subscribed to only once, even though both
++		// the completion observer and the caller consume its result.
++		const promise = Promise.resolve(result);
++
+ 		// An async iterable settles later, so `done` is read off the pull once it does. That is a
+ 		// branch of its own, which leaves the caller awaiting the pull itself rather than a promise
+-		// derived from it, so an async source does not pay an extra microtask per element. The
++		// derived from it, so a native promise does not pay an extra microtask per element. The
+ 		// rejection is handled here as well as by the caller, so a pull cannot escape as an
+ 		// unhandled rejection.
+-		result.then(markDone, () => {});
++		promise.then(markDone, () => {});
+ 
+-		return result;
++		return promise;
+ 	};
+ }
