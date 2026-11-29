@@ -103,7 +103,7 @@
     "quality:node": "node scripts/reference/node.mjs --regressions",
     "quality:react": "node scripts/reference/react.mjs",
     "quality:spring": "node scripts/reference/spring.mjs",
-    "check:release": "npm run quality:react && npm run quality:spring && npm run quality:security",
+    "check:release": "npm run quality:react && npm run quality:spring && npm run quality:security -- --audit && npm audit --prefix test/reference-react && npm audit --prefix test/reference-security",
     "quality:security": "node scripts/reference/security.mjs",
     "eval:developer": "node scripts/eval-developer.mjs",
     "harness:inventory": "node scripts/harness-matrix.mjs --inventory",

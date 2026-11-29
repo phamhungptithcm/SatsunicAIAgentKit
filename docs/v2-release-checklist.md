@@ -18,7 +18,10 @@ handoff success alone cannot reach the publish step. Use
   pinned registry/parsers as supervised tasks. Do not replace an existing trusted
   policy merely to suppress a source/policy migration blocker.
 - Run `node scripts/ci-verification.mjs --tier release` for release obligations.
-  Missing required advisory lookup is blocking even if local static rules pass.
+  This executes live npm advisory lookups for the kit and React/security fixtures,
+  sending dependency names and versions to the configured registry. Run it with
+  that scoped authority. Missing required advisory lookup is blocking even if
+  local static rules pass.
 - Freeze with `node scripts/freeze-release-candidate.mjs`; retain manifest SHA256.
   Install the identical archive independently on declared Node runtimes, verify
   an actual failing/passing/regressed check through public CLI, and preserve user
