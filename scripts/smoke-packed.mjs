@@ -24,7 +24,7 @@ function execute(command, args, cwd, options = {}) {
       ...(options.env ?? {})
     }
   });
-  if (result.status !== 0) {
+  if (result.status !== (options.expectedStatus ?? 0)) {
     throw new Error(
       `${command} ${args.join(" ")} failed:\n${result.stderr || result.stdout || result.error?.message || "unknown error"}`
     );
@@ -89,9 +89,13 @@ try {
   assert.match(runtimeCreate.stdout, /"state": "DISCOVER"/);
   const runtimeStatus = executePacked(
     ["runtime", "task", "status", "--id", "SMOKE-001"],
-    fixture
+    fixture, { expectedStatus: 1 }
   );
-  assert.match(runtimeStatus.stdout, /"goal": "Verify packaged runtime"/);
+  const status = JSON.parse(runtimeStatus.stdout);
+  assert.equal(status.task_id, "SMOKE-001");
+  assert.equal(status.status, "BLOCKED");
+  assert.match(status.next_action, /policy/i);
+  assert.equal(status.routing.effective_request, "Verify packaged runtime");
   assert.ok(fs.existsSync(path.join(fixture, ".ai-agent-kit", "runtime", "tasks", "SMOKE-001.json")));
   fs.writeFileSync(path.join(fixture, ".ai-agent-kit", "runtime", "smoke-evidence.txt"), "packed runtime evidence\n");
 
@@ -165,8 +169,10 @@ try {
   executePacked(["run", "export", "--run-id", "PACKED-RUN", "--output", ".ai-agent-kit/exports/PACKED-RUN.aakrun"], fixture);
   const bundle = executePacked(["run", "verify", "--file", ".ai-agent-kit/exports/PACKED-RUN.aakrun"], fixture);
   assert.match(bundle.stdout, /"status": "VERIFIED"/);
-  const control = executePacked(["control", "view"], fixture);
-  assert.match(control.stdout, /"status": "HEALTHY"/);
+  const control = executePacked(["control", "view"], fixture, { expectedStatus: 1 });
+  assert.match(control.stdout, /"status": "ATTENTION"/);
+  const controlSnapshot = JSON.parse(fs.readFileSync(JSON.parse(control.stdout).files.json, "utf8"));
+  assert.ok(controlSnapshot.pipelines.some(task => task.status === "BLOCKED" && task.blocker_count > 0));
   const pulseScan = executePacked(["pulse", "scan", "--task-id", "PULSE-SMOKE", "--format", "text"], fixture);
   assert.match(pulseScan.stdout, /Architecture Pulse: COMPLETE/);
   assert.ok(fs.existsSync(path.join(fixture, ".ai-agent-kit/pulse/tasks/PULSE-SMOKE.json")));
@@ -332,7 +338,7 @@ try {
   const installedKit = path.join(installFixture, "node_modules", "@hunpeolabs", "ai-agent-kit");
   const installedCli = path.join(installedKit, "dist/bin/ai-agent-kit.mjs");
   for (const relative of [".ai/core/product-delivery.md", ".ai/workflows/develop-product.md", ".ai/docs/product-flow-guide.md", ".ai/templates/product-contract.schema.json"]) assert.ok(fs.existsSync(path.join(installFixture, relative)), `packed product flow missing ${relative}`);
-  for (const entry of ["AGENTS.md", "CLAUDE.md", ".agents/skills/start-task/SKILL.md", ".claude/skills/start-task/SKILL.md"]) {
+  for (const entry of [".agents/skills/start-task/SKILL.md", ".claude/skills/start-task/SKILL.md"]) {
     const intake = fs.readFileSync(path.join(installFixture, entry), "utf8");
     assert.match(intake, /Natural-language product intake/);
     assert.match(intake, /Do not require a slash command/);
@@ -371,6 +377,40 @@ try {
   assert.match(architectureStatus.stdout, /"status": "CURRENT"/);
   const installedPackage = JSON.parse(fs.readFileSync(path.join(installFixture, "package.json"), "utf8"));
   assert.ok(installedPackage.dependencies?.["@hunpeolabs/ai-agent-kit"]);
+  // Fresh, explicitly offline policy. Never modify an established project's obligations.
+  const ordinary = path.join(temporaryRoot, "ordinary-work"); fs.mkdirSync(ordinary);
+  const executeOrdinary = (args) => execute(process.execPath, [installedCli, ...args], ordinary);
+  execute("git", ["init"], ordinary);
+  fs.writeFileSync(path.join(ordinary, "app.mjs"), "export const add = (a,b) => a+b;\n");
+  fs.writeFileSync(path.join(ordinary, "check.mjs"), "import assert from 'node:assert/strict'; import {add} from './app.mjs'; assert.equal(add(2,3),5);\n");
+  fs.writeFileSync(path.join(ordinary, "worker.mjs"), "import fs from 'node:fs'; for await (const chunk of process.stdin) {} fs.writeFileSync('app.mjs','export const add = (a,b) => a+b;\\n'); console.log('Done without running tests');\n");
+  fs.writeFileSync(path.join(ordinary, "AGENTS.md"), "# User-owned instructions\nPreserve this.\n");
+  executeOrdinary(["bootstrap", "--agents", "codex", "--non-interactive", "--yes"], ordinary);
+  const ordinaryPolicy = { schema_version: 1, review_required: false, runner: { command: process.execPath, args: ["worker.mjs"], timeout_ms: 10000, max_turns: 9, max_total_ms: 600000 }, checks: [{ id: "regression", kind: "test", required: true, commit: true, parser: "exit", command: process.execPath, args: ["check.mjs"], timeout_ms: 10000, tool_version: process.version }] };
+  const ordinaryPolicyFile = path.join(ordinary, ".ai/verification.json");
+  fs.writeFileSync(ordinaryPolicyFile, JSON.stringify(ordinaryPolicy));
+  executeOrdinary(["bootstrap", "--agents", "codex", "--non-interactive", "--yes"], ordinary);
+  assert.deepEqual(JSON.parse(fs.readFileSync(ordinaryPolicyFile)), ordinaryPolicy);
+  assert.match(fs.readFileSync(path.join(ordinary, "AGENTS.md"), "utf8"), /Preserve this/);
+  executeOrdinary(["runtime", "policy", "install", "--id", "SETUP"], ordinary);
+  executeOrdinary(["runtime", "task", "create", "--id", "ADD-1", "--goal", "Fix addition", "--acceptance", "2+3=5"], ordinary);
+  // Exercise the installed hook protocol against the same real verifier.
+  fs.symlinkSync(path.join(installFixture, "node_modules"), path.join(ordinary, "node_modules"), process.platform === "win32" ? "junction" : "dir");
+  const hook = () => execute(process.execPath, [path.join(ordinary, ".ai/scripts/final_task_report.mjs")], ordinary, { env: { AI_AGENT_KIT_TASK_ID: "ADD-1" } });
+  fs.writeFileSync(path.join(ordinary, "app.mjs"), "export const add = () => 0;\n");
+  assert.equal(JSON.parse(hook().stdout).decision, "block");
+  const supervised = JSON.parse(executeOrdinary(["runtime", "task", "run", "--id", "ADD-1"], ordinary).stdout);
+  assert.equal(supervised.status, "PASSED");
+  fs.writeFileSync(path.join(ordinary, "app.mjs"), "export const add = (a,b) => a+b;\n");
+  executeOrdinary(["runtime", "task", "status", "--id", "ADD-1"], ordinary);
+  executeOrdinary(["runtime", "check", "run", "--id", "ADD-1"], ordinary);
+  executeOrdinary(["runtime", "task", "verify", "--id", "ADD-1"], ordinary);
+  const complete = JSON.parse(executeOrdinary(["runtime", "task", "complete", "--id", "ADD-1"], ordinary).stdout);
+  assert.equal(complete.status, "PASSED");
+  assert.deepEqual(JSON.parse(hook().stdout), {});
+  fs.writeFileSync(path.join(ordinary, "app.mjs"), "export const add = () => 0;\n");
+  assert.equal(JSON.parse(hook().stdout).decision, "block");
+  assert.equal(execute("git", ["remote"], ordinary).stdout.trim(), "");
   console.log("packed install smoke test passed");
 } finally {
   fs.rmSync(temporaryRoot, { recursive: true, force: true });

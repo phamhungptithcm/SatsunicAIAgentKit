@@ -15,6 +15,7 @@ repository_docs:
 prompt_catalog:
   - ".ai/PROMPTS.md"
 config:
+  - ".ai/config/core-capabilities.json"
   - ".ai/config/skill-routing.json"
   - ".ai/config/product-intent.json"
   - ".ai/config/capability-coverage.json"
@@ -450,3 +451,8 @@ ci:
   proposal: ".ai/proposals/agent-config-validation.yml"
 proposals:
   - ".ai/proposals/pull_request_template.md"
+
+# Canonical concise entry
+entry_instructions:
+  - ".ai/core/agent-entry.md"
+  - ".ai/verification.json"

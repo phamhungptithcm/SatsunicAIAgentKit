@@ -7,58 +7,285 @@
     "maximum_false_positive_rate": 0
   },
   "cases": [
-    { "id": "product-genesis-composite-en", "hint": "Take me from rough idea to production with approved requirements, spec, design, delivery and no repeated prompting", "expect": "run-product-genesis" },
-    { "id": "product-genesis-composite-vi", "hint": "Giúp mình từ ý tưởng đến sản phẩm thật, chốt biz requirement, spec, design rồi mới triển khai", "expect": "run-product-genesis" },
-    { "id": "product-genesis-resume", "hint": "Resume Product Genesis and avoid repeated prompting until production evidence", "expect": "run-product-genesis" },
-    { "id": "product-genesis-multidiscipline", "hint": "Hoàn thiện biz logic, UX, spec và system design trước khi code", "expect": "run-product-genesis" },
-    { "id": "product-raw-idea", "hint": "Mình có ý tưởng app quản lý salon cho chủ tiệm nhỏ", "expect": "run-product-genesis" },
-    { "id": "product-natural-vi", "hint": "Mình muốn làm một ứng dụng giúp chủ salon giảm khách bỏ hẹn", "expect": "run-product-genesis" },
-    { "id": "product-natural-en", "hint": "I want to build an app that helps salons reduce missed appointments", "expect": "run-product-genesis" },
-    { "id": "product-natural-saas-vi", "hint": "Giúp tôi xây SaaS quản lý kho cho cửa hàng nhỏ", "expect": "run-product-genesis" },
-    { "id": "product-start-en", "hint": "Start a product from an idea with no codebase", "expect": "start-product" },
-    { "id": "product-start-vi", "hint": "Mình chỉ có ý tưởng chưa có code, hãy bắt đầu sản phẩm từ ý tưởng", "expect": "start-product" },
-    { "id": "product-discuss", "hint": "Thảo luận ý tưởng sản phẩm và giúp mình hoàn thiện ý tưởng", "expect": "discuss-product-idea" },
-    { "id": "product-research", "hint": "Khảo sát thị trường cho sản phẩm và nghiên cứu ý tưởng sản phẩm", "expect": "research-product-opportunity" },
-    { "id": "product-alpha", "hint": "Kiểm chứng giả thuyết sản phẩm bằng prototype usability test rồi quyết định continue pivot stop", "expect": "validate-product-discovery" },
-    { "id": "product-viability", "hint": "Đánh giá tính khả thi kinh doanh với unit economics pricing và chiến lược go to market", "expect": "assess-product-viability" },
-    { "id": "product-trust", "hint": "Đánh giá accessibility privacy legal cho sản phẩm và threat model security finding", "expect": "assure-product-trust" },
-    { "id": "product-brd", "hint": "Viết biz requirement thành một business requirements document", "expect": "write-business-requirements" },
-    { "id": "product-spec", "hint": "Viết product spec và đặc tả sản phẩm", "expect": "write-product-specification" },
-    { "id": "product-approval", "hint": "Duyệt BRD và chốt biz requirement làm product baseline", "expect": "approve-product-baseline" },
-    { "id": "product-delivery", "hint": "Lập backlog Scrum và chia epic story từ spec đã duyệt", "expect": "plan-product-delivery" },
-    { "id": "product-iteration", "hint": "Chạy sprint sản phẩm với iteration goal capacity review retrospective acceptance", "expect": "run-product-iteration" },
-    { "id": "product-production", "hint": "Chuẩn bị production readiness sản phẩm với bằng chứng CI CD deployment backup restore rollback", "expect": "prepare-production-readiness" },
-    { "id": "product-operate", "hint": "Vận hành sản phẩm production với live metrics và customer support", "expect": "operate-product" },
-    { "id": "product-retire", "hint": "Ngừng sản phẩm và xóa dữ liệu bằng retirement data deletion plan", "expect": "retire-product" },
-    { "id": "product-change", "hint": "Thay đổi spec đã chốt bằng một baseline change request", "expect": "control-product-change" },
-    { "id": "product-outcome", "hint": "Đánh giá sản phẩm sau triển khai và review product outcome", "expect": "review-product-outcome" },
-    { "id": "bug-en", "hint": "Fix the checkout regression and add a test", "expect": "fix-bug" },
-    { "id": "bug-vi", "hint": "Sửa lỗi thanh toán bị lặp", "expect": "fix-bug" },
-    { "id": "security", "hint": "Run a security review of tenant authorization", "expect": "security-review" },
-    { "id": "review", "hint": "Review pull request 42", "expect": "code-review" },
-    { "id": "team", "hint": "Use a multi-agent team to inspect this change", "expect": "orchestrate-agent-department" },
-    { "id": "system", "hint": "Create a system design for 100k requests per second", "expect": "design-scalable-systems" },
-    { "id": "seo", "hint": "Audit website SEO and structured data", "expect": "seo-geo-website" },
-    { "id": "product-content-en", "hint": "Rewrite the button label and empty state for this mobile app", "expect": "write-product-content" },
-    { "id": "product-content-vi", "hint": "Viết label và thông báo lỗi tự nhiên cho màn hình thanh toán", "expect": "write-product-content" },
-    { "id": "displayed-data-vi", "hint": "Kiểm tra ngữ nghĩa dữ liệu hiển thị và nhãn biểu đồ", "expect": "write-product-content" },
-    { "id": "product-content-apple-hig-en", "hint": "Apply Apple HIG writing principles to these button labels and error states", "expect": "write-product-content" },
-    { "id": "product-content-apple-hig-vi", "hint": "Viết UI UX như Apple cho label và trạng thái lỗi nhưng vẫn đúng ngữ cảnh", "expect": "write-product-content" },
-    { "id": "product-content-bug-composition", "hint": "Fix the bug in this button label and add a test", "expect": "fix-bug" },
-    { "id": "product-content-feature-composition", "hint": "Implement feature with new UI content for checkout", "expect": "implement-feature" },
-    { "id": "trace-en", "hint": "Record this decision and trace the implementation run", "expect": "trace-decisions-and-runs" },
-    { "id": "trace-vi", "hint": "Lưu quyết định và theo dõi run này", "expect": "trace-decisions-and-runs" },
-    { "id": "resume-en", "hint": "Recover the interrupted agent and continue previous work", "expect": "resume-and-recover-run" },
-    { "id": "resume-vi", "hint": "Khôi phục agent bị crash rồi tiếp tục run", "expect": "resume-and-recover-run" },
-    { "id": "plugin-author", "hint": "Scaffold a plugin manifest with least privilege", "expect": "author-governed-plugin" },
-    { "id": "plugin-audit", "hint": "Review plugin signature and permission trust", "expect": "audit-plugin-trust" },
-    { "id": "benchmark-agent", "hint": "Run an agent reliability benchmark with failure scenarios", "expect": "benchmark-agent-reliability" },
-    { "id": "runtime-investigate", "hint": "Investigate why the agent runtime repeated work after losing context", "expect": "investigate-agent-runtime" },
-    { "id": "plugin-ambiguous", "hint": "Explain what a browser plugin is", "expect": null },
-    { "id": "trace-negative", "hint": "Explain distributed tracing in plain language", "expect": null },
-  { "id": "product-negative", "hint": "Explain what the word product means", "expect": null },
-    { "id": "feature-vi", "hint": "Phát triển tính năng xuất dữ liệu", "expect": "implement-feature" },
-    { "id": "internal-data", "hint": "Explain the internal database replication model", "expect": null },
-    { "id": "unknown", "hint": "Explain this paragraph in plain language", "expect": null }
+    {
+      "id": "product-genesis-composite-en",
+      "hint": "Take me from rough idea to production with approved requirements, spec, design, delivery and no repeated prompting",
+      "expect": "run-product-genesis"
+    },
+    {
+      "id": "product-genesis-composite-vi",
+      "hint": "Giúp mình từ ý tưởng đến sản phẩm thật, chốt biz requirement, spec, design rồi mới triển khai",
+      "expect": "run-product-genesis"
+    },
+    {
+      "id": "product-genesis-resume",
+      "hint": "Resume Product Genesis and avoid repeated prompting until production evidence",
+      "expect": "run-product-genesis"
+    },
+    {
+      "id": "product-genesis-multidiscipline",
+      "hint": "Hoàn thiện biz logic, UX, spec và system design trước khi code",
+      "expect": "design-scalable-systems"
+    },
+    {
+      "id": "product-raw-idea",
+      "hint": "Mình có ý tưởng app quản lý salon cho chủ tiệm nhỏ",
+      "expect": null
+    },
+    {
+      "id": "product-natural-vi",
+      "hint": "Mình muốn làm một ứng dụng giúp chủ salon giảm khách bỏ hẹn",
+      "expect": null
+    },
+    {
+      "id": "product-natural-en",
+      "hint": "I want to build an app that helps salons reduce missed appointments",
+      "expect": null
+    },
+    {
+      "id": "product-natural-saas-vi",
+      "hint": "Giúp tôi xây SaaS quản lý kho cho cửa hàng nhỏ",
+      "expect": null
+    },
+    {
+      "id": "product-start-en",
+      "hint": "Start a product from an idea with no codebase",
+      "expect": "start-product"
+    },
+    {
+      "id": "product-start-vi",
+      "hint": "Mình chỉ có ý tưởng chưa có code, hãy bắt đầu sản phẩm từ ý tưởng",
+      "expect": "start-product"
+    },
+    {
+      "id": "product-discuss",
+      "hint": "Thảo luận ý tưởng sản phẩm và giúp mình hoàn thiện ý tưởng",
+      "expect": "discuss-product-idea"
+    },
+    {
+      "id": "product-research",
+      "hint": "Khảo sát thị trường cho sản phẩm và nghiên cứu ý tưởng sản phẩm",
+      "expect": "research-product-opportunity"
+    },
+    {
+      "id": "product-alpha",
+      "hint": "Kiểm chứng giả thuyết sản phẩm bằng prototype usability test rồi quyết định continue pivot stop",
+      "expect": "validate-product-discovery"
+    },
+    {
+      "id": "product-viability",
+      "hint": "Đánh giá tính khả thi kinh doanh với unit economics pricing và chiến lược go to market",
+      "expect": "assess-product-viability"
+    },
+    {
+      "id": "product-trust",
+      "hint": "Đánh giá accessibility privacy legal cho sản phẩm và threat model security finding",
+      "expect": "assure-product-trust"
+    },
+    {
+      "id": "product-brd",
+      "hint": "Viết biz requirement thành một business requirements document",
+      "expect": "write-business-requirements"
+    },
+    {
+      "id": "product-spec",
+      "hint": "Viết product spec và đặc tả sản phẩm",
+      "expect": "write-product-specification"
+    },
+    {
+      "id": "product-approval",
+      "hint": "Duyệt BRD và chốt biz requirement làm product baseline",
+      "expect": "approve-product-baseline"
+    },
+    {
+      "id": "product-delivery",
+      "hint": "Lập backlog Scrum và chia epic story từ spec đã duyệt",
+      "expect": "plan-product-delivery"
+    },
+    {
+      "id": "product-iteration",
+      "hint": "Chạy sprint sản phẩm với iteration goal capacity review retrospective acceptance",
+      "expect": "run-product-iteration"
+    },
+    {
+      "id": "product-production",
+      "hint": "Chuẩn bị production readiness sản phẩm với bằng chứng CI CD deployment backup restore rollback",
+      "expect": "prepare-production-readiness"
+    },
+    {
+      "id": "product-operate",
+      "hint": "Vận hành sản phẩm production với live metrics và customer support",
+      "expect": "operate-product"
+    },
+    {
+      "id": "product-retire",
+      "hint": "Ngừng sản phẩm và xóa dữ liệu bằng retirement data deletion plan",
+      "expect": "retire-product"
+    },
+    {
+      "id": "product-change",
+      "hint": "Thay đổi spec đã chốt bằng một baseline change request",
+      "expect": "control-product-change"
+    },
+    {
+      "id": "product-outcome",
+      "hint": "Đánh giá sản phẩm sau triển khai và review product outcome",
+      "expect": "review-product-outcome"
+    },
+    {
+      "id": "bug-en",
+      "hint": "Fix the checkout regression and add a test",
+      "expect": "fix-bug"
+    },
+    {
+      "id": "bug-vi",
+      "hint": "Sửa lỗi thanh toán bị lặp",
+      "expect": "fix-bug"
+    },
+    {
+      "id": "security",
+      "hint": "Run a security review of tenant authorization",
+      "expect": "security-review"
+    },
+    {
+      "id": "review",
+      "hint": "Review pull request 42",
+      "expect": "code-review"
+    },
+    {
+      "id": "team",
+      "hint": "Use a multi-agent team to inspect this change",
+      "expect": "orchestrate-agent-department"
+    },
+    {
+      "id": "system",
+      "hint": "Create a system design for 100k requests per second",
+      "expect": "design-scalable-systems"
+    },
+    {
+      "id": "seo",
+      "hint": "Audit website SEO and structured data",
+      "expect": "seo-geo-website"
+    },
+    {
+      "id": "product-content-en",
+      "hint": "Rewrite the button label and empty state for this mobile app",
+      "expect": "write-product-content"
+    },
+    {
+      "id": "product-content-vi",
+      "hint": "Viết label và thông báo lỗi tự nhiên cho màn hình thanh toán",
+      "expect": "write-product-content"
+    },
+    {
+      "id": "displayed-data-vi",
+      "hint": "Kiểm tra ngữ nghĩa dữ liệu hiển thị và nhãn biểu đồ",
+      "expect": "write-product-content"
+    },
+    {
+      "id": "product-content-apple-hig-en",
+      "hint": "Apply Apple HIG writing principles to these button labels and error states",
+      "expect": "write-product-content"
+    },
+    {
+      "id": "product-content-apple-hig-vi",
+      "hint": "Viết UI UX như Apple cho label và trạng thái lỗi nhưng vẫn đúng ngữ cảnh",
+      "expect": "write-product-content"
+    },
+    {
+      "id": "product-content-bug-composition",
+      "hint": "Fix the bug in this button label and add a test",
+      "expect": "fix-bug"
+    },
+    {
+      "id": "product-content-feature-composition",
+      "hint": "Implement feature with new UI content for checkout",
+      "expect": "implement-feature"
+    },
+    {
+      "id": "trace-en",
+      "hint": "Record this decision and trace the implementation run",
+      "expect": "trace-decisions-and-runs"
+    },
+    {
+      "id": "trace-vi",
+      "hint": "Lưu quyết định và theo dõi run này",
+      "expect": "trace-decisions-and-runs"
+    },
+    {
+      "id": "resume-en",
+      "hint": "Recover the interrupted agent and continue previous work",
+      "expect": "resume-and-recover-run"
+    },
+    {
+      "id": "resume-vi",
+      "hint": "Khôi phục agent bị crash rồi tiếp tục run",
+      "expect": "resume-and-recover-run"
+    },
+    {
+      "id": "plugin-author",
+      "hint": "Scaffold a plugin manifest with least privilege",
+      "expect": "author-governed-plugin"
+    },
+    {
+      "id": "plugin-audit",
+      "hint": "Review plugin signature and permission trust",
+      "expect": "audit-plugin-trust"
+    },
+    {
+      "id": "benchmark-agent",
+      "hint": "Run an agent reliability benchmark with failure scenarios",
+      "expect": "benchmark-agent-reliability"
+    },
+    {
+      "id": "runtime-investigate",
+      "hint": "Investigate why the agent runtime repeated work after losing context",
+      "expect": "investigate-agent-runtime"
+    },
+    {
+      "id": "plugin-ambiguous",
+      "hint": "Explain what a browser plugin is",
+      "expect": null
+    },
+    {
+      "id": "trace-negative",
+      "hint": "Explain distributed tracing in plain language",
+      "expect": null
+    },
+    {
+      "id": "product-negative",
+      "hint": "Explain what the word product means",
+      "expect": null
+    },
+    {
+      "id": "feature-vi",
+      "hint": "Phát triển tính năng xuất dữ liệu",
+      "expect": "implement-feature"
+    },
+    {
+      "id": "internal-data",
+      "hint": "Explain the internal database replication model",
+      "expect": null
+    },
+    {
+      "id": "unknown",
+      "hint": "Explain this paragraph in plain language",
+      "expect": null
+    },
+    {
+      "id": "ui-specialist",
+      "hint": "Design a dashboard using the existing components",
+      "expect": "design-taste-website"
+    },
+    {
+      "id": "motion-specialist",
+      "hint": "Implement interaction animation with reduced motion",
+      "expect": "animation-design-engineering"
+    },
+    {
+      "id": "database-specialist",
+      "hint": "Prepare a database migration and verify recovery",
+      "expect": "database-change"
+    }
   ]
 }

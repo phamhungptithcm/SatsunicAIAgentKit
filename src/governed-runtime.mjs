@@ -1,3 +1,6 @@
+import { decisionBlockers } from "./decision-transport.mjs";
+import { recoveryBlockers } from "./recovery.mjs";
+import { assertVerifiedCompletion } from "./verification.mjs";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -8,7 +11,6 @@ import {
   normalizeActionEnvelope,
   privacyMinimizedAction
 } from "./action-gateway.mjs";
-import { assertFinalReviewPassed } from "./final-review.mjs";
 import { memoryHealth, queryEligibleMemory, retrieveScopedMemory, transitionMemory } from "./memory-lifecycle.mjs";
 import { createMemoryEntry, resolveRepositoryIdentity } from "./memory-contract.mjs";
 import { withMemoryStore } from "./memory-store.mjs";
@@ -144,7 +146,7 @@ export function createTask(options) {
   const skillsRoot = options.skillsRoot ?? path.join(root, ".ai", "skills-src");
   if (routingConfig) validateSkillRoutingConfig(routingConfig, { skillsRoot });
   const routingHint = options.goal ?? `Task ${id}`;
-  const productEntry = detectProductEntry({ target: root, hint: routingHint });
+  const productEntry = options.orchestrate === false ? { status: "DETECTED", mode: "EXISTING_SYSTEM", reason_codes: [], action: "START_EXISTING_SYSTEM_WORKFLOW" } : detectProductEntry({ target: root, hint: routingHint });
   const entryAbstain = (reason) => ({
       status: "ABSTAIN",
       reason,
@@ -188,6 +190,13 @@ export function createTask(options) {
     };
   } else if (routingConfig) {
     const routed = routeSkill({ config: routingConfig, hint: routingHint });
+    // Product orchestration is opt-in even when a specialist keyword rule matches.
+    if (["run-product-genesis", "start-product"].includes(routed.primary) && productEntry.mode !== "PRODUCT_GENESIS") {
+      routed.primary = "implement-feature";
+      routed.primary_skill = "implement-feature/SKILL.md";
+      routed.status = "ROUTED";
+      routed.reason = "EXPLICIT_DISCOVERY_REQUIRED";
+    }
     skillRouting = {
       status: routed.status,
       reason: routed.reason,
@@ -238,7 +247,7 @@ export function createTask(options) {
   };
   atomicWrite(taskPath(root, id), `${JSON.stringify(task, null, 2)}\n`);
   appendReceipt(root, id, "task.created", { state: task.state, capability_hash: task.capability_hash });
-  if (task.goal) {
+  if (task.goal && options.orchestrate !== false) {
     try {
       const team = planTeam({ target: root, id, goal: task.goal, risk: capability.max_risk, paths: capability.allowed_paths });
       task.orchestration = { status: "PLANNED", team_type: team.team_type, team_hash: team.team_hash };
@@ -355,6 +364,7 @@ export function transitionTask(options) {
   if (to === "APPROVED" && evidence.approval_hash !== task.capability.approval_hash) {
     throw new Error("approval evidence does not match capability approval hash");
   }
+  if (to === "IMPLEMENTING" && recoveryBlockers({ target: root, id: task.id }).length) throw new Error("RCA or escalation required before implementation.");
   if (to === "IMPLEMENTING" && evidence.capability_hash !== task.capability_hash) throw new Error("Implementation capability evidence does not match the current task.");
   if (task.product_contract && ["PLAN_READY", "APPROVED", "IMPLEMENTING", "VERIFYING", "REVIEW_READY", "RELEASED"].includes(to)) {
     const contractFile = path.resolve(root, task.product_contract.path);
@@ -364,7 +374,7 @@ export function transitionTask(options) {
     deliveryInput(root, task.id);
     if (["APPROVED", "IMPLEMENTING"].includes(to) && contract.open_decisions?.some((item) => item.blocking)) throw new Error("Blocking product decisions remain unresolved.");
   }
-  if (to === "REVIEW_READY") assertFinalReviewPassed({ target: root, id: task.id }, options.deps);
+  if (["REVIEW_READY", "RELEASED"].includes(to)) assertVerifiedCompletion({ target: root, id: task.id, tier: to === "RELEASED" ? "release" : "handoff" }, options.deps);
   if (to === "RELEASED") {
     const report = buildFinalTaskReport({ target: root, id: task.id, productionTarget: true }, options.deps);
     if (report.production_readiness.status !== "READY") throw new Error(`release requires READY production evidence: ${report.production_readiness.blockers.join("; ")}`);
@@ -388,7 +398,8 @@ export function authorizeAction(options) {
     policyRevision: options.policyRevision ?? currentPolicyRevision(root),
     capabilityHash: options.capabilityHash ?? task.capability_hash
   });
-  const assessment = assessAction({ task, envelope, now: options.now });
+  const recovery = ["read", "search"].includes(envelope.tool) ? [] : [...recoveryBlockers({ target: root, id: task.id }), ...decisionBlockers({ target: root, id: task.id, path: envelope.path })];
+  const assessment = recovery.length ? { decision: "deny", reason_code: "RCA_OR_ESCALATION_REQUIRED", envelope_hash: digest(envelope) } : assessAction({ task, envelope, now: options.now });
   task.action_count += 1;
   task.updated_at = new Date().toISOString();
   atomicWrite(taskPath(root, task.id), `${JSON.stringify(task, null, 2)}\n`);
@@ -423,7 +434,8 @@ export function simulateAction(options) {
     policyRevision: options.policyRevision ?? currentPolicyRevision(root),
     capabilityHash: options.capabilityHash ?? task.capability_hash
   });
-  const assessment = assessAction({ task, envelope, now: options.now });
+  const recovery = ["read", "search"].includes(envelope.tool) ? [] : [...recoveryBlockers({ target: root, id: task.id }), ...decisionBlockers({ target: root, id: task.id, path: envelope.path })];
+  const assessment = recovery.length ? { decision: "deny", reason_code: "RCA_OR_ESCALATION_REQUIRED", envelope_hash: digest(envelope) } : assessAction({ task, envelope, now: options.now });
   return {
     schema_version: 1,
     mode: "SIMULATION",
@@ -479,6 +491,7 @@ export function executeAuthorizedAction(options, executor) {
     });
     return { status: "denied", reason_code: "ACTION_ENVELOPE_CHANGED" };
   }
+  if (!["read", "search"].includes(envelope.tool) && [...recoveryBlockers({ target: root, id: task.id }), ...decisionBlockers({ target: root, id: task.id, path: envelope.path })].length) return { status: "denied", reason_code: "RCA_OR_DECISION_REQUIRED" };
   const current = assessAction({ task: { ...task, action_count: Math.max(0, task.action_count - 1) }, envelope });
   if (current.decision !== "allow") {
     appendReceipt(root, task.id, "action.execution", {

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import crypto from "node:crypto";
-import { spawnSync } from "node:child_process";
+import { spawnCommandSync } from "./command.mjs";
 
 const sha = (value, algorithm) => crypto.createHash(algorithm).update(value).digest(algorithm === "sha512" ? "base64" : "hex");
 async function boundedBody(response, budget, label) {
@@ -45,7 +45,7 @@ export async function verifyPublishedPackage(options, deps = {}) {
   const bytes = await boundedBody(tarball, 64 * 1024 * 1024, "Registry artifact");
   if (bytes.length > 64 * 1024 * 1024 || sha(bytes, "sha256") !== sha(expectedBytes, "sha256")) throw new Error("Published artifact bytes differ from the frozen candidate.");
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "aak-published-sanity-"));
-  const execute = deps.execute ?? ((command, args, cwd) => spawnSync(command, args, { cwd, encoding: "utf8", timeout: 180000, maxBuffer: 4 * 1024 * 1024, shell: false }));
+  const execute = deps.execute ?? ((command, args, cwd) => spawnCommandSync(command, args, { cwd, encoding: "utf8", timeout: 180000, maxBuffer: 4 * 1024 * 1024, shell: false }));
   const checks = [];
   const run = (check, command, args, cwd) => {
     const result = execute(command, args, cwd);

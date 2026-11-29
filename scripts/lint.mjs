@@ -19,7 +19,7 @@ function walk(dir) {
   if (!fs.existsSync(dir)) return;
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) walk(full);
+    if (entry.isDirectory() && !["node_modules", "target", "dist", "build", "coverage", ".git", ".ai-agent-kit"].includes(entry.name)) walk(full);
     else if (/\.(mjs|md|json)$/.test(entry.name)) files.push(full);
   }
 }

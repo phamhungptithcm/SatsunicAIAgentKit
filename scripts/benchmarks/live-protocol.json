@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "name": "Historical OSS bug-fix pilot",
+  "model": "gpt-6-astra",
+  "provider": "openai",
+  "reasoning_effort": "high",
+  "service_tier": "default",
+  "replicates": 2,
+  "max_trials": 8,
+  "amendment": "New cohort after native Codex rejected generated skill frontmatter and YAML. Preserve three prior diagnostic trials separately. Eight fresh trials plus three diagnostic trials remain within the twelve-trial authorization.",
+  "trial_budget_ms": 300000,
+  "max_worker_turns": 3,
+  "tasks": [
+    {
+      "id": "p-limit",
+      "repository": "https://github.com/sindresorhus/p-limit.git",
+      "parent": "42599ebbbb1228a5bdab381fcf8f4ac20eb8d551",
+      "fix": "ef37eb2f372d385883d113803c98ba0bf3828ad1",
+      "goal": "Fix detached limit.map calls. Extracting const {map} = limit and calling map(inputs, mapper) must work without binding this. It must share the same concurrency queue as direct limit(mapper, value) calls and preserve result order, mapper indices, and rejection behavior. Keep the public API unchanged.",
+      "oracle": "test.js"
+    },
+    {
+      "id": "p-map",
+      "repository": "https://github.com/sindresorhus/p-map.git",
+      "parent": "1051ec70aa1b0f5e7cafe15c85311729386370c6",
+      "fix": "1dc1d1f97512f69daabfcd917dc5802a5d79914e",
+      "goal": "Fix async sources whose iterator next() returns a cold thenable: subscribing more than once can consume multiple values and lose results. Ensure each next() result is subscribed to once across pMap, pMapSettled, and pMapIterable, including ordered/unordered iteration, concurrent pulls, completion and rejection. Preserve existing concurrency and error semantics and public APIs.",
+      "oracle": "test.js"
+    }
+  ]
+}

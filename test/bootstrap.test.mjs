@@ -436,7 +436,7 @@ test("status, doctor, and diff are read-only", async () => {
   assert.match(logs.join("\n"), /No files were modified/);
 });
 
-test("update requires an explicit mode while uninstall remains preview-only", async () => {
+test("update and uninstall require an explicit mode and previews preserve files", async () => {
   const root = makeRepo("lifecycle-preview");
   await runBootstrap(root);
   const before = status(root);
@@ -446,7 +446,7 @@ test("update requires an explicit mode while uninstall remains preview-only", as
   const deps = { runner, packageVersion: "0.2.0-test" };
 
   await assert.rejects(() => main(["update", "--target", root], io, deps), /exactly one/);
-  await assert.rejects(() => main(["uninstall", "--target", root], io, deps), /preview-only/);
+  await assert.rejects(() => main(["uninstall", "--target", root], io, deps), /exactly one/);
   await main(["update", "--dry-run", "--target", root], io, deps);
   await main(["uninstall", "--dry-run", "--target", root], io, deps);
 
@@ -549,6 +549,32 @@ test("bootstrap rejects symlinked canonical skill resources", { skip: process.pl
 
   await assert.rejects(() => runBootstrap(root), /refuses to read a symbolic link in canonical skill resources/);
   assert.equal(fs.existsSync(path.join(root, ".agents", "skills", "humanize-writing", "references", "external.md")), false);
+});
+
+test("bootstrap installs host-loadable skill frontmatter and executable resources", async () => {
+  const root = makeRepo("native-skill-formats");
+  await runBootstrap(root, { options: { agents: "codex" } });
+  const installed = path.join(root, ".agents", "skills");
+  for (const name of fs.readdirSync(installed)) {
+    const canonical = path.join(root, ".ai", "skills-src", name);
+    const original = fs.readFileSync(path.join(canonical, "SKILL.md"), "utf8");
+    const frontmatter = original.match(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/)?.[0];
+    assert.ok(frontmatter, `${name}: canonical skill needs frontmatter`);
+    const actual = fs.readFileSync(path.join(installed, name, "SKILL.md"), "utf8");
+    assert.ok(actual.startsWith(frontmatter), `${name}: the host must see frontmatter first`);
+    const metadata = path.join(installed, name, "agents", "openai.yaml");
+    if (fs.existsSync(metadata)) {
+      const yaml = fs.readFileSync(metadata, "utf8");
+      assert.ok(!yaml.includes("<!--"), `${name}: YAML cannot contain an HTML ownership header`);
+      assert.ok(yaml.endsWith(fs.readFileSync(path.join(canonical, "agents", "openai.yaml"), "utf8")));
+    }
+  }
+  const scripts = path.join(installed, "design-scalable-systems", "scripts");
+  for (const name of fs.readdirSync(scripts).filter(name => name.endsWith(".py"))) {
+    const source = fs.readFileSync(path.join(scripts, name), "utf8");
+    const result = spawnSync("python3", ["-B", "-c", "import sys; compile(sys.stdin.read(), 'installed-skill.py', 'exec')"], { input: source, encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+  }
 });
 
 test("bootstrap bounds canonical skill resource size", async () => {
@@ -981,6 +1007,17 @@ test("full agent configuration validation accepts optional-index degraded mode",
   const result = spawnSync("python3", ["-B", script], { encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /agent configuration validation passed/);
+});
+
+test("configuration validation still rejects generated skill drift", async () => {
+  const root = makeRepo("generated-skill-drift");
+  await runBootstrap(root);
+  fs.appendFileSync(path.join(root, ".agents", "skills", "start-task", "SKILL.md"), "\nUnexpected local edit\n");
+  const program = "import sys,json; from pathlib import Path; sys.path.insert(0,sys.argv[1]); from validate_agent_config import validate_skills; errors=[]; validate_skills(Path(sys.argv[2]),errors); print(json.dumps(errors))";
+  const result = spawnSync("python3", ["-B", "-c", program, path.resolve("assets/enterprise-ai-agent-os/.ai/scripts"), root], { encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  const errors = JSON.parse(result.stdout);
+  assert.deepEqual(errors, [`generated skill resource drift: ${path.join(".agents", "skills", "start-task", "SKILL.md")}`]);
 });
 
 test("agent configuration validation rejects malformed and tagged YAML scalars", async () => {

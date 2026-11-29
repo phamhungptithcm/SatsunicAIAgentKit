@@ -2,10 +2,10 @@
   "spdxVersion": "SPDX-2.3",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "name": "@hunpeolabs/ai-agent-kit-1.7.1",
-  "documentNamespace": "https://github.com/phamhungptithcm/ai-agent-kit/sbom/1.7.1/03f2275d-edb4-48eb-98b6-a4dbe1f482f7",
+  "name": "@hunpeolabs/ai-agent-kit-2.0.0",
+  "documentNamespace": "https://github.com/phamhungptithcm/ai-agent-kit/sbom/2.0.0/ca83a153e080ce47413272712dd4af1b48dd0ccc0ba082b4e71959e60d3c59a2",
   "creationInfo": {
-    "created": "2026-10-02T19:29:15.060Z",
+    "created": "2026-11-29T17:09:07.000Z",
     "creators": [
       "Tool: @hunpeolabs/ai-agent-kit"
     ]
@@ -14,7 +14,7 @@
     {
       "SPDXID": "SPDXRef-Package-0",
       "name": "@hunpeolabs/ai-agent-kit",
-      "versionInfo": "1.7.1",
+      "versionInfo": "2.0.0",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false
     },

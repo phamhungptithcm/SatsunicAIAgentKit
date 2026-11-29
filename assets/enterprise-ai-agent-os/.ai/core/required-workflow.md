@@ -1,15 +1,28 @@
 # Required Workflow
 
+## Ordinary repository work (default)
+
+For bounded fixes and improvements, use the task runtime described in
+`.ai/core/agent-entry.md`: inspect, implement within existing authorization, run
+pinned checks, obtain required independent review, then verify and complete.
+A BRD, Product Genesis workspace, team hierarchy and a new approval for each edit
+are not prerequisites. Load the detailed phases below only to the extent needed
+by impact and project policy. Escalate material ambiguity, broad design changes,
+public contracts, migrations, security/permission changes and exhausted recovery.
+The runtime enforces three failed substantive solutions per issue before RCA;
+use `runtime recovery` to preserve evidence and resume a revised approach.
+
 For product work, apply `.ai/core/product-delivery.md` throughout this workflow. Identify existing canonical business rules, specs, system design, acceptance records, release runbook and demo record at intake. Maintain their revision-bound traceability in one delivery index; do not create unused parallel documents.
 ## Phase 0 - Detect Conversation Mode
 
-Run `.ai/core/conversation-entry-gate.md` before Repository Intelligence. A raw
-product idea or an active Product Workspace enters `run-product-genesis`
-automatically; the user does not need to name v1.6, Product Genesis, or a skill.
-Run Repository Intelligence first only for work on an existing repository, or
-when an approved Product Genesis delivery reaches implementation. Ambiguous
-intent or multiple active products requires one short confirmation instead of
-silent routing.
+Resolve the actual target and current intent through `work` before choosing a
+workflow. Existing code, a new module, a starter, and a sufficiently defined empty
+target use repository-aware engineering intake. Only an explicit product-discovery
+request or an explicitly identified discovery resumption uses
+`.ai/core/conversation-entry-gate.md` and `run-product-genesis`; no skill name is
+required. A raw idea or an active Product Workspace alone does not select discovery.
+Status/resume reuse the saved task decision. Ask one contextual question only when
+unresolved alternatives materially change target or scope, and reuse its answer.
 
 ## Phase 1 - Analyze The Existing System; Do Not Edit Code
 
@@ -28,7 +41,7 @@ silent routing.
 11. Propose the smallest safe change that addresses only the issue or approved requirement.
 12. Identify tests, validation evidence, documentation, specification, diagram, runbook, ADR, API-contract, Jira, deployment, and rollback impacts.
 12a. Resolve launch-critical business decisions and define independently observable AC IDs before coding. Link BR/SPEC/AC/design revisions to the plan and tasks. Record unresolved decisions as blockers; do not fill them with invented behavior.
-13. Run the Agent Department orchestration decision. Reuse the shared brief and select the smallest safe team; unsupported subagents fall back to serial personas.
+13. Use Agent Department only when coordination is needed or explicitly requested. Ordinary work can remain solo; independent review obligations still apply.
 
 ## Phase 2 - Produce A Reviewable Change-Impact And Implementation Plan
 
@@ -63,7 +76,7 @@ Known assumptions, unknowns, and risks
 Approval decision requested
 ```
 
-Stop after presenting the plan. Do not implement until explicit approval evidence exists.
+For material decisions outside existing authorization, stop after presenting the plan. Do not implement that change until explicit approval evidence exists. Reuse approval already granted for the same scope; routine authorized work continues without another approval prompt.
 
 ## Phase 3 - Implement Within Approved Scope
 
@@ -73,7 +86,7 @@ Stop after presenting the plan. Do not implement until explicit approval evidenc
 4. Avoid unrelated refactoring.
 5. Stay within the approved plan and constraints.
 6. Stop for a delta-impact plan and renewed approval if material scope or design changes emerge.
-6a. Execute approved work through the planned workcell. Claim assignments through the versioned shared context, publish structured evidence handoffs, keep one write owner, and preserve independent review ownership.
+6a. When a workcell is in use, execute approved work through it. Claim assignments through the versioned shared context, publish structured evidence handoffs, keep one write owner, and preserve independent review ownership.
 7. Use explicit error handling.
 8. Protect authentication, authorization, sensitive data, and transaction integrity.
 9. Add tests that demonstrate expected behavior when feasible.

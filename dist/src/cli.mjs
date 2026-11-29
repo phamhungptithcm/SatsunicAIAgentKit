@@ -1,3 +1,12 @@
+import { verifyDeliveryIntegration, planDeliveryUnits, inspectDeliveryUnits, provisionDeliveryUnit, authorizeDelivery, deliverUnit } from "./delivery-units.mjs";
+import { routeTask } from "./workflow-routing.mjs";
+import { uninstallInstallation, recoverInstallation } from "./inspection.mjs";
+import { requestDecision, resolveLocalDecision, exchangeSlackDecision } from "./decision-transport.mjs";
+import { runManagedTask, runStopVerification } from "./managed-runner.mjs";
+import { installDetectedPipeline } from "./pipeline-policy.mjs";
+import { recoveryAction, inspectRecovery } from "./recovery.mjs";
+import { managedCommit } from "./managed-commit.mjs";
+import { verificationSelection, installVerificationPolicy, migrateVerificationPolicy, proposeVerificationPolicy, runVerification, verificationDecision } from "./verification.mjs";
 import { bootstrap } from "./bootstrap.mjs";
 import { ADAPTER_IDS, resolveAdapterIds } from "./adapters.mjs";
 import { capabilityMatrix, evaluateAdapterConformance, loadAdapterRegistry } from "./adapter-sdk.mjs";
@@ -64,7 +73,7 @@ import { compareReviewQuality, scoreReviewQuality } from "./review-quality.mjs";
 import { assertPrEvidenceScope, buildPrEvidencePackage, renderPrEvidenceMarkdown } from "./pr-evidence.mjs";
 import { recordFinalReview } from "./final-review.mjs";
 import { generatePolicyKey, initializePolicyBundle, loadRepositoryPolicyOverlays, signPolicyFile, verifyPolicyFile } from "./policy-overlays.mjs";
-import { compareOutcomes, recordOutcome, summarizeOutcomes } from "./outcome-analytics.mjs";
+import { summarizeRuntimeMetrics, compareOutcomes, recordOutcome, summarizeOutcomes } from "./outcome-analytics.mjs";
 import { buildProofReplay, demoProof, writeProofArtifacts } from "./proof-replay.mjs";
 import { planFailureLab, runFailureLab, writeFailureReport } from "./failure-lab.mjs";
 import { generatePassportKey, issueChangePassport, verifyChangePassport } from "./change-passport.mjs";
@@ -128,7 +137,7 @@ import {
   pluginTrustCenter
 } from "./plugin-runtime.mjs";
 import { evaluateReliabilityBenchmark, listTraceLabScenarios, writeTraceLab } from "./trace-lab.mjs";
-import { writeOperatorView } from "./operator-view.mjs";
+import { buildTaskStatus, formatTaskStatus, watchTaskStatus, writeOperatorView } from "./operator-view.mjs";
 import { promoteTeamMemoryCandidate } from "./memory-promotion.mjs";
 import { migrateLegacyMemory, rollbackMemoryMigration } from "./memory-migration.mjs";
 import { createMemoryPack, importMemoryPack } from "./memory-pack.mjs";
@@ -203,6 +212,10 @@ function helpText() {
 Usage:
   ai-agent-kit activate
   ai-agent-kit bootstrap [options]
+  ai-agent-kit work --id <task-id> --goal "<request>" [--acceptance "<behavior>"] [--run|--route-only]
+  ai-agent-kit work --id <task-id> --hint "resume" [--run]
+  ai-agent-kit discover "<product opportunity>" [--id <task-id>]
+  ai-agent-kit status --id <task-id> [--watch] [--format text|json]
   ai-agent-kit start "<product goal>" [--id <task-id>] [--target <path>]
   ai-agent-kit delivery list [--format text|json]
   ai-agent-kit delivery next|status|view [--id <task-id>] [--format text|json]
@@ -212,11 +225,14 @@ Usage:
   ai-agent-kit delivery check --id <task-id> --check <check-id> -- <executable> [arguments]
   ai-agent-kit delivery release|sanity --id <task-id> --file <signed-record.json>
   ai-agent-kit status [--target <path>]
-  ai-agent-kit doctor [--target <path>]
+  ai-agent-kit doctor [--target <path>] [--format json]
+  ai-agent-kit metrics [--target <path>] [--from <ISO>] [--to <ISO>]
+  ai-agent-kit units plan|status|prepare|authorize|publish --id <task-id> [--file <plan.json>] [--unit <unit-id>]
   ai-agent-kit diff [--target <path>]
   ai-agent-kit update (--dry-run | --apply) [--target <path>]
   ai-agent-kit context compile|inspect --id <task-id> [--budget <tokens>] [--target <path>]
-  ai-agent-kit uninstall --dry-run [--target <path>]
+  ai-agent-kit uninstall (--dry-run|--apply) [--target <path>]
+  ai-agent-kit uninstall --recover <transaction-id> [--target <path>]
   ai-agent-kit tools plan [--target <path>]
   ai-agent-kit tools install --apply [--target <path>]
   ai-agent-kit prompts
@@ -324,7 +340,14 @@ Usage:
   ai-agent-kit team decide --id <task-id> --conflict <id> --selected-handoff <sha256> --reason <text> --decided-by <id> --expected-revision <n>
   ai-agent-kit team record --id <task-id> --assignment <id> --status <status> --tokens <n> --actions <n> --duration-seconds <n> --handoff-hash <sha256> [--evidence-hash <sha256>]
   ai-agent-kit team eval --fixture <file>
-  ai-agent-kit runtime task create|status|transition|report [options]
+  ai-agent-kit runtime policy install|propose|migrate --id <task-id> --file <policy.json>
+  ai-agent-kit runtime policy install --id SETUP --detect
+  ai-agent-kit runtime task run --id <task-id>
+  ai-agent-kit runtime check run --id <task-id>
+  ai-agent-kit runtime recovery open|begin|finish|rca|status --id <task-id> [--file <json>]
+  ai-agent-kit runtime decision request|resolve|slack --id <task-id> [--file <json>] [--request-id <id>] [--apply]
+  ai-agent-kit runtime task commit --id <task-id> --summary <message>
+  ai-agent-kit runtime task create|status|verify|complete|transition|report [options]
   ai-agent-kit runtime criterion record [options]
   ai-agent-kit runtime check record [options]
   ai-agent-kit runtime review record --id <task-id> --file <review.json>
@@ -586,12 +609,13 @@ export function parseRuntimeArgs(argv) {
     "--actor-id", "--actor-role", "--module", "--run-id", "--session-id", "--created-by",
     "--source-type", "--reference", "--idempotency-key", "--visibility", "--token-budget",
     "--expected-revision", "--candidate-hash", "--handoff-hash", "--reviewed-by", "--decision",
-    "--migration-id", "--output", "--input", "--signing-secret-env", "--key-id", "--expires-at"
+    "--migration-id", "--output", "--input", "--signing-secret-env", "--key-id", "--expires-at", "--request-id",
+    "--tier", "--hint", "--intent", "--subsystem", "--repository-url", "--workspace", "--answer", "--correction", "--workflow", "--project-state", "--state-target"
   ]);
   for (let index = 2; index < argv.length; index += 1) {
     const flag = argv[index];
-    if (flag === "--apply" || flag === "--with-receipt") {
-      options[flag === "--apply" ? "apply" : "withReceipt"] = true;
+    if (["--apply", "--with-receipt", "--detect"].includes(flag)) {
+      options[flag === "--apply" ? "apply" : flag === "--detect" ? "detect" : "withReceipt"] = true;
       continue;
     }
     if (!valueFlags.has(flag)) throw new Error(`Unknown runtime option: ${flag}`);
@@ -623,7 +647,7 @@ export function parseRuntimeArgs(argv) {
       options[key] = value;
     }
   }
-  if (!["task", "criterion", "check", "review", "usage", "context", "plan", "gateway", "mcp", "policy", "evidence", "memory", "eval"].includes(area)) {
+  if (!["decision", "recovery", "task", "criterion", "check", "review", "usage", "context", "plan", "gateway", "mcp", "policy", "evidence", "memory", "eval"].includes(area)) {
     throw new Error("runtime area must be task, criterion, check, review, usage, context, plan, gateway, mcp, policy, evidence, memory, or eval");
   }
   if (!((area === "memory" && ["approve", "query", "revoke", "supersede", "health", "migrate", "rollback", "export", "import", "pack-export", "pack-import", "capabilities", "eval"].includes(action)) || (area === "mcp" && action === "inspect")) && !options.id) {
@@ -635,8 +659,26 @@ export function parseRuntimeArgs(argv) {
   return { area, action, options };
 }
 
-function runRuntime(argv, deps = {}, meta = {}) {
+async function runRuntime(argv, deps = {}, meta = {}) {
   const { area, action, options } = parseRuntimeArgs(argv);
+  if (area === "decision") {
+    const result = action === "request" ? requestDecision(options) : action === "resolve" ? resolveLocalDecision(options) : action === "slack" ? await exchangeSlackDecision(options) : (() => { throw new Error("Use decision request, resolve or slack."); })();
+    meta.exitCode = result.status === "WAITING" ? 1 : 0; return result;
+  }
+  if (area === "recovery") return action === "status" ? inspectRecovery(options) : recoveryAction({ ...options, action });
+  if (area === "policy" && action === "install") return options.detect ? installDetectedPipeline(options) : installVerificationPolicy(options);
+  if (area === "policy" && action === "propose") return proposeVerificationPolicy(options);
+  if (area === "policy" && action === "migrate") return migrateVerificationPolicy(options);
+  if (area === "check" && action === "select") return verificationSelection(options);
+  if (area === "check" && action === "run") { const result = runVerification(options); meta.exitCode = ["PASSED", "PARTIAL"].includes(result.status) && !result.blockers.length ? 0 : 1; return result; }
+  if (area === "task" && action === "route") { const result = routeTask({ ...options, answer: options.answer?.startsWith("{") ? JSON.parse(options.answer) : options.answer, hint: options.hint ?? options.goal }); meta.exitCode = result.status === "READY" ? 0 : 1; return result; }
+  if (area === "task" && action === "verify") { const result = verificationDecision(options); meta.exitCode = result.status === "PASSED" ? 0 : 1; return result; }
+  if (area === "task" && action === "commit") return managedCommit(options);
+  if (area === "task" && ["run", "complete"].includes(action)) {
+    const onProgress = (event) => process.stderr.write(`[verification] ${JSON.stringify(event)}\n`);
+    const result = action === "run" ? await runManagedTask({ ...options, onProgress }) : runStopVerification({ ...options, onProgress });
+    meta.exitCode = result.status === "PASSED" ? 0 : 1; return result;
+  }
   if (area === "task" && action === "create") {
     const root = path.resolve(options.target);
     const defaultConfig = path.join(root, ".ai", "config", "skill-routing.json");
@@ -644,13 +686,13 @@ function runRuntime(argv, deps = {}, meta = {}) {
     if (routingFile && (path.relative(root, routingFile).startsWith("..") || path.isAbsolute(path.relative(root, routingFile)))) throw new Error("skill routing config must remain inside the target repository");
     const skillsRoot = path.resolve(root, options.skillsRoot ?? ".ai/skills-src");
     if (path.relative(root, skillsRoot).startsWith("..") || path.isAbsolute(path.relative(root, skillsRoot))) throw new Error("skills root must remain inside the target repository");
-    return createTask({ ...options, tools: options.tools, paths: options.paths, domains: options.domains, routingConfig: routingFile ? loadSkillRoutingConfig(routingFile) : null, skillsRoot });
+    return createTask({ ...options, orchestrate: false, tools: options.tools, paths: options.paths, domains: options.domains, routingConfig: routingFile ? loadSkillRoutingConfig(routingFile) : null, skillsRoot });
   }
-  if (area === "task" && action === "status") return inspectTask(options);
+  if (area === "task" && action === "status") return { ...buildTaskStatus(options), routing: routeTask({ ...options, hint: "status", persist: false }) };
   if (area === "task" && action === "transition") return transitionTask({ ...options, deps });
   if (area === "task" && action === "report") {
     const report = buildFinalTaskReport(options, deps);
-    meta.exitCode = report.production_readiness.status === "READY" || report.production_readiness.status === "NOT_APPLICABLE" ? 0 : 1;
+    meta.exitCode = report.verification.status === "PASSED" && ["READY", "NOT_APPLICABLE"].includes(report.production_readiness.status) ? 0 : 1;
     if (options.format === "json") return report;
     return renderFinalTaskReport(report, { compact: options.format === "compact" });
   }
@@ -1153,8 +1195,75 @@ export function parseBootstrapArgs(argv) {
   return options;
 }
 
+export function parseWorkArgs(argv) {
+  const options = { acceptanceCriteria: [], format: "text" };
+  const values = new Set(["target", "id", "goal", "hint", "acceptance", "intent", "scope", "subsystem", "repository-url", "workspace", "answer", "correction", "workflow", "project-state", "state-target", "format"]);
+  for (let index = 0; index < argv.length; index++) {
+    const flag = argv[index];
+    if (["--run", "--route-only", "--non-interactive"].includes(flag)) { options[flag.slice(2).replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = true; continue; }
+    if (!flag.startsWith("--") || !values.has(flag.slice(2)) || !argv[index + 1]) throw new Error(`Unsupported or missing work option: ${flag}`);
+    const value = argv[++index];
+    if (flag === "--acceptance") options.acceptanceCriteria.push(value);
+    else options[flag.slice(2).replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = value;
+  }
+  if (!options.id && !options.routeOnly) throw new Error("work requires --id TASK (stable across resume)");
+  if (options.run && options.routeOnly) throw new Error("--run cannot be combined with --route-only");
+  if (!["text", "json"].includes(options.format)) throw new Error("work format must be text or json");
+  if (options.answer?.startsWith("{")) options.answer = JSON.parse(options.answer);
+  return options;
+}
+
+async function runWork(argv, io, deps) {
+  const options = parseWorkArgs(argv);
+  const initial = routeTask({ ...options, hint: options.hint ?? options.goal, persist: false });
+  if (options.routeOnly) { io.log(JSON.stringify(initial, null, 2)); return initial.status === "READY" ? 0 : 1; }
+  const root = path.resolve(options.stateTarget ?? initial.workspace_root ?? options.target ?? process.cwd());
+  const taskFile = `.ai-agent-kit/runtime/tasks/${options.id}.json`;
+  // Validated task paths prevent untrusted identifiers from reaching the filesystem.
+  const exists = fs.existsSync(deliveryFile(root, taskFile));
+  if (!exists) {
+    if (!options.goal && !options.hint) throw new Error("A new task needs --goal; existing tasks reuse their goal on resume.");
+    createTask({ target: root, id: options.id, goal: options.goal ?? options.hint, acceptanceCriteria: options.acceptanceCriteria, orchestrate: false });
+  }
+  const routing = routeTask({ ...options, stateTarget: root, hint: options.hint ?? options.goal });
+  let result = { status: routing.status, task_id: options.id, routing, execution: "ACTIVE_HOST_HANDOFF", next_action: "Continue the scoped task in the active host, or rerun work --id TASK --run for the configured foreground worker." };
+  if (routing.status === "READY" && options.run) {
+    if (routing.request_action === "status" || ["product_discovery", "status"].includes(routing.workflow)) result.next_action = routing.workflow === "product_discovery" ? "Use discover to start the explicitly requested product workflow." : "Use status --id TASK for current evidence.";
+    else result = { ...result, ...(await runManagedTask({ target: root, id: options.id, onProgress: event => process.stderr.write(`[verification] ${JSON.stringify(event)}\n`), ...deps.managedRunner })), execution: "FOREGROUND_WORKER" };
+  }
+  if (options.format === "json") io.log(JSON.stringify(result, null, 2));
+  else io.log(`${options.id}: ${result.status}\nRoute: ${routing.workflow} (${routing.project_state}, ${routing.task_intent})\nTarget: ${routing.target ?? "unresolved"}\n${routing.confirmation.question ?? result.blockers?.join("; ") ?? result.next_action}`);
+  return ["READY", "PASSED"].includes(result.status) ? 0 : 1;
+}
+
 export async function main(argv = process.argv.slice(2), io = console, deps = {}) {
   const command = argv[0];
+  if (command === "metrics") {
+    const options = { target: process.cwd() };
+    for (let i = 1; i < argv.length; i++) { if (!["--target", "--from", "--to"].includes(argv[i]) || !argv[i + 1]) throw new Error("metrics accepts --target, --from and --to"); options[argv[i].slice(2)] = argv[++i]; }
+    io.log(JSON.stringify(summarizeRuntimeMetrics(options), null, 2)); return 0;
+  }
+  if (command === "units") {
+    const action = argv[1]; const options = { target: process.cwd() };
+    for (let i = 2; i < argv.length; i++) {
+      if (argv[i] === "--confirm") { options.confirm = true; continue; }
+      const key = argv[i].slice(2);
+      if (!["target", "id", "file", "unit", "repository", "operations", "unit-ids", "base", "worktree-root", "integration-target", "verification-task-id"].includes(key) || !argv[i + 1]) throw new Error("Unsupported units option");
+      options[key.replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = argv[++i];
+    }
+    options.taskId = options.id; options.unitId = options.unit;
+    let result;
+    if (action === "plan") { const input = readDeliveryJson(options.target, options.file); result = planDeliveryUnits({ ...options, units: input.units ?? input }); }
+    else if (action === "status") result = inspectDeliveryUnits(options);
+    else if (action === "prepare") result = provisionDeliveryUnit(options);
+    else if (action === "authorize") result = authorizeDelivery({ ...options, unitIds: options.unitIds?.split(",") ?? [options.unit], operations: options.operations?.split(",") ?? [] });
+    else if (action === "integrate") result = verifyDeliveryIntegration(options);
+    else if (action === "publish") result = await deliverUnit({ ...options, provider: deps.deliveryProvider });
+    else throw new Error("Use units plan, status, prepare, authorize, publish or integrate");
+    io.log(JSON.stringify(result, null, 2)); return ["BLOCKED", "FAILED", "STALE"].includes(result.status) ? 1 : 0;
+  }
+  if (command === "work") return runWork(argv.slice(1), io, deps);
+  if (command === "discover") return main(["delivery", "start", ...argv.slice(1)], io, deps);
   if (command === "start" || command === "delivery") {
     const action = command === "start" ? "start" : argv[1];
     const args = argv.slice(command === "start" ? 1 : 2);
@@ -1603,14 +1712,27 @@ export async function main(argv = process.argv.slice(2), io = console, deps = {}
     io.log(JSON.stringify(result, null, 2));
     return ["NOT_READY", "FAILED", "NOT_RUN", "INSUFFICIENT_EVIDENCE", "PARTIAL", "UNVERIFIED", "DEGRADED", "NEEDS_OPERATOR", "MIGRATION_REQUIRED"].includes(result.status) || result.state === "BLOCKED" ? 1 : 0;
   }
-  if (command === "status") {
-    const options = parseTargetArgs(argv.slice(1));
-    io.log(renderStatus(inspectInstallation(options, deps)));
-    return 0;
-  }
-  if (command === "doctor") {
-    const options = parseTargetArgs(argv.slice(1));
-    io.log(renderDoctor(inspectInstallation(options, deps)));
+  if (["status", "doctor"].includes(command)) {
+    const options = { target: process.cwd(), format: "text" };
+    for (let i = 1; i < argv.length; i++) {
+      if (argv[i] === "--watch") { options.watch = true; continue; }
+      if (!["--target", "--id", "--format"].includes(argv[i]) || !argv[i + 1]) throw new Error("status/doctor accepts --target, --id, --format and --watch");
+      options[argv[i].slice(2)] = argv[++i];
+    }
+    if (!["text", "json"].includes(options.format)) throw new Error("format must be text or json");
+    if (options.id) {
+      const emit = snapshot => io.log(options.format === "json" ? JSON.stringify({ ...snapshot, routing: routeTask({ ...options, hint: "status", persist: false }) }) : formatTaskStatus(snapshot));
+      if (options.watch) {
+        const controller = new AbortController(); const cancel = () => controller.abort();
+        process.once("SIGINT", cancel); process.once("SIGTERM", cancel);
+        try { await watchTaskStatus({ ...options, signal: controller.signal, onUpdate: emit }); }
+        finally { process.removeListener("SIGINT", cancel); process.removeListener("SIGTERM", cancel); }
+      } else emit(buildTaskStatus(options));
+      return 0;
+    }
+    if (options.watch) throw new Error("--watch requires --id");
+    const snapshot = inspectInstallation(options, deps);
+    io.log(options.format === "json" ? JSON.stringify(snapshot, null, 2) : command === "doctor" ? renderDoctor(snapshot) : renderStatus(snapshot));
     return 0;
   }
   if (command === "diff") {
@@ -1631,8 +1753,15 @@ export async function main(argv = process.argv.slice(2), io = console, deps = {}
     return 0;
   }
   if (command === "uninstall") {
-    const options = parseTargetArgs(argv.slice(1), { requireDryRun: true });
-    io.log(renderUninstallPreview(options, deps));
+    const recoverIndex = argv.indexOf("--recover");
+    if (recoverIndex >= 0) {
+      const transaction = argv[recoverIndex + 1];
+      const rest = argv.slice(1); rest.splice(recoverIndex - 1, 2);
+      const options = parseTargetArgs(rest);
+      io.log(JSON.stringify(recoverInstallation({ ...options, transaction }, deps), null, 2)); return 0;
+    }
+    const options = parseUpdateArgs(argv.slice(1));
+    io.log(options.apply ? JSON.stringify(uninstallInstallation(options, deps), null, 2) : renderUninstallPreview(options, deps));
     return 0;
   }
   if (command === "tools") {
@@ -1646,7 +1775,7 @@ export async function main(argv = process.argv.slice(2), io = console, deps = {}
   }
   if (command === "runtime") {
     const meta = {};
-    const result = runRuntime(argv.slice(1), deps, meta);
+    const result = await runRuntime(argv.slice(1), deps, meta);
     io.log(typeof result === "string" ? result : JSON.stringify(result, null, 2));
     return meta.exitCode ?? resultExitCode(result);
   }

@@ -1,0 +1,10 @@
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { loadScaffoldFiles } from "../src/assets.mjs";
+const baseline = process.argv[2] ?? "c2d4a2ca18ca9a00c5fe7963527a2309e9e15dc8";
+const entries = ["AGENTS.md", "CLAUDE.md", "GEMINI.md", "CONVENTIONS.md"];
+const files = loadScaffoldFiles();
+const directoryBaseline = fs.existsSync(path.join(baseline, "assets/enterprise-ai-agent-os"));
+const beforeFiles = directoryBaseline ? [...loadScaffoldFiles(path.join(baseline, "assets/enterprise-ai-agent-os")).keys()] : execFileSync("git", ["ls-tree", "-r", "--name-only", baseline, "assets/enterprise-ai-agent-os"], { encoding: "utf8" }).trim().split("\n").filter((name) => !name.split("/").some((part) => ["__pycache__", ".ai-agent-kit", ".codegraph", ".cocoindex_code", ".npmignore"].includes(part)) && !/\.py[co]$/.test(name) && !name.includes("/.ai/local/") && !name.includes("/.ai/generated/"));
+console.log(JSON.stringify({ baseline, measure: "Packaged scaffold inventory and generated root instruction UTF-8 bytes; not prompt tokens or runtime-created files", before_scaffold_files: beforeFiles.length, after_scaffold_files: files.size, entries: entries.map((entry) => ({ entry, before_bytes: directoryBaseline ? fs.statSync(path.join(baseline, "assets/enterprise-ai-agent-os", entry)).size : execFileSync("git", ["show", `${baseline}:assets/enterprise-ai-agent-os/${entry}`]).length, after_bytes: fs.statSync(path.join("assets/enterprise-ai-agent-os", entry)).size })), onboarding: "Existing bootstrap remains one command; ordinary runtime sequence adds explicit policy pin, actual checks and verified handoff. No claimed reduction in executable obligations." }, null, 2));

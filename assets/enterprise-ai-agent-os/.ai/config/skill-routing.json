@@ -37,6 +37,9 @@
     "design-scalable-systems",
     "seo-geo-website",
     "write-product-content",
+    "design-taste-website",
+    "animation-design-engineering",
+    "database-change",
     "implement-feature",
     "start-task"
   ],
@@ -45,216 +48,685 @@
       "label": "Orchestrate a product from idea to production evidence",
       "skill": "run-product-genesis/SKILL.md",
       "rules": [
-        { "any": ["end-to-end product genesis", "from rough idea to production", "idea to production with requirements", "no codebase no requirements no spec", "resume product genesis", "avoid repeated prompting", "từ ý tưởng đến sản phẩm thật", "từ ý tưởng đến production", "chưa có codebase chưa có requirement chưa có spec", "không prompt đi prompt lại", "ý tưởng biz requirement spec design triển khai"], "weight": 5 },
-        { "any": ["mình có ý tưởng app", "tôi có ý tưởng app", "mình muốn làm một ứng dụng", "tôi muốn làm một ứng dụng", "i want to build an app", "i am thinking about a platform", "help me build a saas", "giúp tôi xây saas"], "weight": 5 },
-        { "all": ["business logic", "ux", "system design"], "weight": 5 },
-        { "all": ["biz logic", "spec", "design"], "weight": 5 }
+        {
+          "any": [
+            "end-to-end product genesis",
+            "from rough idea to production",
+            "idea to production with requirements",
+            "resume product genesis",
+            "avoid repeated prompting",
+            "từ ý tưởng đến sản phẩm thật",
+            "từ ý tưởng đến production",
+            "không prompt đi prompt lại",
+            "ý tưởng biz requirement spec design triển khai"
+          ],
+          "weight": 5
+        },
+        {
+          "any": [
+            "product discovery",
+            "run product genesis",
+            "explicit product discovery"
+          ],
+          "weight": 5
+        }
       ]
     },
     "validate-product-discovery": {
       "label": "Validate product hypotheses and Alpha evidence",
       "skill": "validate-product-discovery/SKILL.md",
-      "rules": [{"any": ["product hypothesis experiment", "prototype usability test", "alpha product validation", "customer discovery evidence", "kiểm chứng giả thuyết sản phẩm", "test prototype với người dùng", "quyết định continue pivot stop"], "weight": 3}]
+      "rules": [
+        {
+          "any": [
+            "product hypothesis experiment",
+            "prototype usability test",
+            "alpha product validation",
+            "customer discovery evidence",
+            "kiểm chứng giả thuyết sản phẩm",
+            "test prototype với người dùng",
+            "quyết định continue pivot stop"
+          ],
+          "weight": 3
+        }
+      ]
     },
     "assess-product-viability": {
       "label": "Assess product business viability",
       "skill": "assess-product-viability/SKILL.md",
-      "rules": [{"any": ["product business case", "product unit economics", "product pricing strategy", "go to market product", "đánh giá tính khả thi kinh doanh", "unit economics pricing", "chiến lược go to market"], "weight": 3}]
+      "rules": [
+        {
+          "any": [
+            "product business case",
+            "product unit economics",
+            "product pricing strategy",
+            "go to market product",
+            "đánh giá tính khả thi kinh doanh",
+            "unit economics pricing",
+            "chiến lược go to market"
+          ],
+          "weight": 3
+        }
+      ]
     },
     "assure-product-trust": {
       "label": "Assure product trust compliance and data lifecycle",
       "skill": "assure-product-trust/SKILL.md",
-      "rules": [{"any": ["product accessibility privacy legal", "product threat model security findings", "product data retention deletion", "đánh giá accessibility privacy legal cho sản phẩm", "threat model và security finding", "data migration retention deletion"], "weight": 4}]
+      "rules": [
+        {
+          "any": [
+            "product accessibility privacy legal",
+            "product threat model security findings",
+            "product data retention deletion",
+            "đánh giá accessibility privacy legal cho sản phẩm",
+            "threat model và security finding",
+            "data migration retention deletion"
+          ],
+          "weight": 4
+        }
+      ]
     },
     "run-product-iteration": {
       "label": "Run a capacity-bounded product iteration",
       "skill": "run-product-iteration/SKILL.md",
-      "rules": [{"any": ["run product sprint", "product iteration goal capacity", "sprint review retrospective acceptance", "chạy sprint sản phẩm", "iteration goal capacity", "review retrospective acceptance"], "weight": 3}]
+      "rules": [
+        {
+          "any": [
+            "run product sprint",
+            "product iteration goal capacity",
+            "sprint review retrospective acceptance",
+            "chạy sprint sản phẩm",
+            "iteration goal capacity",
+            "review retrospective acceptance"
+          ],
+          "weight": 3
+        }
+      ]
     },
     "prepare-production-readiness": {
       "label": "Prepare evidence-backed product production readiness",
       "skill": "prepare-production-readiness/SKILL.md",
-      "rules": [{"any": ["product production readiness dossier", "bind ci deployment rollback evidence", "backup restore rollback drill product", "release candidate environment attestation", "chuẩn bị production readiness sản phẩm", "bằng chứng ci cd deployment rollback", "runbook alert on call incident product"], "weight": 4}]
+      "rules": [
+        {
+          "any": [
+            "product production readiness dossier",
+            "bind ci deployment rollback evidence",
+            "backup restore rollback drill product",
+            "release candidate environment attestation",
+            "chuẩn bị production readiness sản phẩm",
+            "bằng chứng ci cd deployment rollback",
+            "runbook alert on call incident product"
+          ],
+          "weight": 4
+        }
+      ]
     },
     "operate-product": {
       "label": "Operate a released product with live outcomes",
       "skill": "operate-product/SKILL.md",
-      "rules": [{"any": ["operate released product", "live product outcome metrics", "product support customer success", "vận hành sản phẩm production", "live metrics và customer support", "đánh giá outcome sản phẩm live"], "weight": 3}]
+      "rules": [
+        {
+          "any": [
+            "operate released product",
+            "live product outcome metrics",
+            "product support customer success",
+            "vận hành sản phẩm production",
+            "live metrics và customer support",
+            "đánh giá outcome sản phẩm live"
+          ],
+          "weight": 3
+        }
+      ]
     },
     "retire-product": {
       "label": "Retire a product and verify data deletion",
       "skill": "retire-product/SKILL.md",
-      "rules": [{"any": ["retire product data deletion", "sunset product", "product end of life", "ngừng sản phẩm và xóa dữ liệu", "retirement data deletion plan", "sunset sản phẩm"], "weight": 4}]
+      "rules": [
+        {
+          "any": [
+            "retire product data deletion",
+            "sunset product",
+            "product end of life",
+            "ngừng sản phẩm và xóa dữ liệu",
+            "retirement data deletion plan",
+            "sunset sản phẩm"
+          ],
+          "weight": 4
+        }
+      ]
     },
     "approve-product-baseline": {
       "label": "Approve a product baseline",
       "skill": "approve-product-baseline/SKILL.md",
       "rules": [
-        { "any": ["approve product baseline", "approve brd", "approve product spec", "business requirement approval", "chốt biz requirement", "duyệt brd", "duyệt spec"], "weight": 3 }
+        {
+          "any": [
+            "approve product baseline",
+            "approve brd",
+            "approve product spec",
+            "business requirement approval",
+            "chốt biz requirement",
+            "duyệt brd",
+            "duyệt spec"
+          ],
+          "weight": 3
+        }
       ]
     },
     "control-product-change": {
       "label": "Control a change to an approved product baseline",
       "skill": "control-product-change/SKILL.md",
       "rules": [
-        { "any": ["change approved requirement", "change approved spec", "product change control", "baseline change request", "đổi requirement đã duyệt", "thay đổi spec đã chốt"], "weight": 3 }
+        {
+          "any": [
+            "change approved requirement",
+            "change approved spec",
+            "product change control",
+            "baseline change request",
+            "đổi requirement đã duyệt",
+            "thay đổi spec đã chốt"
+          ],
+          "weight": 3
+        }
       ]
     },
     "review-product-outcome": {
       "label": "Review a delivered product outcome",
       "skill": "review-product-outcome/SKILL.md",
       "rules": [
-        { "any": ["review product outcome", "release decision against requirements", "validate delivered product", "đánh giá kết quả sản phẩm", "đánh giá sản phẩm sau triển khai"], "weight": 3 }
+        {
+          "any": [
+            "review product outcome",
+            "release decision against requirements",
+            "validate delivered product",
+            "đánh giá kết quả sản phẩm",
+            "đánh giá sản phẩm sau triển khai"
+          ],
+          "weight": 3
+        }
       ]
     },
     "plan-product-delivery": {
       "label": "Plan Agile product delivery",
       "skill": "plan-product-delivery/SKILL.md",
       "rules": [
-        { "any": ["agile delivery plan", "scrum product backlog", "github issues from approved spec", "plan mvp delivery", "lập backlog scrum", "chia epic story từ spec"], "weight": 3 }
+        {
+          "any": [
+            "agile delivery plan",
+            "scrum product backlog",
+            "github issues from approved spec",
+            "plan mvp delivery",
+            "lập backlog scrum",
+            "chia epic story từ spec"
+          ],
+          "weight": 3
+        }
       ]
     },
     "write-product-specification": {
       "label": "Write a product specification",
       "skill": "write-product-specification/SKILL.md",
       "rules": [
-        { "any": ["write product specification", "draft product spec", "technical product specification", "viết product spec", "viết đặc tả sản phẩm", "soạn spec sản phẩm"], "exclude": ["approve", "duyệt"], "weight": 3 }
+        {
+          "any": [
+            "write product specification",
+            "draft product spec",
+            "technical product specification",
+            "viết product spec",
+            "viết đặc tả sản phẩm",
+            "soạn spec sản phẩm"
+          ],
+          "exclude": [
+            "approve",
+            "duyệt"
+          ],
+          "weight": 3
+        }
       ]
     },
     "write-business-requirements": {
       "label": "Write business requirements",
       "skill": "write-business-requirements/SKILL.md",
       "rules": [
-        { "any": ["write business requirements", "draft brd", "business requirements document", "viết biz requirement", "viết business requirement", "soạn brd"], "exclude": ["approve", "duyệt", "chốt"], "weight": 3 }
+        {
+          "any": [
+            "write business requirements",
+            "draft brd",
+            "business requirements document",
+            "viết biz requirement",
+            "viết business requirement",
+            "soạn brd"
+          ],
+          "exclude": [
+            "approve",
+            "duyệt",
+            "chốt"
+          ],
+          "weight": 3
+        }
       ]
     },
     "research-product-opportunity": {
       "label": "Research a product opportunity",
       "skill": "research-product-opportunity/SKILL.md",
       "rules": [
-        { "any": ["research product opportunity", "research product idea", "market research for product", "validate product opportunity", "nghiên cứu ý tưởng sản phẩm", "khảo sát sản phẩm", "khảo sát thị trường cho sản phẩm"], "weight": 3 }
+        {
+          "any": [
+            "research product opportunity",
+            "research product idea",
+            "market research for product",
+            "validate product opportunity",
+            "nghiên cứu ý tưởng sản phẩm",
+            "khảo sát sản phẩm",
+            "khảo sát thị trường cho sản phẩm"
+          ],
+          "weight": 3
+        }
       ]
     },
     "discuss-product-idea": {
       "label": "Discuss and improve a product idea",
       "skill": "discuss-product-idea/SKILL.md",
       "rules": [
-        { "any": ["discuss product idea", "improve product idea", "product discovery interview", "thảo luận ý tưởng sản phẩm", "hoàn thiện ý tưởng", "trao đổi ý tưởng sản phẩm"], "weight": 3 }
+        {
+          "any": [
+            "discuss product idea",
+            "improve product idea",
+            "product discovery interview",
+            "thảo luận ý tưởng sản phẩm",
+            "hoàn thiện ý tưởng",
+            "trao đổi ý tưởng sản phẩm"
+          ],
+          "weight": 3
+        }
       ]
     },
     "start-product": {
       "label": "Start a product from an idea",
       "skill": "start-product/SKILL.md",
       "rules": [
-        { "any": ["start product from idea", "start a product from an idea", "product idea no codebase", "chỉ có ý tưởng chưa có code", "làm sản phẩm từ ý tưởng", "bắt đầu sản phẩm từ ý tưởng", "tôi có ý tưởng app", "mình có ý tưởng app", "i have an app idea"], "weight": 3 }
+        {
+          "any": [
+            "start product from idea",
+            "start a product from an idea",
+            "làm sản phẩm từ ý tưởng",
+            "bắt đầu sản phẩm từ ý tưởng"
+          ],
+          "weight": 3
+        }
       ]
     },
     "investigate-agent-runtime": {
       "label": "Investigate an agent runtime failure",
       "skill": "investigate-agent-runtime/SKILL.md",
       "rules": [
-        { "any": ["agent runtime failure", "agent runtime repeated work", "run repeated work", "lost agent context", "runtime trace corrupted", "agent bị mất context", "agent chạy lặp"], "weight": 3 }
+        {
+          "any": [
+            "agent runtime failure",
+            "agent runtime repeated work",
+            "run repeated work",
+            "lost agent context",
+            "runtime trace corrupted",
+            "agent bị mất context",
+            "agent chạy lặp"
+          ],
+          "weight": 3
+        }
       ]
     },
     "audit-plugin-trust": {
       "label": "Audit plugin trust",
       "skill": "audit-plugin-trust/SKILL.md",
       "rules": [
-        { "any": ["plugin trust", "plugin security", "plugin signature", "plugin permission review", "kiểm tra plugin", "quyền plugin"], "exclude": ["create", "scaffold", "tạo plugin"], "weight": 3 }
+        {
+          "any": [
+            "plugin trust",
+            "plugin security",
+            "plugin signature",
+            "plugin permission review",
+            "kiểm tra plugin",
+            "quyền plugin"
+          ],
+          "exclude": [
+            "create",
+            "scaffold",
+            "tạo plugin"
+          ],
+          "weight": 3
+        }
       ]
     },
     "resume-and-recover-run": {
       "label": "Recover and resume an interrupted run",
       "skill": "resume-and-recover-run/SKILL.md",
       "rules": [
-        { "any": ["resume run", "recover run", "interrupted agent", "agent crash", "continue previous work", "tiếp tục run", "khôi phục agent"], "weight": 3 }
+        {
+          "any": [
+            "resume run",
+            "recover run",
+            "interrupted agent",
+            "agent crash",
+            "continue previous work",
+            "tiếp tục run",
+            "khôi phục agent"
+          ],
+          "weight": 3
+        }
       ]
     },
     "author-governed-plugin": {
       "label": "Author a governed plugin",
       "skill": "author-governed-plugin/SKILL.md",
       "rules": [
-        { "any": ["create plugin", "scaffold plugin", "plugin manifest", "build plugin", "tạo plugin", "viết plugin"], "weight": 3 }
+        {
+          "any": [
+            "create plugin",
+            "scaffold plugin",
+            "plugin manifest",
+            "build plugin",
+            "tạo plugin",
+            "viết plugin"
+          ],
+          "weight": 3
+        }
       ]
     },
     "benchmark-agent-reliability": {
       "label": "Benchmark agent reliability",
       "skill": "benchmark-agent-reliability/SKILL.md",
       "rules": [
-        { "any": ["agent reliability benchmark", "benchmark agent", "trace lab", "failure scenario", "đánh giá độ tin cậy agent"], "weight": 3 }
+        {
+          "any": [
+            "agent reliability benchmark",
+            "benchmark agent",
+            "trace lab",
+            "failure scenario",
+            "đánh giá độ tin cậy agent"
+          ],
+          "weight": 3
+        }
       ]
     },
     "trace-decisions-and-runs": {
       "label": "Trace decisions and runs",
       "skill": "trace-decisions-and-runs/SKILL.md",
       "rules": [
-        { "any": ["trace decision", "trace the implementation run", "record this decision", "trace run", "decision history", "run evidence", "aakrun", "lưu quyết định", "theo dõi run"], "weight": 3 }
+        {
+          "any": [
+            "trace decision",
+            "trace the implementation run",
+            "record this decision",
+            "trace run",
+            "decision history",
+            "run evidence",
+            "aakrun",
+            "lưu quyết định",
+            "theo dõi run"
+          ],
+          "weight": 3
+        }
       ]
     },
     "security-review": {
       "label": "Review security boundaries",
       "skill": "security-review/SKILL.md",
       "rules": [
-        { "any": ["security review", "audit security", "threat", "authorization", "bảo mật"], "weight": 3 }
+        {
+          "any": [
+            "security review",
+            "audit security",
+            "threat",
+            "authorization",
+            "bảo mật"
+          ],
+          "weight": 3
+        }
       ]
     },
     "fix-bug": {
       "label": "Fix a defect",
       "skill": "fix-bug/SKILL.md",
       "rules": [
-        { "any": ["bug", "defect", "regression", "broken", "sửa lỗi", "lỗi"], "weight": 2 },
-        { "all": ["fix", "test"], "weight": 2 }
+        {
+          "any": [
+            "bug",
+            "defect",
+            "regression",
+            "broken",
+            "sửa lỗi",
+            "lỗi"
+          ],
+          "weight": 2
+        },
+        {
+          "all": [
+            "fix",
+            "test"
+          ],
+          "weight": 2
+        }
       ]
     },
     "code-review": {
       "label": "Review a code change",
       "skill": "code-review/SKILL.md",
       "rules": [
-        { "any": ["code review", "review pull request", "review pr", "review code", "kiểm tra code"], "exclude": ["fix"], "weight": 3 }
+        {
+          "any": [
+            "code review",
+            "review pull request",
+            "review pr",
+            "review code",
+            "kiểm tra code"
+          ],
+          "exclude": [
+            "fix"
+          ],
+          "weight": 3
+        }
       ]
     },
     "orchestrate-agent-department": {
       "label": "Coordinate an agent workcell",
       "skill": "orchestrate-agent-department/SKILL.md",
       "rules": [
-        { "any": ["multi-agent", "subagents", "agent team", "agent department", "nhiều agent"], "weight": 3 }
+        {
+          "any": [
+            "multi-agent",
+            "subagents",
+            "agent team",
+            "agent department",
+            "nhiều agent"
+          ],
+          "weight": 3
+        }
       ]
     },
     "design-scalable-systems": {
       "label": "Design a scalable system",
       "skill": "design-scalable-systems/SKILL.md",
       "rules": [
-        { "any": ["system design", "scalability", "capacity planning", "throughput", "kiến trúc hệ thống"], "weight": 3 }
+        {
+          "any": [
+            "system design",
+            "scalability",
+            "capacity planning",
+            "throughput",
+            "kiến trúc hệ thống"
+          ],
+          "weight": 3
+        }
       ]
     },
     "seo-geo-website": {
       "label": "Review website SEO and GEO",
       "skill": "seo-geo-website/SKILL.md",
       "rules": [
-        { "any": ["seo", "geo", "search visibility", "structured data", "crawler"], "weight": 2 },
-        { "all": ["website", "search"], "weight": 2 }
+        {
+          "any": [
+            "seo",
+            "geo",
+            "search visibility",
+            "structured data",
+            "crawler"
+          ],
+          "weight": 2
+        },
+        {
+          "all": [
+            "website",
+            "search"
+          ],
+          "weight": 2
+        }
       ]
     },
     "write-product-content": {
       "label": "Write and review product interface content",
       "skill": "write-product-content/SKILL.md",
       "rules": [
-        { "any": ["ux writing", "ui copy", "product copy", "microcopy", "button label", "form label", "empty state", "error message", "displayed data", "data label", "apple hig writing", "apple ux writing", "human interface copy", "viết label", "nhãn nút", "nội dung giao diện", "thông báo lỗi", "dữ liệu hiển thị", "viết ui ux như apple", "chuẩn apple hig cho nội dung"], "exclude": ["bug", "fix", "defect", "regression", "sửa lỗi", "implement feature", "build feature", "add feature", "phát triển tính năng", "thêm tính năng", "code review", "review pr", "review pull request"], "weight": 4 },
-        { "all": ["ui", "content"], "exclude": ["bug", "fix", "defect", "regression", "sửa lỗi", "implement feature", "build feature", "add feature", "phát triển tính năng", "thêm tính năng", "code review", "review pr", "review pull request"], "weight": 3 }
+        {
+          "any": [
+            "ux writing",
+            "ui copy",
+            "product copy",
+            "microcopy",
+            "button label",
+            "form label",
+            "empty state",
+            "error message",
+            "displayed data",
+            "data label",
+            "apple hig writing",
+            "apple ux writing",
+            "human interface copy",
+            "viết label",
+            "nhãn nút",
+            "nội dung giao diện",
+            "thông báo lỗi",
+            "dữ liệu hiển thị",
+            "viết ui ux như apple",
+            "chuẩn apple hig cho nội dung"
+          ],
+          "exclude": [
+            "bug",
+            "fix",
+            "defect",
+            "regression",
+            "sửa lỗi",
+            "implement feature",
+            "build feature",
+            "add feature",
+            "phát triển tính năng",
+            "thêm tính năng",
+            "code review",
+            "review pr",
+            "review pull request"
+          ],
+          "weight": 4
+        },
+        {
+          "all": [
+            "ui",
+            "content"
+          ],
+          "exclude": [
+            "bug",
+            "fix",
+            "defect",
+            "regression",
+            "sửa lỗi",
+            "implement feature",
+            "build feature",
+            "add feature",
+            "phát triển tính năng",
+            "thêm tính năng",
+            "code review",
+            "review pr",
+            "review pull request"
+          ],
+          "weight": 3
+        }
       ]
     },
     "implement-feature": {
       "label": "Implement a feature",
       "skill": "implement-feature/SKILL.md",
       "rules": [
-        { "any": ["implement feature", "build feature", "add feature", "phát triển tính năng", "thêm tính năng"], "weight": 3 }
+        {
+          "any": [
+            "implement feature",
+            "build feature",
+            "add feature",
+            "phát triển tính năng",
+            "thêm tính năng"
+          ],
+          "weight": 3
+        }
       ]
     },
     "start-task": {
       "label": "Start a governed task",
       "skill": "start-task/SKILL.md",
       "rules": [
-        { "any": ["start task", "new task", "plan task", "bắt đầu task", "lập kế hoạch"], "weight": 2 }
+        {
+          "any": [
+            "start task",
+            "new task",
+            "plan task",
+            "bắt đầu task",
+            "lập kế hoạch"
+          ],
+          "weight": 2
+        }
+      ]
+    },
+    "design-taste-website": {
+      "label": "Design a UI using existing components and inspect rendered states",
+      "skill": "design-taste-website/SKILL.md",
+      "rules": [
+        {
+          "any": [
+            "design user interface",
+            "ui design",
+            "responsive layout",
+            "thiet ke giao dien",
+            "design a dashboard"
+          ],
+          "weight": 3
+        }
+      ]
+    },
+    "animation-design-engineering": {
+      "label": "Engineer accessible interaction and motion",
+      "skill": "animation-design-engineering/SKILL.md",
+      "rules": [
+        {
+          "any": [
+            "interaction animation",
+            "reduced motion",
+            "motion design",
+            "animate transitions",
+            "thiet ke chuyen dong"
+          ],
+          "weight": 3
+        }
+      ]
+    },
+    "database-change": {
+      "label": "Implement and verify a database change",
+      "skill": "database-change/SKILL.md",
+      "rules": [
+        {
+          "any": [
+            "database migration",
+            "schema migration",
+            "query optimization",
+            "database index",
+            "sql migration",
+            "toi uu truy van"
+          ],
+          "weight": 3
+        }
       ]
     }
   }

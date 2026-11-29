@@ -1,0 +1,23 @@
+diff --git a/index.js b/index.js
+index 401f7ad..bb835a3 100644
+--- a/index.js
++++ b/index.js
+@@ -649,13 +649,16 @@ function createPuller(iterator) {
+ 			return result;
+ 		}
+ 
++		// Share one subscription to a thenable: subscribing again may start another pull.
++		const promise = Promise.resolve(result);
++
+ 		// An async iterable settles later, so `done` is read off the pull once it does. That is a
+ 		// branch of its own, which leaves the caller awaiting the pull itself rather than a promise
+ 		// derived from it, so an async source does not pay an extra microtask per element. The
+ 		// rejection is handled here as well as by the caller, so a pull cannot escape as an
+ 		// unhandled rejection.
+-		result.then(markDone, () => {});
++		promise.then(markDone, () => {});
+ 
+-		return result;
++		return promise;
+ 	};
+ }

@@ -12,14 +12,19 @@ export function generateSbom({ root = process.cwd(), output = path.join("dist", 
     downloadLocation: "NOASSERTION",
     filesAnalyzed: false
   }));
+  // PR merge commits and shallow/source-only checkouts must build identical bytes.
+  // Pin the release source epoch in the manifest instead of reading Git HEAD.
+  const epoch = Number(process.env.SOURCE_DATE_EPOCH ?? packageData.config?.source_date_epoch ?? 0);
+  if (!Number.isSafeInteger(epoch) || epoch < 0 || epoch > 253402300799) throw new Error("SOURCE_DATE_EPOCH must be a valid epoch second.");
+  const identity = crypto.createHash("sha256").update(JSON.stringify({ packageData, lockData })).digest("hex");
   const document = {
     spdxVersion: "SPDX-2.3",
     dataLicense: "CC0-1.0",
     SPDXID: "SPDXRef-DOCUMENT",
     name: `${packageData.name}-${packageData.version}`,
-    documentNamespace: `https://github.com/phamhungptithcm/ai-agent-kit/sbom/${packageData.version}/${crypto.randomUUID()}`,
+    documentNamespace: `https://github.com/phamhungptithcm/ai-agent-kit/sbom/${packageData.version}/${identity}`,
     creationInfo: {
-      created: new Date().toISOString(),
+      created: new Date(epoch * 1000).toISOString(),
       creators: ["Tool: @hunpeolabs/ai-agent-kit"]
     },
     packages

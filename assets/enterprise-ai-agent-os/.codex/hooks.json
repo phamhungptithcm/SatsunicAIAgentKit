@@ -81,8 +81,8 @@
             "type": "command",
             "command": "AI_AGENT_KIT_ADAPTER=codex node .ai/scripts/final_task_report.mjs",
             "commandWindows": "powershell -NoProfile -ExecutionPolicy Bypass -Command \"$env:AI_AGENT_KIT_ADAPTER='codex'; node .ai\\scripts\\final_task_report.mjs\"",
-            "timeout": 30,
-            "statusMessage": "Printing final task report"
+            "timeout": 600,
+            "statusMessage": "Running mandatory verification pipeline"
           }
         ]
       }

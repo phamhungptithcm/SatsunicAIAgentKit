@@ -1,7 +1,9 @@
 # Develop a product from a goal
 
-Use for an end-to-end product request, including requests from someone who does
-not know how to write specs or operate development tools. The active coding
+Use when the user explicitly requests product discovery or explicitly resumes
+an identified discovery flow. A request to build an app is not by itself a
+discovery request; sufficiently defined greenfield work uses `work` directly.
+The user need not write specs or operate development tools. The active coding
 agent performs the work. The kit stores state and validates evidence; it does
 not launch an LLM or background worker by itself.
 

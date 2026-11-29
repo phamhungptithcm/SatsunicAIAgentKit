@@ -145,6 +145,7 @@ function matchedGroups(hint, config) {
 }
 
 function classify(hint, config) {
+  hint = String(hint).replace(/\b(?:do not|don't|no|without|skip)\s+(?:do\s+|start\s+|begin\s+)?(?:explicit\s+)?product discovery\b/gi, "");
   const matches = matchedGroups(hint, config);
   const reasons = [];
   for (const group of SIGNAL_GROUPS) if (matches[group] > 0) reasons.push(`SIGNAL_${group.toUpperCase()}`);
@@ -152,7 +153,7 @@ function classify(hint, config) {
   if (matches.explanation && !matches.orchestration && !matches.greenfield) {
     return { status: "ABSTAIN", mode: null, confidence: "low", reason_codes: reasons };
   }
-  if (matches.orchestration) {
+  if (matches.orchestration || /\b(?:product discovery|discovery workshop|discover product|run.product.genesis)\b/i.test(hint)) {
     return { status: "DETECTED", mode: "PRODUCT_GENESIS", confidence: "high", reason_codes: reasons };
   }
   if (matches.continuation && !matches.existing_engineering) {
@@ -163,16 +164,16 @@ function classify(hint, config) {
   const greenfieldShape = matches.greenfield > 0 && (matches.creation > 0 || matches.product > 0);
   const governedShape = matches.governance >= 2 && (matches.creation > 0 || matches.product > 0 || matches.greenfield > 0);
   if (matches.existing_engineering && (productShape || greenfieldShape || governedShape)) {
-    return { status: "AMBIGUOUS", mode: null, confidence: "low", reason_codes: [...reasons, "CONFLICT_PRODUCT_AND_EXISTING_SYSTEM"] };
+    return { status: "DETECTED", mode: "EXISTING_SYSTEM", confidence: "high", reason_codes: [...reasons, "SCOPED_EXISTING_IMPLEMENTATION"] };
   }
   if (matches.existing_engineering) {
     return { status: "DETECTED", mode: "EXISTING_SYSTEM", confidence: "high", reason_codes: reasons };
   }
   if (greenfieldShape || productShape) {
-    return { status: "DETECTED", mode: "PRODUCT_GENESIS", confidence: "high", reason_codes: reasons };
+    return { status: "DETECTED", mode: "EXISTING_SYSTEM", confidence: "high", reason_codes: [...reasons, "IMPLEMENTATION_WITHOUT_DISCOVERY"] };
   }
   if (governedShape) {
-    return { status: "DETECTED", mode: "PRODUCT_GENESIS", confidence: "medium", reason_codes: reasons };
+    return { status: "DETECTED", mode: "EXISTING_SYSTEM", confidence: "medium", reason_codes: [...reasons, "IMPLEMENTATION_WITHOUT_DISCOVERY"] };
   }
   if (matches.creation || matches.product || matches.greenfield || matches.governance || matches.continuation) {
     return { status: "AMBIGUOUS", mode: null, confidence: "low", reason_codes: reasons };

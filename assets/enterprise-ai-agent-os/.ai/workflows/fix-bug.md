@@ -21,3 +21,12 @@ Apply `.ai/core/product-delivery.md`. Link the defect to the violated BR/SPEC/AC
 15. Update rules/specs/design/runbooks when the fix changes their meaning. For released defects, rerun target-environment sanity after the authorized replacement release; local regression success alone does not close a production incident.
 
 Do not hide symptoms with generic retries, unexplained null checks, broad catches, or unrelated refactoring.
+
+## Persistent recovery checkpoint
+
+Use `runtime recovery open`, `begin`, and `finish` with the stable original issue id
+and real validation receipts. Three failed substantive attempts enter RCA_REQUIRED;
+use `runtime recovery rca` with original behavior, reproduction, what each attempt
+disproved, suspected cause, uncertainty, alternatives, a revised approach and a
+required regression check. Tool retries are separate. Do not reset issue history,
+Git, diagnostics or unrelated work. Escalate exhausted runtime budgets.

@@ -1,8 +1,10 @@
 # Conversation Entry Gate
 
-Run this gate before Repository Intelligence or any task-specific workflow. Its
-purpose is to distinguish a greenfield product conversation from work on an
-existing system without requiring the user to name a skill or version.
+Run this optional gate only for explicitly requested product discovery or resumption
+of an explicitly identified discovery flow. First resolve target and intent through
+`work`; clear existing-code requests, new modules, starters and sufficiently defined
+empty targets use the developer workflow. Creating an application does not by itself
+request discovery. Status/resume reuse the saved route without restarting onboarding.
 
 1. Inspect Product Workspace state with `ai-agent-kit product discover`.
 2. Classify the current request with `ai-agent-kit intent detect`. Prefer the

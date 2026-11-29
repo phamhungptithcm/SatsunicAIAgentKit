@@ -26,7 +26,7 @@ const INTERNAL_STATE = /(^|\/)(\.ai-agent-kit|\.codegraph|\.cocoindex_code)(\/|$
 const CONFIG_KEYS = new Set([
   "schema_version", "include", "exclude", "max_files", "max_file_bytes", "max_total_bytes", "timeout_ms",
   "max_artifact_bytes", "graph_shard_bytes", "boundaries", "bridges", "components", "layers", "rules", "waivers",
-  "resolvers", "blocking_minimum_tier", "external_packages", "public_apis", "cache"
+  "duplication", "resolvers", "blocking_minimum_tier", "external_packages", "public_apis", "cache"
 ]);
 const LIMIT_MAXIMUMS = {
   max_files: 100000,
@@ -37,7 +37,7 @@ const LIMIT_MAXIMUMS = {
   graph_shard_bytes: 8 * 1024 * 1024
 };
 const RULE_TYPES = new Set([
-  "new-cycles", "boundary-violations", "depth-increase", "cohesion-loss", "hotspot-growth",
+  "new-duplication", "new-cycles", "boundary-violations", "depth-increase", "cohesion-loss", "hotspot-growth",
   "blast-radius-growth", "coverage-drop", "confidence-drop", "forbidden-dependency",
   "required-dependency", "reachable-dependency", "public-api-only", "layer-order", "no-new-findings"
 ]);
@@ -246,6 +246,10 @@ export function validatePulseConfig(config = {}) {
     if (config.cache.enabled != null && typeof config.cache.enabled !== "boolean") throw new Error("pulse cache enabled must be boolean");
     if (config.cache.directory != null) configPath(config.cache.directory, "pulse cache directory");
   }
+  if (config.duplication != null) {
+    exactObject(config.duplication, "pulse duplication", [], new Set(["min_lines"]));
+    if (config.duplication.min_lines != null && (!Number.isInteger(config.duplication.min_lines) || config.duplication.min_lines < 6 || config.duplication.min_lines > 100)) throw new Error("Duplication min_lines must be 6-100.");
+  }
   for (const boundary of config.boundaries ?? []) {
     exactObject(boundary, "pulse boundary", ["name", "from"], new Set(["name", "from", "allow", "deny", "owner"]));
     if (typeof boundary.name !== "string" || !boundary.name.trim()) throw new Error("pulse boundary name must be a non-empty string");
@@ -383,7 +387,7 @@ export function scanRepository(options = {}) {
     include: config.include ?? [], exclude: config.exclude ?? [], limits,
     boundaries: config.boundaries ?? [], bridges: config.bridges ?? [], components: config.components ?? [],
     layers: config.layers ?? [], resolvers: config.resolvers ?? {}, external_packages: config.external_packages ?? [],
-    public_apis: config.public_apis ?? []
+    public_apis: config.public_apis ?? [], ...(config.duplication ? { duplication: config.duplication } : {})
   };
   const policyConfig = {
     rules: config.rules ?? [],

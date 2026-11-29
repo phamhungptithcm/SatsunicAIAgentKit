@@ -12,6 +12,7 @@ on:
       - main
     tags:
       - "v*.*.*"
+      - "[0-9]*.[0-9]*.[0-9]*"
   workflow_dispatch:
     inputs:
       publish:
@@ -31,6 +32,7 @@ jobs:
       matrix:
         node-version:
           - 20
+          - 22
           - 24
     steps:
       - name: Check out repository
@@ -46,19 +48,23 @@ jobs:
         run: npm ci
 
       - name: Run package checks
-        run: npm run check
+        run: node scripts/ci-verification.mjs
 
       - name: Verify package contents
         run: npm run release:dry-run
 
   cross-platform-smoke:
-    name: Smoke on ${{ matrix.os }}
+    name: Smoke on ${{ matrix.os }} / Node ${{ matrix.node-version }}
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
+        node-version: [20, 22, 24]
         os:
           - macos-latest
-          - windows-latest
+          # Node 20 bundles node-gyp 10, which cannot discover VS 2026.
+          # Keep native builds on the supported VS 2022 toolchain.
+          - windows-2022
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
@@ -66,7 +72,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: 24
+          node-version: ${{ matrix.node-version }}
           cache: npm
 
       - name: Install dependencies
@@ -84,7 +90,7 @@ jobs:
       - validate
       - cross-platform-smoke
     if: >-
-      (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')) ||
       (github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     concurrency:
@@ -110,7 +116,7 @@ jobs:
         run: npm ci
 
       - name: Verify tag matches package version
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/')
         shell: bash
         run: |
           if ! git merge-base --is-ancestor "${GITHUB_SHA}^{commit}" origin/main; then
@@ -120,13 +126,26 @@ jobs:
 
           package_version="$(node -p "require('./package.json').version")"
           tag_version="${GITHUB_REF_NAME#v}"
+          if [[ ! "$tag_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Release tag must be a stable semantic version, optionally prefixed with v."
+            exit 1
+          fi
           if [[ "$package_version" != "$tag_version" ]]; then
-            echo "::error::Tag v${tag_version} does not match package version ${package_version}."
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match package version ${package_version}."
             exit 1
           fi
 
+      - name: Execute all release obligations
+        run: node scripts/ci-verification.mjs --tier release
+
+      - name: Require signed review and full release matrix
+        run: node scripts/release-readiness.mjs
+
       - name: Freeze the exact release artifact
         run: node scripts/freeze-release-candidate.mjs
+
+      - name: Recheck release evidence and frozen candidate identity
+        run: node scripts/release-readiness.mjs --archive
 
       - name: Publish the frozen package
         run: npm publish .ai-agent-kit/release-candidate/package.tgz --access public --provenance

@@ -1,0 +1,388 @@
+{
+  "schema_version": 1,
+  "description": "Source-maintained coverage obligations. No claimed pass without executed evidence; this inventory is not an approval store.",
+  "rows": [
+    {
+      "id": "tests-setup",
+      "area": "Install, readiness, update, uninstall and preservation",
+      "level": "LOCAL_BEHAVIOR",
+      "check_id": "test",
+      "files": [
+        "test/bootstrap.test.mjs",
+        "test/skill-resource-format.test.mjs",
+        "test/v200-lifecycle.test.mjs"
+      ],
+      "expectation": "All named behavioral tests pass; skipped cases remain explicit in the test log."
+    },
+    {
+      "id": "tests-routing",
+      "area": "Repository state, EN/VI intent, monorepo scope, clarification and resume",
+      "level": "LOCAL_BEHAVIOR",
+      "check_id": "test",
+      "files": [
+        "test/v200-routing.test.mjs",
+        "test/v161-product-intent.test.mjs",
+        "test/skill-routing.test.mjs"
+      ],
+      "expectation": "All named behavioral tests pass; skipped cases remain explicit in the test log."
+    },
+    {
+      "id": "tests-verification",
+      "area": "Real checks, candidate drift, signatures, commit isolation and decisions",
+      "level": "LOCAL_BEHAVIOR",
+      "check_id": "test",
+      "files": [
+        "test/verification.test.mjs",
+        "test/final-review.test.mjs"
+      ],
+      "expectation": "All named behavioral tests pass; skipped cases remain explicit in the test log."
+    },
+    {
+      "id": "tests-supervisor",
+      "area": "Automatic red-green loop, Stop, cancellation, retries, RCA and locks",
+      "level": "LOCAL_BEHAVIOR",
+      "check_id": "test",
+      "files": [
+        "test/managed-runner.test.mjs"
+      ],
+      "expectation": "All named behavioral tests pass; skipped cases remain explicit in the test log."
+    },
+    {
+      "id": "tests-quality",
+      "area": "Tiers, impact selection, freshness, missing tools and duplication ratchet",
+      "level": "LOCAL_BEHAVIOR",
+      "check_id": "test",
+      "files": [
+        "test/v200-quality.test.mjs"
+      ],
+      "expectation": "All named behavioral tests pass; skipped cases remain explicit in the test log."
+    },
+    {
+      "id": "tests-integration",
+      "area": "Public entry points, route isolation and transactional preservation",
+      "level": "LOCAL_BEHAVIOR",
+      "check_id": "test",
+      "files": [
+        "test/v200-integration-review.test.mjs",
+        "test/integration-coupling.test.mjs",
+        "test/task-report.test.mjs"
+      ],
+      "expectation": "All named behavioral tests pass; skipped cases remain explicit in the test log."
+    },
+    {
+      "id": "tests-delivery",
+      "area": "Status/watch, metrics denominator, unit dependencies and fake providers",
+      "level": "LOCAL_BEHAVIOR",
+      "check_id": "test",
+      "files": [
+        "test/v200-status-delivery-metrics.test.mjs",
+        "test/live-benchmark.test.mjs"
+      ],
+      "expectation": "All named behavioral tests pass; skipped cases remain explicit in the test log."
+    },
+    {
+      "id": "tests-team",
+      "area": "Orchestration, execution, durable control, proof loop and recovery",
+      "level": "LOCAL_BEHAVIOR",
+      "check_id": "test",
+      "files": [
+        "test/team-context.test.mjs",
+        "test/team-control-hardening.test.mjs",
+        "test/team-executor.test.mjs",
+        "test/team-orchestrator.test.mjs",
+        "test/team-proof-loop.test.mjs",
+        "test/v080-team-operations.test.mjs",
+        "test/v150-team-control-plane.test.mjs"
+      ],
+      "expectation": "All named behavioral tests pass; skipped cases remain explicit in the test log."
+    },
+    {
+      "id": "tests-memory",
+      "area": "Shared memory, evidence replay and traceable plugins",
+      "level": "LOCAL_BEHAVIOR",
+      "check_id": "test",
+      "files": [
+        "test/v130-shared-memory.test.mjs",
+        "test/v070-evidence.test.mjs",
+        "test/proof-replay.test.mjs",
+        "test/traceable-plugin-runtime.test.mjs"
+      ],
+      "expectation": "All named behavioral tests pass; skipped cases remain explicit in the test log."
+    },
+    {
+      "id": "tests-architecture",
+      "area": "Architecture boundaries and system design contracts",
+      "level": "LOCAL_BEHAVIOR",
+      "check_id": "test",
+      "files": [
+        "test/v140-architecture-pulse.test.mjs",
+        "test/v141-architecture-pulse.test.mjs",
+        "test/system-design.test.mjs"
+      ],
+      "expectation": "All named behavioral tests pass; skipped cases remain explicit in the test log."
+    },
+    {
+      "id": "tests-product",
+      "area": "Explicit discovery, product lifecycle and SEO contracts",
+      "level": "LOCAL_BEHAVIOR",
+      "check_id": "test",
+      "files": [
+        "test/product-flow.test.mjs",
+        "test/v160-product-genesis.test.mjs",
+        "test/v160-product-genesis-runtime.test.mjs",
+        "test/v160-product-genesis-cli.test.mjs",
+        "test/seo-geo-contract.test.mjs"
+      ],
+      "expectation": "All named behavioral tests pass; skipped cases remain explicit in the test log."
+    },
+    {
+      "id": "tests-adapters",
+      "area": "Adapter contracts and published artifact verification",
+      "level": "LOCAL_BEHAVIOR",
+      "check_id": "test",
+      "files": [
+        "test/adapter-sdk.test.mjs",
+        "test/published-package.test.mjs"
+      ],
+      "expectation": "All named behavioral tests pass; skipped cases remain explicit in the test log."
+    },
+    {
+      "id": "tests-release-gates",
+      "area": "Matrix completeness and executable publication blockers",
+      "level": "LOCAL_BEHAVIOR",
+      "check_id": "test",
+      "files": [
+        "test/v200-harness.test.mjs"
+      ],
+      "expectation": "All named behavioral tests pass; skipped cases remain explicit in the test log."
+    },
+    {
+      "id": "reference-node",
+      "area": "HTTP, latency, cache, concurrency, auth and cleanup with five seeds",
+      "level": "REFERENCE_EXECUTION",
+      "check_id": "quality-node",
+      "script": "quality:node",
+      "expectation": "Execute actual tool and workload; absence or unavailable advisory evidence blocks."
+    },
+    {
+      "id": "reference-react",
+      "area": "Real TypeScript/build, browser states, focus, accessibility and seeded failure",
+      "level": "REFERENCE_EXECUTION",
+      "check_id": "check-release",
+      "script": "quality:react",
+      "expectation": "Execute actual tool and workload; absence or unavailable advisory evidence blocks."
+    },
+    {
+      "id": "reference-spring",
+      "area": "Real HTTP/JDBC, PostgreSQL migrations, query plans, pool/thread cleanup and three seeds",
+      "level": "REFERENCE_EXECUTION",
+      "check_id": "check-release",
+      "script": "quality:spring",
+      "expectation": "Execute actual tool and workload; absence or unavailable advisory evidence blocks."
+    },
+    {
+      "id": "reference-security",
+      "area": "Scoped JS rules, secret seeds and authorized live npm advisories",
+      "level": "REFERENCE_EXECUTION",
+      "check_id": "check-release",
+      "script": "quality:security",
+      "expectation": "Execute actual tool and workload; absence or unavailable advisory evidence blocks."
+    },
+    {
+      "id": "platform-linux-node20",
+      "area": "Same frozen archive install, public CLI red/green/regression and preservation",
+      "level": "EXTERNAL_REQUIRED",
+      "check_id": "release-platform-linux-node20",
+      "expectation": "Trusted candidate-bound CI receipt; record OS, Node, archive SHA256 and skipped tests."
+    },
+    {
+      "id": "platform-linux-node22",
+      "area": "Same frozen archive install, public CLI red/green/regression and preservation",
+      "level": "EXTERNAL_REQUIRED",
+      "check_id": "release-platform-linux-node22",
+      "expectation": "Trusted candidate-bound CI receipt; record OS, Node, archive SHA256 and skipped tests."
+    },
+    {
+      "id": "platform-linux-node24",
+      "area": "Same frozen archive install, public CLI red/green/regression and preservation",
+      "level": "EXTERNAL_REQUIRED",
+      "check_id": "release-platform-linux-node24",
+      "expectation": "Trusted candidate-bound CI receipt; record OS, Node, archive SHA256 and skipped tests."
+    },
+    {
+      "id": "platform-darwin-node20",
+      "area": "Same frozen archive install, public CLI red/green/regression and preservation",
+      "level": "EXTERNAL_REQUIRED",
+      "check_id": "release-platform-darwin-node20",
+      "expectation": "Trusted candidate-bound CI receipt; record OS, Node, archive SHA256 and skipped tests."
+    },
+    {
+      "id": "platform-darwin-node22",
+      "area": "Same frozen archive install, public CLI red/green/regression and preservation",
+      "level": "EXTERNAL_REQUIRED",
+      "check_id": "release-platform-darwin-node22",
+      "expectation": "Trusted candidate-bound CI receipt; record OS, Node, archive SHA256 and skipped tests."
+    },
+    {
+      "id": "platform-darwin-node24",
+      "area": "Same frozen archive install, public CLI red/green/regression and preservation",
+      "level": "EXTERNAL_REQUIRED",
+      "check_id": "release-platform-darwin-node24",
+      "expectation": "Trusted candidate-bound CI receipt; record OS, Node, archive SHA256 and skipped tests."
+    },
+    {
+      "id": "platform-win32-node20",
+      "area": "Same frozen archive install, public CLI red/green/regression and preservation",
+      "level": "EXTERNAL_REQUIRED",
+      "check_id": "release-platform-win32-node20",
+      "expectation": "Trusted candidate-bound CI receipt; record OS, Node, archive SHA256 and skipped tests."
+    },
+    {
+      "id": "platform-win32-node22",
+      "area": "Same frozen archive install, public CLI red/green/regression and preservation",
+      "level": "EXTERNAL_REQUIRED",
+      "check_id": "release-platform-win32-node22",
+      "expectation": "Trusted candidate-bound CI receipt; record OS, Node, archive SHA256 and skipped tests."
+    },
+    {
+      "id": "platform-win32-node24",
+      "area": "Same frozen archive install, public CLI red/green/regression and preservation",
+      "level": "EXTERNAL_REQUIRED",
+      "check_id": "release-platform-win32-node24",
+      "expectation": "Trusted candidate-bound CI receipt; record OS, Node, archive SHA256 and skipped tests."
+    },
+    {
+      "id": "host-claude",
+      "area": "Host configuration import, active session handoff and actual completion enforcement boundary",
+      "level": "EXTERNAL_REQUIRED",
+      "check_id": "release-host-claude",
+      "expectation": "Run a real host session, red/green/stale check and stop/resume; document advisory-only adapters and narrow support claims. Fixture conformance is insufficient."
+    },
+    {
+      "id": "host-codex",
+      "area": "Host configuration import, active session handoff and actual completion enforcement boundary",
+      "level": "EXTERNAL_REQUIRED",
+      "check_id": "release-host-codex",
+      "expectation": "Run a real host session, red/green/stale check and stop/resume; document advisory-only adapters and narrow support claims. Fixture conformance is insufficient."
+    },
+    {
+      "id": "host-copilot",
+      "area": "Host configuration import, active session handoff and actual completion enforcement boundary",
+      "level": "EXTERNAL_REQUIRED",
+      "check_id": "release-host-copilot",
+      "expectation": "Run a real host session, red/green/stale check and stop/resume; document advisory-only adapters and narrow support claims. Fixture conformance is insufficient."
+    },
+    {
+      "id": "host-cursor",
+      "area": "Host configuration import, active session handoff and actual completion enforcement boundary",
+      "level": "EXTERNAL_REQUIRED",
+      "check_id": "release-host-cursor",
+      "expectation": "Run a real host session, red/green/stale check and stop/resume; document advisory-only adapters and narrow support claims. Fixture conformance is insufficient."
+    },
+    {
+      "id": "host-windsurf",
+      "area": "Host configuration import, active session handoff and actual completion enforcement boundary",
+      "level": "EXTERNAL_REQUIRED",
+      "check_id": "release-host-windsurf",
+      "expectation": "Run a real host session, red/green/stale check and stop/resume; document advisory-only adapters and narrow support claims. Fixture conformance is insufficient."
+    },
+    {
+      "id": "host-gemini",
+      "area": "Host configuration import, active session handoff and actual completion enforcement boundary",
+      "level": "EXTERNAL_REQUIRED",
+      "check_id": "release-host-gemini",
+      "expectation": "Run a real host session, red/green/stale check and stop/resume; document advisory-only adapters and narrow support claims. Fixture conformance is insufficient."
+    },
+    {
+      "id": "host-amazonq",
+      "area": "Host configuration import, active session handoff and actual completion enforcement boundary",
+      "level": "EXTERNAL_REQUIRED",
+      "check_id": "release-host-amazonq",
+      "expectation": "Run a real host session, red/green/stale check and stop/resume; document advisory-only adapters and narrow support claims. Fixture conformance is insufficient."
+    },
+    {
+      "id": "host-junie",
+      "area": "Host configuration import, active session handoff and actual completion enforcement boundary",
+      "level": "EXTERNAL_REQUIRED",
+      "check_id": "release-host-junie",
+      "expectation": "Run a real host session, red/green/stale check and stop/resume; document advisory-only adapters and narrow support claims. Fixture conformance is insufficient."
+    },
+    {
+      "id": "host-cline",
+      "area": "Host configuration import, active session handoff and actual completion enforcement boundary",
+      "level": "EXTERNAL_REQUIRED",
+      "check_id": "release-host-cline",
+      "expectation": "Run a real host session, red/green/stale check and stop/resume; document advisory-only adapters and narrow support claims. Fixture conformance is insufficient."
+    },
+    {
+      "id": "host-devin",
+      "area": "Host configuration import, active session handoff and actual completion enforcement boundary",
+      "level": "EXTERNAL_REQUIRED",
+      "check_id": "release-host-devin",
+      "expectation": "Run a real host session, red/green/stale check and stop/resume; document advisory-only adapters and narrow support claims. Fixture conformance is insufficient."
+    },
+    {
+      "id": "host-aider",
+      "area": "Host configuration import, active session handoff and actual completion enforcement boundary",
+      "level": "EXTERNAL_REQUIRED",
+      "check_id": "release-host-aider",
+      "expectation": "Run a real host session, red/green/stale check and stop/resume; document advisory-only adapters and narrow support claims. Fixture conformance is insufficient."
+    },
+    {
+      "id": "host-continue",
+      "area": "Host configuration import, active session handoff and actual completion enforcement boundary",
+      "level": "EXTERNAL_REQUIRED",
+      "check_id": "release-host-continue",
+      "expectation": "Run a real host session, red/green/stale check and stop/resume; document advisory-only adapters and narrow support claims. Fixture conformance is insufficient."
+    },
+    {
+      "id": "upgrades",
+      "area": "Published 1.4.1, 1.7.1 and post-Prompt-1 migration",
+      "level": "EXTERNAL_REQUIRED",
+      "check_id": "release-upgrades",
+      "expectation": "Run scripts/verify-upgrades.mjs with actual historical packages; retain archive identities and preservation assertions."
+    },
+    {
+      "id": "providers",
+      "area": "Live scoped GitHub and Slack integration",
+      "level": "EXTERNAL_REQUIRED",
+      "check_id": "release-providers",
+      "expectation": "Authorized sandbox accounts; idempotent draft creation, denied action, scoped reply, expiry and replay."
+    },
+    {
+      "id": "model-trials",
+      "area": "Repeated baseline versus 2.0 engineering trials",
+      "level": "EXTERNAL_REQUIRED",
+      "check_id": "release-model-trials",
+      "expectation": "Explicit provider/model/budget; repeated same tasks, failures retained, measured usage and unknown costs not zero."
+    },
+    {
+      "id": "native-security",
+      "area": "Applicable Java SAST, Maven dependencies, container and IaC scanning",
+      "level": "EXTERNAL_REQUIRED",
+      "check_id": "release-native-security",
+      "expectation": "Real native scanner receipts, versions, advisory snapshot and negative seeded regressions; justified scope must be reviewed."
+    },
+    {
+      "id": "visual-baseline",
+      "area": "Approved visual comparison",
+      "level": "EXTERNAL_REQUIRED",
+      "check_id": "release-visual-baseline",
+      "expectation": "Approved browser/screenshot baseline, viewport and deterministic comparison; screenshot hashes alone are insufficient."
+    },
+    {
+      "id": "soak",
+      "area": "Sustained runtime resource stability",
+      "level": "EXTERNAL_REQUIRED",
+      "check_id": "release-soak",
+      "expectation": "Reviewed workload, duration and resource bounds; actual saturation, cleanup and recovery observations."
+    },
+    {
+      "id": "remote-protection",
+      "area": "Remote CI and branch protection",
+      "level": "EXTERNAL_REQUIRED",
+      "check_id": "release-remote-protection",
+      "expectation": "Read actual required-check/protection configuration and exact candidate CI result with authorized provider adapter."
+    }
+  ]
+}

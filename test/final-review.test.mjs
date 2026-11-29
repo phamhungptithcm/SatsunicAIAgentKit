@@ -91,7 +91,8 @@ test("final review preserves fix history across cycles and only passes on the la
   }];
   fs.writeFileSync(file, `${JSON.stringify(passed)}\n`);
   recordFinalReview({ target: root, id: "REVIEW-1", file });
-  const result = assertFinalReviewPassed({ target: root, id: "REVIEW-1" });
+  assert.throws(() => assertFinalReviewPassed({ target: root, id: "REVIEW-1" }), /authenticated/);
+  const result = inspectFinalReview({ target: root, id: "REVIEW-1" });
   assert.equal(result.cycle_count, 2);
   assert.equal(result.finding_history.length, 2);
   assert.equal(result.resolved_findings[0].id, "ERR-1");
@@ -109,4 +110,13 @@ test("PASSED review rejects incomplete dimensions and unresolved high findings",
   });
   fs.writeFileSync(file, `${JSON.stringify(invalid)}\n`);
   assert.throws(() => recordFinalReview({ target: root, id: "REVIEW-1", file }), /PASSED final review/);
+});
+
+test("legacy PASSED declaration cannot satisfy managed final review", () => {
+  const root = repo();
+  const file = path.join(root, "review.json");
+  fs.writeFileSync(file, JSON.stringify(review()));
+  recordFinalReview({ target: root, id: "REVIEW-1", file });
+  assert.equal(inspectFinalReview({ target: root, id: "REVIEW-1" }).assurance.status, "LEGACY_UNVERIFIED");
+  assert.throws(() => assertFinalReviewPassed({ target: root, id: "REVIEW-1" }), /authenticated|LEGACY_UNVERIFIED/);
 });

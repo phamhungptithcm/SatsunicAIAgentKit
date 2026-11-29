@@ -1,0 +1,263 @@
+{
+  "schema_version": 1,
+  "measured_on": "2026-11-29",
+  "evidence_kind": "LOCAL_DOCUMENTATION_SNAPSHOT_NOT_RELEASE_APPROVAL",
+  "environment": {
+    "os": "macOS 26.6.2",
+    "architecture": "arm64",
+    "cpu": "Apple M1 Pro",
+    "node": "v25.9.0"
+  },
+  "source_base_commit": "c2d4a2ca18ca9a00c5fe7963527a2309e9e15dc8",
+  "routing": {
+    "schema_version": 1,
+    "evidence_kind": "DETERMINISTIC_ROUTING_HARNESS",
+    "cohort": "seven specified requests on the same existing-source snapshot",
+    "baseline": null,
+    "cases": [
+      {
+        "id": "existing-bug",
+        "expected": "existing_project_developer",
+        "actual": "existing_project_developer",
+        "status": "PASSED",
+        "clarification_required": false,
+        "baseline": null,
+        "iterations": 30,
+        "p50_ms": 0.1649579999999986,
+        "p95_ms": 0.9851249999999965
+      },
+      {
+        "id": "small-feature",
+        "expected": "existing_project_developer",
+        "actual": "existing_project_developer",
+        "status": "PASSED",
+        "clarification_required": false,
+        "baseline": null,
+        "iterations": 30,
+        "p50_ms": 0.13520799999999156,
+        "p95_ms": 0.31050000000000466
+      },
+      {
+        "id": "legacy-refactor",
+        "expected": "existing_project_developer",
+        "actual": "existing_project_developer",
+        "status": "PASSED",
+        "clarification_required": false,
+        "baseline": null,
+        "iterations": 30,
+        "p50_ms": 0.12941699999998946,
+        "p95_ms": 0.5232910000000004
+      },
+      {
+        "id": "ui-change",
+        "expected": "existing_project_developer",
+        "actual": "existing_project_developer",
+        "status": "PASSED",
+        "clarification_required": false,
+        "baseline": null,
+        "iterations": 30,
+        "p50_ms": 0.11749999999999261,
+        "p95_ms": 0.139166000000003
+      },
+      {
+        "id": "database-change",
+        "expected": "existing_project_developer",
+        "actual": "existing_project_developer",
+        "status": "PASSED",
+        "clarification_required": false,
+        "baseline": null,
+        "iterations": 30,
+        "p50_ms": 0.12683399999998812,
+        "p95_ms": 0.14629099999999085
+      },
+      {
+        "id": "performance",
+        "expected": "existing_project_developer",
+        "actual": "existing_project_developer",
+        "status": "PASSED",
+        "clarification_required": false,
+        "baseline": null,
+        "iterations": 30,
+        "p50_ms": 0.13141700000001322,
+        "p95_ms": 0.19525000000000148
+      },
+      {
+        "id": "multi-unit",
+        "expected": "existing_project_developer",
+        "actual": "existing_project_developer",
+        "status": "PASSED",
+        "clarification_required": false,
+        "baseline": null,
+        "iterations": 30,
+        "p50_ms": 0.11912499999999682,
+        "p95_ms": 0.21795900000000756
+      }
+    ],
+    "clarification_rate": {
+      "numerator": 0,
+      "denominator": 7
+    },
+    "model_trials": {
+      "sample_size": 0,
+      "model": null,
+      "budget": null,
+      "cost": null,
+      "outcome_quality": null,
+      "reason": "Requires explicit model configuration and spend budget; deterministic routing is not model quality."
+    },
+    "limitations": [
+      "No user interruption rate measured",
+      "No engineering outcome or productivity improvement inferred",
+      "Timing is local routing overhead only; samples share warm filesystem caches"
+    ]
+  },
+  "routing_source_sha256": {
+    "scripts/eval-developer.mjs": "bef4c245c515b5522ec752c3afb060ef3a3e582936f05283ce7310402dc56e6e",
+    "src/workflow-routing.mjs": "979c72ec3d8101606a4422bb520b6a7a25fc39e3f7427fe2e652245eb318266b",
+    "src/detect.mjs": "f82b5624f07f85e6c7ea239a63fccfb0e760d9796e5e7a4e2d29a801afc94c67",
+    "src/product-intent.mjs": "24a5e60508521c7ac7fb68c7c5562e00b47737236ee4b0c09c5baa8c471fcf6f"
+  },
+  "references": [
+    {
+      "name": "Node",
+      "adapter": "node-http-resource-v1",
+      "status": "PASSED",
+      "local_status": "PASSED",
+      "advisory_status": null,
+      "raw_report_sha256": "d28bdc22a3cf619a3c0b46c0fecc7a36cb6b79bc29e73e322e4a48a3749be1e7",
+      "adapter_source": "scripts/reference/node.mjs",
+      "adapter_sha256": "0fd77fe03ebdf548e030b3db52906af7fcb9ae64b194293b1ff5b4abf689190b",
+      "seeded_regressions": [
+        {
+          "seed": "latency",
+          "detected": true
+        },
+        {
+          "seed": "retention",
+          "detected": true
+        },
+        {
+          "seed": "race",
+          "detected": true
+        },
+        {
+          "seed": "authorization",
+          "detected": true
+        },
+        {
+          "seed": "cleanup",
+          "detected": true
+        }
+      ]
+    },
+    {
+      "name": "React",
+      "adapter": "react-typescript-browser-v1",
+      "status": "PASSED",
+      "local_status": "PASSED",
+      "advisory_status": null,
+      "raw_report_sha256": "272c13c43d959f90e7ec29b13ba52ff0c7a2ee31a4ad9c5508530758a471845e",
+      "adapter_source": "scripts/reference/react.mjs",
+      "adapter_sha256": "798097bf84b5cc6b0e16245c09293c9330f5fb804aea76a8289e9b153cd5f732",
+      "seeded_regressions": [
+        {
+          "seed": "unlabelled rendered button",
+          "detected": true,
+          "rule": "button-name"
+        }
+      ]
+    },
+    {
+      "name": "Spring",
+      "adapter": "spring-postgres-v1",
+      "status": "PASSED",
+      "local_status": "PASSED",
+      "advisory_status": null,
+      "raw_report_sha256": "6f027b74f8f31bec6c868927c165d3447518285fde7dfc1c96523ef44b4f0ab1",
+      "adapter_source": "scripts/reference/spring.mjs",
+      "adapter_sha256": "355fa9f0a22e2f49e293410aa2891d6df210fe9895f930dc55432825b8b3e5b0",
+      "seeded_regressions": [
+        {
+          "seed": "unsafe-sql",
+          "detected": true,
+          "expected_test": "authorizationParameterizationAndQueryBudget",
+          "tests": 5,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "seed": "n-plus-one",
+          "detected": true,
+          "expected_test": "authorizationParameterizationAndQueryBudget",
+          "tests": 5,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "seed": "missing-index",
+          "detected": true,
+          "expected_test": "actualPostgresPlanMigrationAndInvariants",
+          "tests": 5,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "name": "Local security",
+      "adapter": "scoped-node-security-v1",
+      "status": "UNAVAILABLE",
+      "local_status": "PASSED",
+      "advisory_status": "UNAVAILABLE",
+      "raw_report_sha256": "820f5ce2277e584ae69cf63720c764e59e06e1ea5f52185ad8d42d6296e83067",
+      "adapter_source": "scripts/reference/security.mjs",
+      "adapter_sha256": "114d0dd893e4474d4985fa961d4e1587a26170905167b420e6d1a6fc45ec372b",
+      "seeded_regressions": [
+        {
+          "seed": "evaluated user-controlled expression",
+          "detected": true,
+          "tool": "eslint-plugin-security"
+        },
+        {
+          "seed": "recognizable fake GitHub credential",
+          "detected": true,
+          "tool": "aak-recognizable-secrets-v1"
+        }
+      ]
+    }
+  ],
+  "earlier_audit": {
+    "candidate": {
+      "commit": "c2d4a2ca18ca9a00c5fe7963527a2309e9e15dc8",
+      "signature": "a3c624796b5d8f7a1274e4a5bd1c1ce626a41e6b299e7ba68858a9c0b5ffe285"
+    },
+    "raw_report_sha256": "f26d839cb6aa7529cad3e4b32ef123dbf9d74c833fe88d0bef66558775019d56",
+    "handoff_stages_passed": 19,
+    "handoff_stages_total": 19,
+    "matrix_counts": {
+      "PASSED": 16,
+      "UNAVAILABLE": 1,
+      "NOT_RUN": 28
+    },
+    "matrix_rows": 45,
+    "upgrade_versions": [
+      "1.4.1",
+      "1.7.1",
+      "post-prompt-1"
+    ],
+    "packed_runtime_versions": [
+      "v20.20.2",
+      "v24.22.3"
+    ],
+    "release_status": "BLOCKED"
+  },
+  "limitations": [
+    "Routing and Node were rerun for the README; React, Spring, security and aggregate audit figures come from the earlier same-day audit.",
+    "The source base commit alone does not reproduce the measured uncommitted candidate; source hashes identify measured implementations.",
+    "This is a checked-in documentation snapshot, not a trusted verification receipt.",
+    "No live-model comparison, cost saving, production capacity or exhaustive defect detection is established."
+  ]
+}

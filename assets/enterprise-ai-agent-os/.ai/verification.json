@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "review_required": true,
+  "checks": [
+    {
+      "id": "project-tests",
+      "kind": "test",
+      "required": true,
+      "commit": true,
+      "parser": "exit",
+      "command": "configure-project-checks",
+      "args": [],
+      "timeout_ms": 120000,
+      "tool_version": "UNCONFIGURED"
+    }
+  ]
+}

@@ -28,26 +28,28 @@ Small low-risk products can use `LEAN`. Commercial products default to `STANDARD
 
 ## Using it
 
-Ask naturally. No skill or version prefix is required:
+Explicitly request product discovery in natural language. No skill or version prefix is required:
 
 ```text
-Mình muốn làm một ứng dụng giúp các salon giảm khách bỏ hẹn.
-I am thinking about a platform for children to practice English.
+Mình muốn làm product discovery cho ý tưởng ứng dụng giúp salon giảm khách bỏ hẹn.
+Run product discovery for a platform where children practice English.
 ```
 
-The Conversation Entry Gate runs before Repository Intelligence. High-confidence
-raw ideas enter `run-product-genesis`; one active workspace resumes; multiple
-products, conflicting signals, and invalid workspace state require confirmation
-or repair. Weak input returns `ABSTAIN` and normal task routing continues.
+The Conversation Entry Gate applies to explicit product discovery or an explicitly
+identified discovery resumption. A raw idea or a sole active workspace alone does
+not select this route. Existing tasks and sufficiently defined greenfield work use
+`work`; status/resume reuse the saved task decision. Unresolved material target or
+scope alternatives require one contextual clarification; invalid workspace state
+requires repair.
 
 Inspect the same decision directly without persisting the raw request:
 
 ```bash
-printf '%s' 'Mình muốn làm một ứng dụng giúp salon giảm khách bỏ hẹn' | ai-agent-kit intent detect --stdin
+printf '%s' 'Run product discovery for an app to reduce salon no-shows' | ai-agent-kit intent detect --stdin
 ai-agent-kit product discover
 ```
 
-The agent invokes `run-product-genesis` automatically. Product Workspace remains authoritative:
+For the explicitly selected discovery route, the agent invokes `run-product-genesis`. Product Workspace remains authoritative:
 
 ```bash
 ai-agent-kit product start --id my-product --idea "<original idea>" --profile standard

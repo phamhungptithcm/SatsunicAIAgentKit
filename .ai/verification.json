@@ -1,0 +1,319 @@
+{
+  "schema_version": 1,
+  "review_required": true,
+  "runner": {
+    "command": "codex",
+    "args": [
+      "exec",
+      "--sandbox",
+      "workspace-write",
+      "--json",
+      "-"
+    ],
+    "timeout_ms": 600000,
+    "max_turns": 9,
+    "max_total_ms": 14400000
+  },
+  "checks": [
+    {
+      "id": "lint",
+      "tier": "fast",
+      "kind": "static",
+      "required": true,
+      "commit": true,
+      "parser": "exit",
+      "command": "npm",
+      "args": [
+        "run",
+        "lint"
+      ],
+      "timeout_ms": 600000,
+      "tool_version": "npm; package-lock.json pins dependencies"
+    },
+    {
+      "id": "typecheck",
+      "tier": "fast",
+      "kind": "static",
+      "required": true,
+      "commit": true,
+      "parser": "exit",
+      "command": "npm",
+      "args": [
+        "run",
+        "typecheck"
+      ],
+      "timeout_ms": 600000,
+      "tool_version": "npm; package-lock.json pins dependencies"
+    },
+    {
+      "id": "harness-inventory",
+      "tier": "handoff",
+      "kind": "test",
+      "required": true,
+      "commit": false,
+      "parser": "exit",
+      "command": "npm",
+      "args": [
+        "run",
+        "harness:inventory"
+      ],
+      "timeout_ms": 600000,
+      "tool_version": "npm; package-lock.json pins dependencies"
+    },
+    {
+      "id": "test",
+      "tier": "fast",
+      "kind": "test",
+      "required": true,
+      "commit": true,
+      "parser": "exit",
+      "command": "npm",
+      "args": [
+        "run",
+        "test"
+      ],
+      "timeout_ms": 600000,
+      "tool_version": "npm; package-lock.json pins dependencies"
+    },
+    {
+      "id": "validate-capabilities",
+      "tier": "handoff",
+      "kind": "test",
+      "required": true,
+      "commit": false,
+      "parser": "exit",
+      "command": "npm",
+      "args": [
+        "run",
+        "validate:capabilities"
+      ],
+      "timeout_ms": 600000,
+      "tool_version": "npm; package-lock.json pins dependencies"
+    },
+    {
+      "id": "eval-pulse",
+      "tier": "handoff",
+      "kind": "test",
+      "required": true,
+      "commit": false,
+      "parser": "exit",
+      "command": "npm",
+      "args": [
+        "run",
+        "eval:pulse"
+      ],
+      "timeout_ms": 600000,
+      "tool_version": "npm; package-lock.json pins dependencies"
+    },
+    {
+      "id": "eval-gate",
+      "tier": "handoff",
+      "kind": "test",
+      "required": true,
+      "commit": false,
+      "parser": "exit",
+      "command": "npm",
+      "args": [
+        "run",
+        "eval:gate"
+      ],
+      "timeout_ms": 600000,
+      "tool_version": "npm; package-lock.json pins dependencies"
+    },
+    {
+      "id": "eval-system-design",
+      "tier": "handoff",
+      "kind": "test",
+      "required": true,
+      "commit": false,
+      "parser": "exit",
+      "command": "npm",
+      "args": [
+        "run",
+        "eval:system-design"
+      ],
+      "timeout_ms": 600000,
+      "tool_version": "npm; package-lock.json pins dependencies"
+    },
+    {
+      "id": "eval-team",
+      "tier": "handoff",
+      "kind": "test",
+      "required": true,
+      "commit": false,
+      "parser": "exit",
+      "command": "npm",
+      "args": [
+        "run",
+        "eval:team"
+      ],
+      "timeout_ms": 600000,
+      "tool_version": "npm; package-lock.json pins dependencies"
+    },
+    {
+      "id": "eval-routing",
+      "tier": "handoff",
+      "kind": "test",
+      "required": true,
+      "commit": false,
+      "parser": "exit",
+      "command": "npm",
+      "args": [
+        "run",
+        "eval:routing"
+      ],
+      "timeout_ms": 600000,
+      "tool_version": "npm; package-lock.json pins dependencies"
+    },
+    {
+      "id": "eval-intent",
+      "tier": "handoff",
+      "kind": "test",
+      "required": true,
+      "commit": false,
+      "parser": "exit",
+      "command": "npm",
+      "args": [
+        "run",
+        "eval:intent"
+      ],
+      "timeout_ms": 600000,
+      "tool_version": "npm; package-lock.json pins dependencies"
+    },
+    {
+      "id": "eval-developer",
+      "tier": "handoff",
+      "kind": "test",
+      "required": true,
+      "commit": false,
+      "parser": "exit",
+      "command": "npm",
+      "args": [
+        "run",
+        "eval:developer"
+      ],
+      "timeout_ms": 600000,
+      "tool_version": "npm; package-lock.json pins dependencies"
+    },
+    {
+      "id": "eval-memory",
+      "tier": "handoff",
+      "kind": "test",
+      "required": true,
+      "commit": false,
+      "parser": "exit",
+      "command": "npm",
+      "args": [
+        "run",
+        "eval:memory"
+      ],
+      "timeout_ms": 600000,
+      "tool_version": "npm; package-lock.json pins dependencies"
+    },
+    {
+      "id": "conformance-adapters",
+      "tier": "handoff",
+      "kind": "test",
+      "required": true,
+      "commit": false,
+      "parser": "exit",
+      "command": "npm",
+      "args": [
+        "run",
+        "conformance:adapters"
+      ],
+      "timeout_ms": 600000,
+      "tool_version": "npm; package-lock.json pins dependencies"
+    },
+    {
+      "id": "evidence-verify",
+      "tier": "handoff",
+      "kind": "test",
+      "required": true,
+      "commit": false,
+      "parser": "exit",
+      "command": "npm",
+      "args": [
+        "run",
+        "evidence:verify"
+      ],
+      "timeout_ms": 600000,
+      "tool_version": "npm; package-lock.json pins dependencies"
+    },
+    {
+      "id": "security-supply-chain",
+      "tier": "handoff",
+      "kind": "security",
+      "required": true,
+      "commit": false,
+      "parser": "exit",
+      "command": "npm",
+      "args": [
+        "run",
+        "security:supply-chain"
+      ],
+      "timeout_ms": 600000,
+      "tool_version": "npm; package-lock.json pins dependencies"
+    },
+    {
+      "id": "quality-node",
+      "tier": "handoff",
+      "kind": "test",
+      "required": true,
+      "commit": false,
+      "parser": "exit",
+      "command": "npm",
+      "args": [
+        "run",
+        "quality:node"
+      ],
+      "timeout_ms": 600000,
+      "tool_version": "npm; package-lock.json pins dependencies"
+    },
+    {
+      "id": "build",
+      "tier": "handoff",
+      "kind": "build",
+      "required": true,
+      "commit": false,
+      "parser": "exit",
+      "command": "npm",
+      "args": [
+        "run",
+        "build"
+      ],
+      "timeout_ms": 600000,
+      "tool_version": "npm; package-lock.json pins dependencies"
+    },
+    {
+      "id": "smoke-packed",
+      "tier": "handoff",
+      "kind": "build",
+      "required": true,
+      "commit": false,
+      "parser": "exit",
+      "command": "npm",
+      "args": [
+        "run",
+        "smoke:packed"
+      ],
+      "timeout_ms": 600000,
+      "tool_version": "npm; package-lock.json pins dependencies"
+    },
+    {
+      "id": "check-release",
+      "tier": "release",
+      "kind": "test",
+      "required": true,
+      "commit": false,
+      "parser": "exit",
+      "command": "npm",
+      "args": [
+        "run",
+        "check:release"
+      ],
+      "timeout_ms": 3600000,
+      "tool_version": "npm; package-lock.json pins dependencies"
+    }
+  ]
+}

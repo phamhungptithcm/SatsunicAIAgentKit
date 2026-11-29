@@ -234,7 +234,10 @@ for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
   for (const destRoot of destinations) {
     const destDir = path.join(destRoot, entry.name);
     fs.mkdirSync(destDir, { recursive: true });
-    fs.writeFileSync(path.join(destDir, "SKILL.md"), generatedPrefix + sourceRel + generatedSuffix + "\\n\\n" + text);
+    const header = generatedPrefix + sourceRel + generatedSuffix + "\\n\\n";
+    const frontmatter = text.match(/^---\\r?\\n[\\s\\S]*?\\r?\\n---(?:\\r?\\n|$)/);
+    const generated = frontmatter ? frontmatter[0] + "\\n" + header + text.slice(frontmatter[0].length) : header + text;
+    fs.writeFileSync(path.join(destDir, "SKILL.md"), generated);
   }
 }
 console.log("agent skills synchronized");

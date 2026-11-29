@@ -1,3 +1,4 @@
+import { verificationDecision } from "./verification.mjs";
 import { inspectProductionHarness } from "./production-harness.mjs";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -374,7 +375,7 @@ function qualityReport(root, task, commit, requiredGates) {
     : gates.some((gate) => gate.status === "PASSED")
       ? "NONE_FOUND_WITHIN_EXECUTED_CHECKS"
       : "UNKNOWN_NO_PASSED_CHECKS";
-  return { gates, counts, known_issues: knownIssues };
+  return { gates, counts, known_issues: knownIssues, assurance: "DECLARED_HISTORY; consult verification for executed completion evidence" };
 }
 
 export function evaluateProductionReadiness(task, progress, evidence, git, quality, finalReview, team, productionTarget = true) {
@@ -462,7 +463,10 @@ export function buildFinalTaskReport(options, deps = {}) {
   const productionTarget = booleanValue(options.productionTarget, "production target", true);
   let team = null;
   try { const contract = inspectTeam({ target: root, id: task.id }); team = { ...reportTeam({ target: root, id: task.id }), state: contract.state }; } catch (error) { if (!/team contract is missing/.test(error.message)) team = { status: "REJECTED", blocker: error.message }; }
+  const verification = verificationDecision({ target: root, id: task.id }, deps);
+  const releaseVerification = productionTarget ? verificationDecision({ target: root, id: task.id, tier: "release" }, deps) : null;
   const readiness = evaluateProductionReadiness(task, progress, evidence, git, quality, finalReview, team, productionTarget);
+  if (productionTarget && releaseVerification.status !== "PASSED") { readiness.status = "NOT_READY"; readiness.blockers.push(...releaseVerification.blockers); }
   let productionHarness = null;
   if (productionTarget && task.product_contract) {
     try { productionHarness = inspectProductionHarness(root, task.id); }
@@ -509,6 +513,8 @@ export function buildFinalTaskReport(options, deps = {}) {
         ? "No known issues were found within the executed checks."
         : "Code health is not fully verified."
     },
+    verification,
+    release_verification: releaseVerification,
     production_readiness: readiness,
     production_harness: productionHarness,
     usage
@@ -559,7 +565,7 @@ export function renderFinalTaskReport(report, { compact = false } = {}) {
     const completed = `${report.progress.verified}/${report.progress.applicable}`;
     const qualityPassed = report.quality.counts.PASSED ?? 0;
     return [
-      `Progress: ${progress} | Production: ${report.production_readiness.status}`,
+      `Verification: ${report.verification?.status ?? "UNAVAILABLE"} | Progress: ${progress} | Production: ${report.production_readiness.status}`,
       renderUsageSummary(report.usage, { compact: true }),
       `Completed: ${completed} | Remaining: ${report.progress.remaining.length} | Blockers: ${report.production_readiness.blockers.length}`,
       `Quality: ${qualityPassed} PASSED | Worktree: ${report.code_status.git.status}`,
@@ -573,6 +579,8 @@ Task: ${report.task.id}
 State: ${report.task.state}
 Commit: ${report.task.repository_commit ?? "Unavailable"}
 Generated: ${report.generated_at}
+Verification: ${report.verification?.status ?? "UNAVAILABLE"}
+${(report.verification?.blockers ?? []).map((blocker) => `  - ${blocker}`).join("\n")}
 
 Progress: ${progress} — ${report.progress.verified}/${report.progress.applicable} applicable criteria verified
 

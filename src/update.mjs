@@ -101,6 +101,9 @@ function baseForEntry(root, installedEntry, local) {
 }
 
 function decisionFor({ root, entry, installedEntry, incoming }) {
+  // ownedContent excludes whitespace outside the managed section. Compare the
+  // same boundary, otherwise every repeated update rewrites unchanged sections.
+  if (entry.mode === "managed-section") incoming = incoming.trimEnd();
   const local = ownedContent(root, entry);
   const base = baseForEntry(root, installedEntry, local);
   const evidence = {

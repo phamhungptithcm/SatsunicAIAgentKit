@@ -1,3 +1,4 @@
+import { duplicationFindings } from "./pulse-duplication.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import {
@@ -115,7 +116,7 @@ export function analyzeArchitecturePulse(options = {}) {
     inventory: scan.inventory,
     graph: analysis.graph,
     findings: analysis.findings,
-    finding_catalog: analysis.finding_catalog,
+    finding_catalog: [...analysis.finding_catalog, ...duplicationFindings(scan)],
     metrics: analysis.metrics,
     coverage: analysis.coverage,
     confidence: analysis.confidence,
