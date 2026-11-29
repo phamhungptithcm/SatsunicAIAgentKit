@@ -8,8 +8,8 @@ fixture measurements below.
 
 ## Earlier local snapshot
 
-The README uses a dated local snapshot, recorded on **November 29, 2026**. It is
-intended to make the kit's behavior inspectable. It is not a live CI badge, a
+The earlier README charts used this local snapshot, recorded on
+**November 29, 2026**. It makes the fixture behavior inspectable. It is not a live CI badge, a
 performance comparison with another agent tool, or release approval.
 
 The [data file](assets/benchmarks/2026-11-29.json) contains the measurements,
@@ -79,7 +79,7 @@ permissions must be reported, not replaced with a green fixture result.
 
 ## The broader audit
 
-The README's 19-stage, upgrade, runtime-smoke, and 45-row matrix figures describe
+The earlier README's 19-stage, upgrade, runtime-smoke, and 45-row matrix figures describe
 the earlier local audit of the implementation candidate. Its source base was
 `c2d4a2ca18ca9a00c5fe7963527a2309e9e15dc8`, with uncommitted implementation changes.
 The base commit alone does not reproduce that candidate. The data records its

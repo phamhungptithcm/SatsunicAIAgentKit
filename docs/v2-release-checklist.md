@@ -44,6 +44,9 @@ handoff success alone cannot reach the publish step. Use
   workloads do not stand in for sustained deployment measurements.
 - Explicit model/provider and budget for repeated post-Prompt-1/2.0 trials.
   Deterministic route tests cannot establish model quality, productivity or cost.
+  The [real-model pilot](live-model-benchmark.md) now supplies eight final-cohort
+  trials and preserves three diagnostic trials. Its two small library tasks do
+  not establish general productivity gains or replace signed release evidence.
 - Live Slack and GitHub/provider validations for claims depending on those
   services. Unit/fake-provider tests do not create a real PR or send a message.
 
