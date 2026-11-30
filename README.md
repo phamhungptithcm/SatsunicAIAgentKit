@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/phamhungptithcm/SatsunicAIAgentKit/refs/heads/hunpeolabs/kit-2-0/docs/assets/readme/hero.png" alt="AI Agent Kit — From a coding request to a verified change." width="960">
+  <img src="https://raw.githubusercontent.com/phamhungptithcm/SatsunicAIAgentKit/refs/heads/main/docs/assets/readme/hero.png" alt="AI Agent Kit — From a coding request to a verified change." width="960">
 </p>
 
 <p align="center">
@@ -7,9 +7,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/v2-release-checklist.md"><img src="https://img.shields.io/badge/2.0-preview-1d4ed8?style=flat-square" alt="Version 2.0 preview"></a>
-  <a href="https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/package.json"><img src="https://img.shields.io/badge/Node.js-20%2B-334155?style=flat-square" alt="Requires Node.js 20 or newer"></a>
-  <a href="https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/LICENSE"><img src="https://img.shields.io/badge/license-MIT-334155?style=flat-square" alt="MIT license"></a>
+  <a href="https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/main/docs/v2-release-checklist.md"><img src="https://img.shields.io/npm/v/@hunpeolabs/ai-agent-kit?style=flat-square&color=1d4ed8" alt="Published npm version"></a>
+  <a href="https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/main/package.json"><img src="https://img.shields.io/badge/Node.js-20%2B-334155?style=flat-square" alt="Requires Node.js 20 or newer"></a>
+  <a href="https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-334155?style=flat-square" alt="MIT license"></a>
 </p>
 
 <p align="center">
@@ -31,9 +31,7 @@ You keep your editor, agent, model, and test tools.
 - **Verified handoffs.** Required checks and review are tied to the code being delivered.
 - **Resumable tasks.** Keep scope, decisions, and unfinished work across sessions.
 
-> **Release status:** this README describes the **2.0 preview**, which is not yet
-> published to npm. Use the source installation below to try it. The published npm
-> version may have a different workflow. [Track release readiness →](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/v2-release-checklist.md)
+> See [releases](https://github.com/phamhungptithcm/SatsunicAIAgentKit/releases) for published versions and migration notes. The source on `main` may include changes not yet available on npm.
 
 ## Get started
 
@@ -56,23 +54,23 @@ You'll need Node.js 20+, npm, Git, and your chosen agent installed and configure
 The kit uses your existing model access; it does not include a subscription.
 Use `--target /path/to/repository` to select a different project directory.
 
-These commands use the **published npm version**. The `work` and supervised
-verification workflow described below belong to the **2.0 preview**.
+The workflow below requires version 2.0 or newer. Use the source installation
+below when the version you need is not yet available on npm.
 
-## Try the 2.0 preview
+## Install from source
 
 <details>
 <summary><strong>Build and install from source</strong></summary>
 
-Building the preview requires Python 3. Native dependencies may also need your
+Building from source requires Python 3. Native dependencies may also need your
 platform's C/C++ build tools. The examples use Bash, Zsh, or Git Bash on Windows.
 
-### 1. Build the preview
+### 1. Build the package
 
-Clone the 2.0 branch and create a local package:
+Clone the main branch and create a local package:
 
 ```sh
-git clone --branch hunpeolabs/kit-2-0 --single-branch \
+git clone --branch main --single-branch \
   https://github.com/phamhungptithcm/SatsunicAIAgentKit.git
 cd SatsunicAIAgentKit
 npm ci
@@ -106,7 +104,7 @@ npx --no-install ai-agent-kit runtime policy install --id SETUP --detect
 
 The kit detects supported npm and Maven checks and preserves an existing policy.
 Review the selected commands: a script named `test` must actually test something.
-If checks are missing, [configure verification](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/verification.md) before running a task.
+If checks are missing, [configure verification](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/main/docs/verification.md) before running a task.
 
 ### Give your agent a task
 
@@ -117,7 +115,7 @@ npx --no-install ai-agent-kit work --id ACCOUNT-1 \
 ```
 
 This creates a saved task and a handoff for your current agent. It does not launch
-a model by itself. Once you have [configured a worker](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/verification.md#policy-and-evidence),
+a model by itself. Once you have [configured a worker](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/main/docs/verification.md#policy-and-evidence),
 start the supervised run:
 
 ```sh
@@ -142,10 +140,10 @@ npx --no-install ai-agent-kit work --id ACCOUNT-1 --hint "resume" --run
 The **harness** runs the worker, executes configured checks, records evidence,
 and decides whether the task can finish.
 
-[![AI Agent Kit harness: request, repository routing, guided work, executable checks, bounded repair loop, independent review, and verified handoff. Saved task state supports resume.](https://raw.githubusercontent.com/phamhungptithcm/SatsunicAIAgentKit/refs/heads/hunpeolabs/kit-2-0/docs/assets/readme/harness-workflow.png)](https://raw.githubusercontent.com/phamhungptithcm/SatsunicAIAgentKit/refs/heads/hunpeolabs/kit-2-0/docs/assets/readme/harness-workflow.svg)
+[![AI Agent Kit harness: request, repository routing, guided work, executable checks, bounded repair loop, independent review, and verified handoff. Saved task state supports resume.](https://raw.githubusercontent.com/phamhungptithcm/SatsunicAIAgentKit/refs/heads/main/docs/assets/readme/harness-workflow.png)](https://raw.githubusercontent.com/phamhungptithcm/SatsunicAIAgentKit/refs/heads/main/docs/assets/readme/harness-workflow.svg)
 
-[Open the full-size diagram](https://raw.githubusercontent.com/phamhungptithcm/SatsunicAIAgentKit/refs/heads/hunpeolabs/kit-2-0/docs/assets/readme/harness-workflow.svg) ·
-[Walk through the decisions and source code](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/harness-overview.md)
+[Open the full-size diagram](https://raw.githubusercontent.com/phamhungptithcm/SatsunicAIAgentKit/refs/heads/main/docs/assets/readme/harness-workflow.svg) ·
+[Walk through the decisions and source code](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/main/docs/harness-overview.md)
 
 A clear request proceeds directly. Material target ambiguity is clarified once
 and saved. After the worker exits, the supervisor runs real checks against the
@@ -153,15 +151,15 @@ current code. Deterministic failures feed a bounded repair loop; three changed
 fixes that leave the same issue unresolved require root-cause analysis before
 resume. Missing tools, permissions, or review remain blockers.
 
-The pipeline is executable: [verification policy](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/.ai/verification.json) →
-[managed runner](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/src/managed-runner.mjs) →
-[CI workflow](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/.github/workflows/verification.yml). Supported Stop hooks and
+The pipeline is executable: [verification policy](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/main/.ai/verification.json) →
+[managed runner](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/main/src/managed-runner.mjs) →
+[verification engine](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/main/src/verification.mjs). Supported Stop hooks and
 task-completion commands consult the same verification engine.
 
 Enforcement depends on the host activating its hooks and protecting the verifier
 and control store from the writing agent. Unmanaged chats and arbitrary shell
 commands remain outside that boundary. Passing checks also does not grant
-permission to commit, push, or release. [Read the enforcement model →](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/verification.md)
+permission to commit, push, or release. [Read the enforcement model →](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/main/docs/verification.md)
 
 ## Fits the way you work
 
@@ -175,12 +173,12 @@ scaffold. Product discovery is available explicitly with
 
 **Different targets.** Add `--target /path/to/repository` to choose a repository.
 Status shows the detected target, evidence, selected workflow, and confirmation
-state. [See routing examples and corrections →](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/v2-workflows.md)
+state. [See routing examples and corrections →](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/main/docs/v2-workflows.md)
 
 Configuration adapters are included for **Claude Code, Codex, GitHub Copilot,
 Cursor, Windsurf, Gemini CLI, Amazon Q, Junie, Cline, Devin, Aider, and Continue**.
 Hook support varies by host. Adapter availability is not live integration
-certification; the [host matrix](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/harness-test-matrix.md) records that distinction.
+certification; the [host matrix](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/main/docs/harness-test-matrix.md) records that distinction.
 
 ## Measured results
 
@@ -195,22 +193,22 @@ patches independently.
 tokens on these tasks. This small pilot does not establish a general speedup or
 productivity gain.
 
-![Eight real-model trials: both versions passed all upstream tests; the 2.0 candidate had higher median time and token usage on both tasks.](https://raw.githubusercontent.com/phamhungptithcm/SatsunicAIAgentKit/refs/heads/hunpeolabs/kit-2-0/docs/assets/benchmarks/live-model.svg)
+![Eight real-model trials: both versions passed all upstream tests; the 2.0 candidate had higher median time and token usage on both tasks.](https://raw.githubusercontent.com/phamhungptithcm/SatsunicAIAgentKit/refs/heads/main/docs/assets/benchmarks/live-model.svg)
 
 The audit also caught and fixed a skill packaging defect. Codex's native loader
 now accepts **58/58 skills and all 11 metadata files**. Passing tests still leaves
 final delivery blocked until the required independent review is recorded.
 
-[Results, protocol and limitations →](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/live-model-benchmark.md)
-· [Per-trial data and patches](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/assets/benchmarks/live-model-2026-11-29.json)
-· [Local harness measurements](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/benchmarks.md)
+[Results, protocol and limitations →](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/main/docs/live-model-benchmark.md)
+· [Per-trial data and patches](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/main/docs/assets/benchmarks/live-model-2026-11-29.json)
+· [Local harness measurements](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/main/docs/benchmarks.md)
 
 ## Need a hand?
 
 | If you see… | Try this |
 | --- | --- |
 | No agent configuration after installation | Run `npx --no-install ai-agent-kit bootstrap` if install scripts were skipped. |
-| No usable verification commands | Add real project checks, then follow the [verification guide](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/verification.md). |
+| No usable verification commands | Add real project checks, then follow the [verification guide](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/main/docs/verification.md). |
 | A task waiting for a worker or review | Configure the worker or trusted reviewer shown by status. Checks and review are separate requirements. |
 | The wrong target | Pass `--target /path/to/repository`; inspect the saved route with `status --id YOUR-TASK`. |
 
@@ -224,21 +222,21 @@ node bin/ai-agent-kit.mjs bootstrap --dry-run --agents codex --target /path/to/y
 
 | Guide | What it covers |
 | --- | --- |
-| [Developer workflow](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/v2-workflows.md) | Task routing, targets, corrections, and everyday use |
-| [Verification](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/verification.md) | Checks, worker setup, signed review, and enforcement limits |
-| [Status and delivery](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/v2-status-delivery-metrics.md) | Progress, delivery units, and metrics |
-| [Upgrade to 2.0](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/v2-migration.md) | Migration and preservation of existing installations |
-| [Advanced workflows](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/advanced-kit.md) | Product, team, and specialist workflows |
-| [Harness matrix](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/harness-test-matrix.md) | Coverage, host support, and outstanding validation |
-| [Release checklist](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/v2-release-checklist.md) | Requirements before publication |
+| [Developer workflow](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/main/docs/v2-workflows.md) | Task routing, targets, corrections, and everyday use |
+| [Verification](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/main/docs/verification.md) | Checks, worker setup, signed review, and enforcement limits |
+| [Status and delivery](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/main/docs/v2-status-delivery-metrics.md) | Progress, delivery units, and metrics |
+| [Upgrade to 2.0](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/main/docs/v2-migration.md) | Migration and preservation of existing installations |
+| [Advanced workflows](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/main/docs/advanced-kit.md) | Product, team, and specialist workflows |
+| [Harness matrix](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/main/docs/harness-test-matrix.md) | Coverage, host support, and outstanding validation |
+| [Release checklist](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/main/docs/v2-release-checklist.md) | Requirements before publication |
 
 ## Contributing
 
 From a checkout, run `npm ci` and `npm run check`. The suite includes real Node
 workload checks, a build, and a clean packed-install smoke. For the broader audit,
 run `npm run harness:matrix -- --run --references` after preparing the
-[reference prerequisites](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/docs/quality-coverage.md).
+[reference prerequisites](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/main/docs/quality-coverage.md).
 
-See the [contribution guide](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/CONTRIBUTING.md),
-[security policy](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/SECURITY.md), and [changelog](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/CHANGELOG.md).
-AI Agent Kit is released under the [MIT license](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/hunpeolabs/kit-2-0/LICENSE).
+See the [contribution guide](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/main/CONTRIBUTING.md),
+[security policy](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/main/SECURITY.md), and [changelog](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/main/CHANGELOG.md).
+AI Agent Kit is released under the [MIT license](https://github.com/phamhungptithcm/SatsunicAIAgentKit/blob/main/LICENSE).

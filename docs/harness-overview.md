@@ -66,7 +66,7 @@ Git control store, and reviewer credentials from the writing agent. An unrestric
 same-user process can undermine a local control store. Unmanaged chats and shell
 commands are outside the supervisor's control.
 
-[CI](../.github/workflows/verification.yml) uses the verification engine too.
+[CI](../.github/workflows/npm-publish.yml) uses the verification engine too.
 Server-side merge protection must independently require the appropriate checks.
 A workflow file does not configure remote protection by itself. See the
 [verification guide](verification.md) and [harness matrix](harness-test-matrix.md)

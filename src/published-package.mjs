@@ -44,6 +44,13 @@ export async function verifyPublishedPackage(options, deps = {}) {
   if (!tarball.ok) throw new Error("Published tarball readback failed.");
   const bytes = await boundedBody(tarball, 64 * 1024 * 1024, "Registry artifact");
   if (bytes.length > 64 * 1024 * 1024 || sha(bytes, "sha256") !== sha(expectedBytes, "sha256")) throw new Error("Published artifact bytes differ from the frozen candidate.");
+  const installation = verifyArchiveInstallation({ packageName, version, bytes }, deps);
+  return { schema_version: 1, status: "PASSED", evidence_level: "REGISTRY_READBACK_AND_CLEAN_INSTALL", package_name: packageName, version, integrity: expectedIntegrity, artifact_sha256: sha(bytes, "sha256"), observed_at: new Date().toISOString(), checks: installation.checks, limits: ["Native AI-host execution, public-key provenance verification and an operational observation window require separate evidence."] };
+}
+
+// Run the same installation checks on the frozen archive before uploading it.
+export function verifyArchiveInstallation({ packageName, version, bytes }, deps = {}) {
+  if (!/^(@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/.test(packageName ?? "") || !/^\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?$/.test(version ?? "") || !Buffer.isBuffer(bytes) || !bytes.length || bytes.length > 64 * 1024 * 1024) throw new Error("Exact package identity and bounded archive bytes are required.");
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "aak-published-sanity-"));
   const execute = deps.execute ?? ((command, args, cwd) => spawnCommandSync(command, args, { cwd, encoding: "utf8", timeout: 180000, maxBuffer: 4 * 1024 * 1024, shell: false }));
   const checks = [];
@@ -70,6 +77,6 @@ export async function verifyPublishedPackage(options, deps = {}) {
     if (!deps.execute && !fs.existsSync(path.join(fixture, ".ai/core/product-delivery.md"))) throw new Error("Published package omitted the product delivery contract.");
     run("status", process.execPath, [cli, "status", "--target", fixture], fixture);
     run("update-preview", process.execPath, [cli, "update", "--dry-run", "--target", fixture], fixture);
-    return { schema_version: 1, status: "PASSED", evidence_level: "REGISTRY_READBACK_AND_CLEAN_INSTALL", package_name: packageName, version, integrity: expectedIntegrity, artifact_sha256: sha(bytes, "sha256"), observed_at: new Date().toISOString(), checks, limits: ["Native AI-host execution, public-key provenance verification and an operational observation window require separate evidence."] };
+    return { status: "PASSED", checks };
   } finally { fs.rmSync(temporary, { recursive: true, force: true }); }
 }

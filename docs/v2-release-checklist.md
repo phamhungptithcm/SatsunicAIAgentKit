@@ -1,25 +1,37 @@
 # 2.0.0 candidate release checklist
 
-This is an unpublished local candidate. Version 2.0.0 does not mean the release
-criteria have passed. Final measured counts, candidate digest, archive SHA256,
+Package publication and full harness assurance have distinct evidence. A version
+number alone does not establish either. Final measured counts, candidate digest, archive SHA256,
 commands and evidence paths belong in the ignored release-candidate report so
 recording results does not change the candidate under test.
 
+## Package publication
+
+Merging to `main` runs the package checks, platform matrix and real reference
+workloads once. A separate packaging job freezes and tests the exact tarball,
+then the publish job downloads it, uploads a new npm version and verifies registry
+bytes and a clean installed CLI. Only then does it create the version tag and
+publish the GitHub release. Tag pushes do not trigger a second workflow.
+
+Increment `package.json` and the root lockfile version when a new release is
+intended. If the version already exists with different bytes, publication is
+skipped without changing the old package or tag. A retry of the identical archive
+continues registry readback and GitHub release finalization without uploading again.
+
+The publish job uses the existing `NPM_TOKEN` or npm trusted publishing (OIDC).
+The npm publisher must authorize this repository and `npm-publish.yml`; a token
+must have package write access and satisfy npm's 2FA policy. A green test suite
+cannot grant registry permissions. `repository.url` must match the GitHub source
+for provenance. Never put tokens in release notes or logs.
+
+## Full harness assurance (separate from package distribution)
+
 The executable matrix is documented in [harness-test-matrix.md](harness-test-matrix.md).
-`release-readiness.mjs` now enforces these obligations before publication; local
-handoff success alone cannot reach the publish step. Use
-[next-release-prompt.md](next-release-prompt.md) to continue the remaining work.
+`release-readiness.mjs` remains an explicit full-assurance audit. Its signed review
+and external environment requirements do not run inside package publication and
+must not be described as passed merely because an npm version was uploaded.
+Installed projects retain their configured verification and review requirements.
 
-## Executable local validation
-
-- Before creating a release tag, run `node scripts/release-readiness.mjs --preflight`.
-  This read-only check identifies missing required matrix configuration without
-  creating tasks, changing trust or running the full suite. `CONFIGURED` is not
-  approval: current receipts, independent review and archive checks still apply.
-  Tag and publishing-dispatch workflows run it before the platform matrix, so
-  known configuration gaps fail in minutes rather than after a full CI run.
-  PR and ordinary main validation continue even when release configuration is
-  incomplete. A manual npm publish does not satisfy missing release evidence.
 - Build generated assets from canonical sources; never hand-edit dist.
 - Run `node scripts/ci-verification.mjs --tier handoff` on a clean isolated copy
   of the exact working candidate with a fresh control store. It executes the same
@@ -63,9 +75,9 @@ handoff success alone cannot reach the publish step. Use
 - Live Slack and GitHub/provider validations for claims depending on those
   services. Unit/fake-provider tests do not create a real PR or send a message.
 
-All mandatory unresolved items remain blockers. No tag, npm publication, merge,
-deployment or real provider operation is authorized by this checklist. Local
-completion, release verification and external action authority are separate.
+Unresolved items block a full-harness assurance claim, not the package distribution
+workflow described above. They remain visible limitations until real evidence is
+available. Publication does not authorize arbitrary provider operations.
 
 ## Trust boundary
 

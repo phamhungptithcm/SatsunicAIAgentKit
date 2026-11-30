@@ -72,39 +72,30 @@ Changes to canonical commands require independent policy review. The CI policy
 checker permits additional unconditional required release checks while preserving
 every canonical stage, threshold and review obligation.
 
-## Publication gate
+## Package publication and assurance
 
-The `Release reference workloads` CI job runs `check:release` on pull requests,
-main and tags, so missing browser or database prerequisites fail before tagging.
-A shared setup action installs the locked React/security fixture dependencies,
-their exact Playwright Chromium build, Temurin 17, Maven and local PostgreSQL
-tools. Both browser-running jobs use Ubuntu 24.04, which the pinned Playwright
-1.58.2 supports; moving `ubuntu-latest` to 26.04 must not change that environment.
-The Spring adapter still creates a disposable loopback-only database as
-the runner user. The publish job prepares the same environment and executes the
-release checks again to obtain its own current-candidate receipts. Both jobs
-upload reference diagnostics even when a workload fails; no failure is ignored.
+Package publication follows one main workflow: package checks, nine OS/Node cells
+and the real React/Spring/security reference job, then a frozen archive installation
+check. Publish downloads that immutable artifact from the same workflow run. It
+checks commit, version, checksum and repository identity, uploads to npm, verifies
+registry bytes and the installed CLI, and creates the version tag and GitHub release.
+It does not rebuild, rerun the test suite or provision browsers and databases.
+A tag push does not start another CI run. Existing npm versions are never overwritten.
 
-The publish job now executes release scope, calls `release-readiness.mjs`, freezes
-the archive, and calls readiness again with `--archive` before `npm publish`.
-Readiness uses the existing pinned policy, observed execution ledger and signed
-review, never a hand-authored matrix report. Every EXTERNAL_REQUIRED row names an
-unconditional required release check that an operator must configure and execute.
-A missing adapter/check is a blocker, not a green placeholder. Writing a command
-that merely echoes success is not a valid implementation of that contract and
-must be rejected during independent policy review.
+The reference job uses Ubuntu 24.04 and the shared setup action for fixture-pinned
+Playwright, Java 17, Maven and PostgreSQL. Diagnostics remain available on failure.
+No package validation failure is ignored.
 
-The archive check requires the exact candidate identity and bytes, then repacks
-verified source with lifecycle scripts disabled and compares hashes. Rewriting a
-manifest hash cannot validate a substituted package. This operates within the
-existing trusted-runner boundary; it does not protect a repository whose owner
-allows an unrestricted writer to replace the verifier itself.
+Full harness assurance remains available through `release-readiness.mjs`. It uses
+the pinned policy, observed execution ledger and independent review; missing
+EXTERNAL_REQUIRED evidence is still blocked in that report. These broader claims
+are separate from publishing a package. Publication does not certify all live
+agent hosts, provider environments, soak coverage or independent review.
 
-This candidate intentionally has unconfigured external release obligations. The
-publish path therefore fails closed until those integrations, authority, evidence
-and independent review exist. GitHub branch protection, environment approval and
-trusted CI configuration must be configured remotely by the operator. No local
-file enables them automatically.
+The packaging job repacks verified source without lifecycle scripts and compares
+hashes before uploading its artifact. The publishing job checks that downloaded
+bytes match the source-bound manifest and then compares the registry tarball to
+those exact bytes. This assumes a trusted workflow and protected repository.
 
 ## Reproducible CI builds
 
