@@ -78,7 +78,9 @@ The `Release reference workloads` CI job runs `check:release` on pull requests,
 main and tags, so missing browser or database prerequisites fail before tagging.
 A shared setup action installs the locked React/security fixture dependencies,
 their exact Playwright Chromium build, Temurin 17, Maven and local PostgreSQL
-tools. The Spring adapter still creates a disposable loopback-only database as
+tools. Both browser-running jobs use Ubuntu 24.04, which the pinned Playwright
+1.58.2 supports; moving `ubuntu-latest` to 26.04 must not change that environment.
+The Spring adapter still creates a disposable loopback-only database as
 the runner user. The publish job prepares the same environment and executes the
 release checks again to obtain its own current-candidate receipts. Both jobs
 upload reference diagnostics even when a workload fails; no failure is ignored.

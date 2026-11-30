@@ -141,6 +141,8 @@ test("publish path runs release scope and both readiness gates before npm public
   assert.ok(referenceStart >= 0 && publishStart > referenceStart);
   const publishJob = workflow.slice(publishStart);
   const referencesJob = workflow.slice(referenceStart, publishStart);
+  assert.match(referencesJob, /runs-on: ubuntu-24\.04/);
+  assert.match(publishJob, /runs-on: ubuntu-24\.04/);
   assert.match(referencesJob, /uses: \.\/\.github\/actions\/setup-release-references/);
   assert.match(referencesJob, /run: npm run check:release/);
   assert.doesNotMatch(referencesJob, /continue-on-error/);
