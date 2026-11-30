@@ -1,0 +1,31 @@
+name: Set up release reference workloads
+description: Install locked browser/security fixtures and disposable Spring database tooling.
+runs:
+  using: composite
+  steps:
+    - name: Set up Java
+      uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: '17'
+        cache: maven
+        cache-dependency-path: test/reference-spring/pom.xml
+    - name: Install locked reference dependencies
+      shell: bash
+      run: |
+        npm ci --prefix test/reference-react
+        npm ci --prefix test/reference-security
+    - name: Install fixture-pinned Chromium
+      shell: bash
+      run: node test/reference-react/node_modules/playwright/cli.js install --with-deps chromium
+    - name: Install local PostgreSQL and Maven
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install --yes --no-install-recommends postgresql postgresql-client libpq-dev maven
+        postgres_bin="$(pg_config --bindir)"
+        test -x "$postgres_bin/initdb"
+        test -x "$postgres_bin/pg_ctl"
+        "$postgres_bin/postgres" --version
+        mvn --version
+        echo "AAK_POSTGRES_BIN=$postgres_bin" >> "$GITHUB_ENV"

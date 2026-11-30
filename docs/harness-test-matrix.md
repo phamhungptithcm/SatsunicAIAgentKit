@@ -74,6 +74,15 @@ every canonical stage, threshold and review obligation.
 
 ## Publication gate
 
+The `Release reference workloads` CI job runs `check:release` on pull requests,
+main and tags, so missing browser or database prerequisites fail before tagging.
+A shared setup action installs the locked React/security fixture dependencies,
+their exact Playwright Chromium build, Temurin 17, Maven and local PostgreSQL
+tools. The Spring adapter still creates a disposable loopback-only database as
+the runner user. The publish job prepares the same environment and executes the
+release checks again to obtain its own current-candidate receipts. Both jobs
+upload reference diagnostics even when a workload fails; no failure is ignored.
+
 The publish job now executes release scope, calls `release-readiness.mjs`, freezes
 the archive, and calls readiness again with `--archive` before `npm publish`.
 Readiness uses the existing pinned policy, observed execution ledger and signed
