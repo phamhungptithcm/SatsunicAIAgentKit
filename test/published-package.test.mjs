@@ -125,3 +125,35 @@ test("registry processing retries transient metadata visibility within a finite 
   await assert.rejects(verifyPublishedPackage(options,{fetch:async()=>{calls++;return {ok:false,status:401};},sleep:async()=>{throw Error("must not retry");}}),/unavailable/);
   assert.equal(calls,1);
 });
+
+
+test("supply-chain check follows the unified publisher and rejects weakened publication", t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "aak-supply-chain-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const source = path.resolve(import.meta.dirname, "..");
+  const files = ["package.json", "package-lock.json", ".github/workflows/npm-publish.yml", "scripts/supply-chain-check.mjs", "scripts/publish-package.mjs", "scripts/github-release.mjs"];
+  for (const file of files) {
+    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    fs.copyFileSync(path.join(source, file), path.join(root, file));
+  }
+  const run = () => spawnCommandSync(process.execPath, ["scripts/supply-chain-check.mjs"], { cwd: root, encoding: "utf8" });
+  assert.equal(run().status, 0);
+  const workflowPath = path.join(root, ".github/workflows/npm-publish.yml");
+  fs.writeFileSync(workflowPath, fs.readFileSync(workflowPath, "utf8").replaceAll("\r\n", "\n").replaceAll("\n", "\r\n"));
+  assert.equal(run().status, 0, "Windows line endings preserve the publication contract");
+  for (const [file, before, after] of [
+    ["scripts/publish-package.mjs", '"--provenance", ', ""],
+    ["scripts/publish-package.mjs", "const candidate = inspectReleasePackage();", "const candidate = {};"],
+    [".github/workflows/npm-publish.yml", "needs: [required-suite, package]", "needs: [package]"],
+    [".github/workflows/npm-publish.yml", "github.ref == 'refs/heads/main'", "true"],
+    [".github/workflows/npm-publish.yml", "node scripts/verify-published-package.mjs", "echo skipped"],
+    ["scripts/github-release.mjs", "tag = `v${candidate.version}`", 'tag = "v9.0.0"'],
+    ["scripts/github-release.mjs", "receipt.artifact_sha256 !== candidate.sha256", "false"]
+  ]) {
+    const target = path.join(root, file), original = fs.readFileSync(target, "utf8");
+    assert.ok(original.includes(before), `Mutation must modify ${file}`);
+    fs.writeFileSync(target, original.replace(before, after));
+    assert.notEqual(run().status, 0, `Must reject removal of ${before}`);
+    fs.writeFileSync(target, original);
+  }
+});
