@@ -2,10 +2,17 @@
 
 The source of truth for coverage obligations is
 [`scripts/harness/matrix.json`](../scripts/harness/matrix.json). It currently maps
-all 37 JavaScript test files into 13 behavioral groups and defines 45 rows overall.
+all 38 JavaScript test files into 13 behavioral groups and defines 45 rows overall.
 It is a coverage inventory, not a claim of exhaustive correctness or an approval
 store. New test files, missing files, duplicate ownership, omitted registered hosts
 and omitted declared platform cells fail `harness:inventory`, a required CI stage.
+
+Delivery-write tests inject transient Windows replacement errors and permanent
+failures. Retries preserve the old JSON file and use the same temporary file,
+with at most 20 waits of 50 ms. Exhausted retries propagate the original error
+and remove the temporary file. The concurrent product-contract test also checks
+that the task, flow and contract mirror agree after competing writes. These
+injected cases complement the native Windows CI jobs; they do not replace them.
 
 | Group | Execution | What it establishes | What remains separate |
 | --- | --- | --- | --- |

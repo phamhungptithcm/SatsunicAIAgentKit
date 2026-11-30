@@ -42,14 +42,27 @@ export function readDeliveryFile(root, relative, max = 2 * 1024 * 1024) {
   } finally { fs.closeSync(fd); }
 }
 export function readDeliveryJson(root, relative) { return JSON.parse(readDeliveryFile(root, relative).bytes.toString("utf8")); }
-export function writeDeliveryJson(root, relative, value) {
+export function writeDeliveryJson(root, relative, value, deps = {}) {
   const file = deliveryFile(root, relative);
   if (fs.existsSync(file)) readDeliveryFile(root, relative);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const content = `${JSON.stringify(value, null, 2)}\n`;
   if (Buffer.byteLength(content) > 2 * 1024 * 1024) throw new Error("Delivery JSON exceeds its bounded file budget.");
   const temporary = `${file}.${crypto.randomUUID()}.tmp`;
-  try { fs.writeFileSync(temporary, content, { flag: "wx", mode: 0o600 }); fs.renameSync(temporary, file); }
+  try {
+    fs.writeFileSync(temporary, content, { flag: "wx", mode: 0o600 });
+    // Windows readers/scanners can briefly deny replacement. Keep the original
+    // file and the caller's lock intact; never fall back to unlink-and-write.
+    const rename = deps.renameSync ?? fs.renameSync;
+    const wait = deps.wait ?? ((ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms));
+    for (let attempt = 0; ; attempt += 1) {
+      try { rename(temporary, file); break; }
+      catch (error) {
+        if ((deps.platform ?? process.platform) !== "win32" || !["EPERM", "EACCES", "EBUSY"].includes(error.code) || attempt >= 20) throw error;
+        wait(50);
+      }
+    }
+  }
   finally { if (fs.existsSync(temporary)) fs.unlinkSync(temporary); }
 }
 export function deliveryCandidate(root) {
