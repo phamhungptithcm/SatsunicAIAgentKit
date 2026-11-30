@@ -84,15 +84,40 @@ jobs:
       - name: Exercise transactional team control-plane recovery
         run: node --test test/team-control-hardening.test.mjs test/v150-team-control-plane.test.mjs
 
+  release-references:
+    name: Release reference workloads
+    # The locked Playwright 1.58.2 browser supports Ubuntu 24.04, not 26.04.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Prepare release reference environment
+        uses: ./.github/actions/setup-release-references
+      - name: Execute browser, database and security workloads
+        run: npm run check:release
+      - name: Upload reference evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-reference-evidence
+          path: .ai-agent-kit/reference/
+          include-hidden-files: true
+
   publish:
     name: Publish to npm
     needs:
       - validate
       - cross-platform-smoke
+      - release-references
     if: >-
       (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')) ||
       (github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     concurrency:
       group: npm-publish
       cancel-in-progress: false
@@ -135,6 +160,9 @@ jobs:
             exit 1
           fi
 
+      - name: Prepare release reference environment
+        uses: ./.github/actions/setup-release-references
+
       - name: Execute all release obligations
         run: node scripts/ci-verification.mjs --tier release
 
@@ -154,3 +182,13 @@ jobs:
 
       - name: Read back the published artifact and run clean-install sanity
         run: node scripts/verify-published-package.mjs
+
+      - name: Upload release verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: publish-verification-evidence
+          path: |
+            .ai-agent-kit/reference/
+            .ai-agent-kit/runtime/ci-verification.json
+          include-hidden-files: true

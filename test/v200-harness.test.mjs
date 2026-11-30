@@ -136,7 +136,19 @@ test("public release gate rejects missing authority even if a hand-authored matr
 
 test("publish path runs release scope and both readiness gates before npm publication", () => {
   const workflow = fs.readFileSync(path.join(source, ".github/workflows/npm-publish.yml"), "utf8").replaceAll("\r\n", "\n");
-  const publishJob = workflow.slice(workflow.indexOf("  publish:"));
+  const publishStart = workflow.indexOf("\n  publish:\n");
+  const referenceStart = workflow.indexOf("\n  release-references:\n");
+  assert.ok(referenceStart >= 0 && publishStart > referenceStart);
+  const publishJob = workflow.slice(publishStart);
+  const referencesJob = workflow.slice(referenceStart, publishStart);
+  assert.match(referencesJob, /runs-on: ubuntu-24\.04/);
+  assert.match(publishJob, /runs-on: ubuntu-24\.04/);
+  assert.match(referencesJob, /uses: \.\/\.github\/actions\/setup-release-references/);
+  assert.match(referencesJob, /run: npm run check:release/);
+  assert.doesNotMatch(referencesJob, /continue-on-error/);
+  assert.match(publishJob, /needs:[\s\S]*?- release-references/);
+  assert.ok(publishJob.indexOf("uses: ./.github/actions/setup-release-references") < publishJob.indexOf("node scripts/ci-verification.mjs --tier release"));
+  assert.match(publishJob, /uses: \.\/\.github\/actions\/setup-release-references/);
   const commands = ["node scripts/ci-verification.mjs --tier release", "node scripts/release-readiness.mjs\n", "node scripts/freeze-release-candidate.mjs", "node scripts/release-readiness.mjs --archive", "npm publish .ai-agent-kit/release-candidate/package.tgz"];
   let position = -1;
   for (const command of commands) { const next = publishJob.indexOf(command); assert.ok(next > position, `Missing or out-of-order gate: ${command}`); position = next; }
