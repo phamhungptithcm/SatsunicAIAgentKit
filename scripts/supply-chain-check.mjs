@@ -15,7 +15,8 @@ assert.equal(lockData.packages[""].version, packageData.version, "root lock pack
 assert.equal(packageData.publishConfig?.registry, "https://registry.npmjs.org/", "npm registry must be explicit");
 assert.ok(packageData.files.includes("dist/sbom.spdx.json"), "published files must include the SPDX SBOM");
 assert.match(workflow, /permissions:\s*\n\s*contents: read/, "workflow must default to read-only contents");
-assert.match(workflow, /id-token: write/, "publish job must request OIDC provenance permission");
+assert.match(publishJob, /id-token: write/, "publish job must request OIDC publishing permission");
+assert.doesNotMatch(publishJob, /NODE_AUTH_TOKEN|NPM_TOKEN/, "publish must use npm Trusted Publishing without a long-lived npm token");
 assert.match(publishJob, /node scripts\/publish-package\.mjs --publish/, "publish must use the verified archive publisher");
 assert.match(publisher, /spawnCommandSync\("npm", \["publish", archive, "--access", "public", "--tag", "latest", "--provenance", "--ignore-scripts"\]/, "publish must upload the archive with provenance and no rebuild scripts");
 assert.match(publisher, /const candidate = inspectReleasePackage\(\);/, "publication must inspect candidate identity before uploading");

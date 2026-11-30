@@ -18,11 +18,29 @@ intended. If the version already exists with different bytes, publication is
 skipped without changing the old package or tag. A retry of the identical archive
 continues registry readback and GitHub release finalization without uploading again.
 
-The publish job uses the existing `NPM_TOKEN` or npm trusted publishing (OIDC).
-The npm publisher must authorize this repository and `npm-publish.yml`; a token
-must have package write access and satisfy npm's 2FA policy. A green test suite
-cannot grant registry permissions. `repository.url` must match the GitHub source
-for provenance. Never put tokens in release notes or logs.
+The publish job uses [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)
+with GitHub Actions OIDC. It does not use `NPM_TOKEN`. Node 24 supplies a supported
+npm CLI (Trusted Publishing requires npm 11.5.1 or newer and Node 22.14.0 or newer).
+The publish job requests `id-token: write`; npm exchanges the short-lived GitHub
+identity for permission to publish and generates provenance.
+
+Configure the package's **Settings → Trusted Publisher** on npm once:
+
+| Field | Value |
+| --- | --- |
+| Provider | GitHub Actions |
+| Organization or user | `phamhungptithcm` |
+| Repository | `SatsunicAIAgentKit` |
+| Workflow filename | `npm-publish.yml` |
+| Environment | Leave blank |
+| Allowed actions, when offered | Allow `npm publish` |
+
+The workflow runs on GitHub-hosted runners. `repository.url` must match the GitHub
+source for provenance. After correcting the npm configuration, rerun only the
+failed publish job to reuse the already tested archive. A green test suite cannot
+grant registry permissions. After a successful OIDC publication, remove the
+unused repository `NPM_TOKEN` secret and revoke the old npm token if no other
+workflow uses it. Never put credentials in release notes or logs.
 
 ## Full harness assurance (separate from package distribution)
 

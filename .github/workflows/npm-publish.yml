@@ -200,8 +200,6 @@ jobs:
       - name: Publish new version or recognize completed upload
         id: npm
         run: node scripts/publish-package.mjs --publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - name: Read back registry bytes and check installed CLI
         if: steps.npm.outputs.release == 'true'
         run: node scripts/verify-published-package.mjs

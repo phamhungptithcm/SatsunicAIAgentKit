@@ -50,7 +50,7 @@ export async function publishReleasePackage(candidate, { allowExistingVersion = 
   }
   if (state === "ALREADY_PUBLISHED") return { status: state, version: candidate.version };
   const result = publish(candidate.archive);
-  if (result.status !== 0 || result.error) throw new Error("npm rejected publication. Check trusted publisher or NPM_TOKEN permissions; do not retry with a different archive.");
+  if (result.status !== 0 || result.error) throw new Error("npm rejected publication. Check the npm Trusted Publisher repository, workflow and publish permission; do not retry with a different archive.");
   return { status: "UPLOADED_AWAITING_READBACK", version: candidate.version };
 }
 
