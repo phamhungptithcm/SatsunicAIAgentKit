@@ -142,6 +142,8 @@ test("supply-chain check follows the unified publisher and rejects weakened publ
   fs.writeFileSync(workflowPath, fs.readFileSync(workflowPath, "utf8").replaceAll("\r\n", "\n").replaceAll("\n", "\r\n"));
   assert.equal(run().status, 0, "Windows line endings preserve the publication contract");
   for (const [file, before, after] of [
+    [".github/workflows/npm-publish.yml", "id-token: write", "id-token: read"],
+    [".github/workflows/npm-publish.yml", "id: npm", "id: npm\n        env: { NODE_AUTH_TOKEN: token }"],
     ["scripts/publish-package.mjs", '"--provenance", ', ""],
     ["scripts/publish-package.mjs", "const candidate = inspectReleasePackage();", "const candidate = {};"],
     [".github/workflows/npm-publish.yml", "needs: [required-suite, package]", "needs: [package]"],
