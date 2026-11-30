@@ -14,7 +14,7 @@ import { createTask } from "../src/governed-runtime.mjs";
 import { installVerificationPolicy, runVerification } from "../src/verification.mjs";
 import { deliveryCandidate, runDeliveryCheck } from "../src/delivery-evidence.mjs";
 import { parseNodeReferenceProcess } from "../scripts/reference/node.mjs";
-import { releaseReadiness } from "../scripts/release-readiness.mjs";
+import { releasePreflight, releaseReadiness } from "../scripts/release-readiness.mjs";
 import { generateSbom } from "../scripts/generate-sbom.mjs";
 const source = path.resolve(import.meta.dirname, "..");
 function fixture(t) {
@@ -141,6 +141,14 @@ test("publish path runs release scope and both readiness gates before npm public
   assert.ok(referenceStart >= 0 && publishStart > referenceStart);
   const publishJob = workflow.slice(publishStart);
   const referencesJob = workflow.slice(referenceStart, publishStart);
+  assert.match(workflow, /name: Release configuration preflight/);
+  assert.match(workflow, /run: node scripts\/release-readiness\.mjs --preflight/);
+  for (const job of ["validate", "cross-platform-smoke", "release-references"]) {
+    const section = workflow.split(`\n  ${job}:\n`)[1].split(/\n  [a-z-]+:\n/)[0];
+    assert.match(section, /needs: release-preflight/);
+    assert.match(section, /!cancelled\(\) && \(needs.release-preflight.result == 'success' \|\| needs.release-preflight.result == 'skipped'\)/);
+  }
+  assert.match(publishJob, /needs:[\s\S]*?- release-preflight/);
   assert.match(referencesJob, /runs-on: ubuntu-24\.04/);
   assert.match(publishJob, /runs-on: ubuntu-24\.04/);
   assert.match(referencesJob, /uses: \.\/\.github\/actions\/setup-release-references/);
@@ -156,6 +164,38 @@ test("publish path runs release scope and both readiness gates before npm public
   assert.match(workflow, /node-version: \[20, 22, 24\]/);
   assert.ok(workflow.includes('"[0-9]*.[0-9]*.[0-9]*"'), "literal 2.0.0 tags trigger the guarded release path");
   assert.ok(workflow.includes('tag_version="${GITHUB_REF_NAME#v}"'));
+});
+
+test("release preflight reports configuration gaps without creating verification state", t => {
+  const root = fixture(t);
+  for (const file of ["package.json", ".ai/verification.json"]) fs.copyFileSync(path.join(source, file), path.join(root, file));
+  fs.mkdirSync(path.join(root, "test"));
+  for (const row of loadHarnessMatrix().rows) for (const file of row.files ?? []) fs.writeFileSync(path.join(root, file), "");
+  const policyPath = path.join(root, ".ai/verification.json"), before = fs.readFileSync(policyPath);
+  const run = (...args) => spawnSync(process.execPath, [path.join(source, "scripts/release-readiness.mjs"), ...args], { cwd: root, encoding: "utf8" });
+  const missing = run("--preflight");
+  assert.equal(missing.status, 1, missing.stderr);
+  const report = JSON.parse(missing.stdout);
+  assert.equal(report.status, "BLOCKED");
+  assert.equal(report.blockers.length, loadHarnessMatrix().rows.filter(row => row.level === "EXTERNAL_REQUIRED").length);
+  assert.deepEqual(fs.readFileSync(policyPath), before);
+  assert.equal(fs.existsSync(path.join(root, ".ai-agent-kit")), false);
+
+  const policy = JSON.parse(before);
+  // Synthetic configuration exercises the preflight contract, not live adapters.
+  const extensions = loadHarnessMatrix().rows.filter(row => row.level === "EXTERNAL_REQUIRED").map(row => ({ ...policy.checks[0], id: row.check_id, tier: "release" }));
+  writePolicy(root, { ...policy, checks: [...policy.checks, ...extensions] });
+  const configured = run("--preflight");
+  assert.equal(configured.status, 0, configured.stderr);
+  assert.equal(JSON.parse(configured.stdout).status, "CONFIGURED");
+  assert.equal(JSON.parse(configured.stdout).scope, "CONFIGURATION_ONLY_NOT_RELEASE_APPROVAL");
+  assert.equal(fs.existsSync(path.join(root, ".ai-agent-kit")), false);
+  assert.equal(run().status, 1, "Configuration must never substitute for release evidence");
+  assert.notEqual(run("--preflight", "--archive").status, 0);
+  for (const change of [{ required: false }, { tier: "handoff" }, { triggers: { paths: ["never/**"] } }]) {
+    writePolicy(root, { ...policy, checks: [...policy.checks, { ...extensions[0], ...change }, ...extensions.slice(1)] });
+    assert.equal(releasePreflight({ target: root }).status, "BLOCKED");
+  }
 });
 
 test("actual local security finding remains failed when advisory lookup is unavailable", t => {

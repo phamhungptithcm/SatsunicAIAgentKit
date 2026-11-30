@@ -12,6 +12,14 @@ handoff success alone cannot reach the publish step. Use
 
 ## Executable local validation
 
+- Before creating a release tag, run `node scripts/release-readiness.mjs --preflight`.
+  This read-only check identifies missing required matrix configuration without
+  creating tasks, changing trust or running the full suite. `CONFIGURED` is not
+  approval: current receipts, independent review and archive checks still apply.
+  Tag and publishing-dispatch workflows run it before the platform matrix, so
+  known configuration gaps fail in minutes rather than after a full CI run.
+  PR and ordinary main validation continue even when release configuration is
+  incomplete. A manual npm publish does not satisfy missing release evidence.
 - Build generated assets from canonical sources; never hand-edit dist.
 - Run `node scripts/ci-verification.mjs --tier handoff` on a clean isolated copy
   of the exact working candidate with a fresh control store. It executes the same

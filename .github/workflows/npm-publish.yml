@@ -25,8 +25,26 @@ permissions:
   contents: read
 
 jobs:
+  release-preflight:
+    name: Release configuration preflight
+    if: >-
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')) ||
+      (github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Check release configuration before expensive workloads
+        run: node scripts/release-readiness.mjs --preflight
+
   validate:
     name: Validate on Node.js ${{ matrix.node-version }}
+    needs: release-preflight
+    if: ${{ !cancelled() && (needs.release-preflight.result == 'success' || needs.release-preflight.result == 'skipped') }}
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -55,6 +73,8 @@ jobs:
 
   cross-platform-smoke:
     name: Smoke on ${{ matrix.os }} / Node ${{ matrix.node-version }}
+    needs: release-preflight
+    if: ${{ !cancelled() && (needs.release-preflight.result == 'success' || needs.release-preflight.result == 'skipped') }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -86,6 +106,8 @@ jobs:
 
   release-references:
     name: Release reference workloads
+    needs: release-preflight
+    if: ${{ !cancelled() && (needs.release-preflight.result == 'success' || needs.release-preflight.result == 'skipped') }}
     # The locked Playwright 1.58.2 browser supports Ubuntu 24.04, not 26.04.
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -111,6 +133,7 @@ jobs:
   publish:
     name: Publish to npm
     needs:
+      - release-preflight
       - validate
       - cross-platform-smoke
       - release-references
