@@ -134,28 +134,29 @@ test("public release gate rejects missing authority even if a hand-authored matr
   assert.equal(releaseReadiness({ target: root }).status, "BLOCKED");
 });
 
-test("publish path runs release scope and both readiness gates before npm publication", () => {
+test("main publication consumes the tested artifact without repeating validation", () => {
   const workflow = fs.readFileSync(path.join(source, ".github/workflows/npm-publish.yml"), "utf8").replaceAll("\r\n", "\n");
-  const publishStart = workflow.indexOf("\n  publish:\n");
-  const referenceStart = workflow.indexOf("\n  release-references:\n");
-  assert.ok(referenceStart >= 0 && publishStart > referenceStart);
-  const publishJob = workflow.slice(publishStart);
-  const referencesJob = workflow.slice(referenceStart, publishStart);
-  assert.match(referencesJob, /runs-on: ubuntu-24\.04/);
-  assert.match(publishJob, /runs-on: ubuntu-24\.04/);
-  assert.match(referencesJob, /uses: \.\/\.github\/actions\/setup-release-references/);
-  assert.match(referencesJob, /run: npm run check:release/);
-  assert.doesNotMatch(referencesJob, /continue-on-error/);
-  assert.match(publishJob, /needs:[\s\S]*?- release-references/);
-  assert.ok(publishJob.indexOf("uses: ./.github/actions/setup-release-references") < publishJob.indexOf("node scripts/ci-verification.mjs --tier release"));
-  assert.match(publishJob, /uses: \.\/\.github\/actions\/setup-release-references/);
-  const commands = ["node scripts/ci-verification.mjs --tier release", "node scripts/release-readiness.mjs\n", "node scripts/freeze-release-candidate.mjs", "node scripts/release-readiness.mjs --archive", "npm publish .ai-agent-kit/release-candidate/package.tgz"];
+  const packageJob = workflow.split("\n  package:\n")[1].split("\n  publish:\n")[0];
+  const publishJob = workflow.split("\n  publish:\n")[1];
+  assert.doesNotMatch(workflow, /\n    tags:/);
+  assert.match(packageJob, /needs: \[validate, cross-platform-smoke, release-references\]/);
+  assert.match(packageJob, /node scripts\/freeze-release-candidate\.mjs/);
+  assert.match(packageJob, /assertFrozenArchive/);
+  assert.match(packageJob, /node scripts\/publish-package\.mjs --smoke/);
+  assert.match(packageJob, /name: npm-release-candidate/);
+  assert.match(publishJob, /needs: \[required-suite, package\]/);
+  assert.equal(fs.readdirSync(path.join(source, ".github/workflows")).filter(file => /\.ya?ml$/.test(file)).length, 1);
+  assert.match(workflow, /JOB_RESULTS: \$\{\{ toJSON\(needs\) \}\}/);
+  assert.match(workflow, /job.result!=="success"/);
+  assert.match(publishJob, /github.ref == 'refs\/heads\/main'/);
+  assert.match(publishJob, /github.event_name == 'push'/);
+  assert.match(publishJob, /uses: actions\/download-artifact@v4/);
+  assert.doesNotMatch(publishJob, /npm ci|npm test|npm run build|ci-verification|release-readiness|setup-release-references|freeze-release-candidate/);
+  const commands = ["node scripts/publish-package.mjs --publish", "node scripts/verify-published-package.mjs", "node scripts/github-release.mjs"];
   let position = -1;
-  for (const command of commands) { const next = publishJob.indexOf(command); assert.ok(next > position, `Missing or out-of-order gate: ${command}`); position = next; }
-  assert.doesNotMatch(publishJob, /continue-on-error/);
+  for (const command of commands) { const next = publishJob.indexOf(command); assert.ok(next > position, command); position = next; }
+  assert.doesNotMatch(workflow, /continue-on-error/);
   assert.match(workflow, /node-version: \[20, 22, 24\]/);
-  assert.ok(workflow.includes('"[0-9]*.[0-9]*.[0-9]*"'), "literal 2.0.0 tags trigger the guarded release path");
-  assert.ok(workflow.includes('tag_version="${GITHUB_REF_NAME#v}"'));
 });
 
 test("actual local security finding remains failed when advisory lookup is unavailable", t => {

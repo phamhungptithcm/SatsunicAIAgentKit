@@ -3,7 +3,10 @@ import fs from "node:fs";
 
 const packageData = JSON.parse(fs.readFileSync("package.json", "utf8"));
 const lockData = JSON.parse(fs.readFileSync("package-lock.json", "utf8"));
-const workflow = fs.readFileSync(".github/workflows/npm-publish.yml", "utf8");
+const workflow = fs.readFileSync(".github/workflows/npm-publish.yml", "utf8").replaceAll("\r\n", "\n");
+const publisher = fs.readFileSync("scripts/publish-package.mjs", "utf8");
+const finalizer = fs.readFileSync("scripts/github-release.mjs", "utf8");
+const publishJob = workflow.split("\n  publish:\n")[1] ?? "";
 
 assert.equal(lockData.lockfileVersion, 3, "package-lock must use lockfileVersion 3");
 assert.equal(lockData.name, packageData.name, "package and lock names must match");
@@ -13,10 +16,15 @@ assert.equal(packageData.publishConfig?.registry, "https://registry.npmjs.org/",
 assert.ok(packageData.files.includes("dist/sbom.spdx.json"), "published files must include the SPDX SBOM");
 assert.match(workflow, /permissions:\s*\n\s*contents: read/, "workflow must default to read-only contents");
 assert.match(workflow, /id-token: write/, "publish job must request OIDC provenance permission");
-assert.match(workflow, /npm publish \.ai-agent-kit\/release-candidate\/package\.tgz --access public --provenance/, "publish must use the frozen archive with npm provenance");
+assert.match(publishJob, /node scripts\/publish-package\.mjs --publish/, "publish must use the verified archive publisher");
+assert.match(publisher, /spawnCommandSync\("npm", \["publish", archive, "--access", "public", "--tag", "latest", "--provenance", "--ignore-scripts"\]/, "publish must upload the archive with provenance and no rebuild scripts");
+assert.match(publisher, /const candidate = inspectReleasePackage\(\);/, "publication must inspect candidate identity before uploading");
 assert.match(workflow, /node scripts\/freeze-release-candidate\.mjs/, "exact archive must be frozen before publication");
-assert.match(workflow, /node scripts\/verify-published-package\.mjs/, "published artifact must be read back and clean-install verified");
-assert.match(workflow, /Release tag must point to a commit on main/, "tag ancestry gate is required");
-assert.match(workflow, /Tag \$\{GITHUB_REF_NAME\} does not match package version/, "tag/package version gate is required");
+assert.match(publishJob, /needs: \[required-suite, package\]/, "publish must wait for validation and the tested artifact");
+assert.match(publishJob, /github.ref == 'refs\/heads\/main'/, "publication must originate from the tested main commit");
+assert.match(publishJob, /uses: actions\/download-artifact@v4/, "publish must consume the prepared artifact");
+assert.match(publishJob, /node scripts\/verify-published-package\.mjs/, "published artifact must be read back and clean-install verified");
+assert.match(finalizer, /tag = `v\$\{candidate.version\}`/, "release tag must derive from the verified package version");
+assert.match(finalizer, /receipt.artifact_sha256 !== candidate.sha256/, "release finalization must require readback of the exact archive");
 
 console.log("supply-chain checks passed");
