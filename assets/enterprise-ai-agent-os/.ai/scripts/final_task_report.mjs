@@ -2,13 +2,12 @@
 import process from "node:process";
 
 try {
-  const { runStopVerification } = await import("@hunpeolabs/ai-agent-kit/dist/src/managed-runner.mjs");
-  const { AI_AGENT_KIT_TASK_ID: id, AAK_SUPERVISOR_TOKEN: token } = process.env;
-  const report = runStopVerification({ target: process.cwd(), id, token,
+  const { readHookEvent, runChatStop, stopHookOutput } = await import("@hunpeolabs/ai-agent-kit/dist/src/chat-hooks.mjs");
+  const event = await readHookEvent();
+  const report = runChatStop({ target: process.cwd(), adapter: process.env.AI_AGENT_KIT_ADAPTER, event,
     onProgress: (event) => process.stderr.write(`[verification] ${JSON.stringify(event)}\n`) });
-  if (!["PASSED", "SUPERVISED"].includes(report.status)) {
-    process.stdout.write(`${JSON.stringify({ decision: "block", reason: `Verification blocked: ${(report.blockers ?? []).join("; ")}. Fix authorized deterministic failures. Stop implementation at RCA, exhausted budget, missing credentials or independent review; report BLOCKED honestly.` })}\n`);
-  } else process.stdout.write("{}\n");
+  process.stdout.write(`${JSON.stringify(stopHookOutput(report, event))}\n`);
 } catch {
-  process.stdout.write(`${JSON.stringify({ decision: "block", reason: "Managed verifier is unavailable. Restore the trusted package/task binding or report blocked status; do not claim verified completion." })}\n`);
+  const reason = "Managed verifier is unavailable. Restore the trusted package/task binding; completion remains BLOCKED.";
+  process.stdout.write(`${JSON.stringify({ continue: false, stopReason: reason, systemMessage: reason })}\n`);
 }

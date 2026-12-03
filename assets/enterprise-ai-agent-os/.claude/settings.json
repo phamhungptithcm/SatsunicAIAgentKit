@@ -53,6 +53,18 @@
     ],
     "SessionStart": [
       {
+        "matcher": "startup|resume|clear|compact|fork",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "AI_AGENT_KIT_ADAPTER=claude node .ai/scripts/chat_session.mjs",
+            "commandWindows": "powershell -NoProfile -ExecutionPolicy Bypass -Command \"$env:AI_AGENT_KIT_ADAPTER='claude'; node .ai\\scripts\\chat_session.mjs\"",
+            "timeout": 30,
+            "statusMessage": "Binding the agent conversation"
+          }
+        ]
+      },
+      {
         "matcher": "startup|resume|clear|compact",
         "hooks": [
           {
@@ -89,6 +101,19 @@
             "commandWindows": "powershell -NoProfile -ExecutionPolicy Bypass -Command \"$env:AI_AGENT_KIT_ADAPTER='claude'; node .ai\\scripts\\final_task_report.mjs\"",
             "timeout": 600,
             "statusMessage": "Running mandatory verification pipeline"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "AI_AGENT_KIT_ADAPTER=claude node .ai/scripts/chat_session.mjs",
+            "commandWindows": "powershell -NoProfile -ExecutionPolicy Bypass -Command \"$env:AI_AGENT_KIT_ADAPTER='claude'; node .ai\\scripts\\chat_session.mjs\"",
+            "timeout": 30,
+            "statusMessage": "Binding the agent conversation"
           }
         ]
       }

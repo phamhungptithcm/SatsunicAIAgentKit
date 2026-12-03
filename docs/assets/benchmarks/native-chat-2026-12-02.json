@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-02",
+  "scope": "REAL_HOST_BINARIES_WITH_SCRIPTED_LOOPBACK_PROVIDER",
+  "billed_model_calls": 0,
+  "not_evaluated": [
+    "model intelligence",
+    "real provider billing",
+    "full adapter hook set",
+    "desktop UI rendering",
+    "other host versions"
+  ],
+  "runs": [
+    {
+      "host": "codex",
+      "mode": "help",
+      "version": "codex-cli 0.155.0",
+      "status": "PASSED",
+      "requests": 1,
+      "turns": 0,
+      "completed": 0,
+      "stop_statuses": [
+        "NO_TASK"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 3525,
+      "failure": null,
+      "provider": "LOOPBACK_SCRIPTED_NO_BILLING",
+      "model_behavior": "NOT_EVALUATED"
+    },
+    {
+      "host": "codex",
+      "mode": "pass",
+      "version": "codex-cli 0.155.0",
+      "status": "PASSED",
+      "requests": 1,
+      "turns": 1,
+      "completed": 1,
+      "stop_statuses": [
+        "PASSED"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 12579,
+      "failure": null,
+      "provider": "LOOPBACK_SCRIPTED_NO_BILLING",
+      "model_behavior": "NOT_EVALUATED"
+    },
+    {
+      "host": "codex",
+      "mode": "fail",
+      "version": "codex-cli 0.155.0",
+      "status": "PASSED",
+      "requests": 2,
+      "turns": 1,
+      "completed": 0,
+      "stop_statuses": [
+        "BLOCKED",
+        "BLOCKED"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 9630,
+      "failure": null,
+      "provider": "LOOPBACK_SCRIPTED_NO_BILLING",
+      "model_behavior": "NOT_EVALUATED"
+    },
+    {
+      "host": "codex",
+      "mode": "review",
+      "version": "codex-cli 0.155.0",
+      "status": "PASSED",
+      "requests": 1,
+      "turns": 1,
+      "completed": 0,
+      "stop_statuses": [
+        "BLOCKED"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 9726,
+      "failure": null,
+      "provider": "LOOPBACK_SCRIPTED_NO_BILLING",
+      "model_behavior": "NOT_EVALUATED"
+    },
+    {
+      "host": "claude",
+      "mode": "help",
+      "version": "2.1.81 (Claude Code)",
+      "status": "PASSED",
+      "requests": 1,
+      "turns": 0,
+      "completed": 0,
+      "stop_statuses": [
+        "NO_TASK"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 1886,
+      "failure": null,
+      "provider": "LOOPBACK_SCRIPTED_NO_BILLING",
+      "model_behavior": "NOT_EVALUATED"
+    },
+    {
+      "host": "claude",
+      "mode": "pass",
+      "version": "2.1.81 (Claude Code)",
+      "status": "PASSED",
+      "requests": 1,
+      "turns": 1,
+      "completed": 1,
+      "stop_statuses": [
+        "PASSED"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 9891,
+      "failure": null,
+      "provider": "LOOPBACK_SCRIPTED_NO_BILLING",
+      "model_behavior": "NOT_EVALUATED"
+    },
+    {
+      "host": "claude",
+      "mode": "fail",
+      "version": "2.1.81 (Claude Code)",
+      "status": "PASSED",
+      "requests": 2,
+      "turns": 1,
+      "completed": 0,
+      "stop_statuses": [
+        "BLOCKED",
+        "BLOCKED"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 7086,
+      "failure": null,
+      "provider": "LOOPBACK_SCRIPTED_NO_BILLING",
+      "model_behavior": "NOT_EVALUATED"
+    },
+    {
+      "host": "claude",
+      "mode": "review",
+      "version": "2.1.81 (Claude Code)",
+      "status": "PASSED",
+      "requests": 1,
+      "turns": 1,
+      "completed": 0,
+      "stop_statuses": [
+        "BLOCKED"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 6861,
+      "failure": null,
+      "provider": "LOOPBACK_SCRIPTED_NO_BILLING",
+      "model_behavior": "NOT_EVALUATED"
+    }
+  ],
+  "redaction": "Temporary local fixture paths omitted; measured results unchanged."
+}

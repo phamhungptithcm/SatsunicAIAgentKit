@@ -1304,9 +1304,13 @@ def validate_governed_runtime(root: Path, errors: list[str]) -> None:
         if fragment.lower() not in report_normalized:
             fail(errors, f"task completion report missing contract fragment: {fragment}")
     finalizer = read(root / ".ai" / "scripts" / "final_task_report.mjs")
-    for fragment in ["AI_AGENT_KIT_TASK_ID", "runStopVerification", 'decision: "block"']:
+    for fragment in ["chat-hooks.mjs", "readHookEvent", "runChatStop", "stopHookOutput", "continue: false"]:
         if fragment not in finalizer:
             fail(errors, f"final task report hook missing fragment: {fragment}")
+    lifecycle = read(root / ".ai" / "scripts" / "chat_session.mjs")
+    for fragment in ["chat-hooks.mjs", "readHookEvent", "runChatLifecycle", "continue: false"]:
+        if fragment not in lifecycle:
+            fail(errors, f"chat lifecycle hook missing fragment: {fragment}")
 
 
 def validate(quick: bool = False) -> int:

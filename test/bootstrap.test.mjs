@@ -255,8 +255,9 @@ test("bootstrap creates local AI-agent files without staging, branch, commit, pu
   assert.match(logs, /No files were staged/);
   assert.match(logs, /No branch was created/);
   assert.match(logs, /No merge request was created/);
-  assert.match(logs, /Prompt quick start/);
-  assert.match(logs, /\.ai\/PROMPTS\.md/);
+  assert.match(logs, /Continue in your coding agent/);
+  assert.match(logs, /You do not need kit commands or task IDs/);
+  assert.doesNotMatch(logs, /Next: runtime policy install/);
   assert.match(fs.readFileSync(path.join(root, "AGENTS.md"), "utf8"), /Product Language Gate/);
 
   const forbidden = runner.calls.filter((call) => call.command === "git" && ["add", "commit", "push", "worktree", "checkout", "switch"].includes(call.args[0]));
@@ -757,17 +758,75 @@ test("activation menu previews or imports the selected kit preset", async () => 
   }
   const installation = JSON.parse(fs.readFileSync(path.join(governedRoot, ".ai-agent-kit", "installation.json"), "utf8"));
   assert.equal(installation.preset, "governed");
-  assert.match(governedLogs.join("\n"), /npm uninstall @hunpeolabs\/ai-agent-kit/);
+  assert.match(governedLogs.join("\n"), /installed verification hooks import this package/);
+  assert.doesNotMatch(governedLogs.join("\n"), /npm uninstall @hunpeolabs\/ai-agent-kit/);
 });
 
-test("activation helpers detect persistent npm dependencies and render cleanup guidance", () => {
+test("activation guidance preserves the runtime needed by installed verification hooks", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "ai-agent-kit-dependency-"));
   fs.writeFileSync(path.join(root, "package.json"), `${JSON.stringify({
     optionalDependencies: { "@hunpeolabs/ai-agent-kit": "0.4.2" }
   })}\n`);
   assert.equal(findInstalledDependency(root), "optionalDependencies");
   assert.match(renderActivationMenu(), /Preview import/);
-  assert.match(renderDependencyCleanup("optionalDependencies"), /does not need a persistent npm dependency/);
+  assert.match(renderDependencyCleanup("optionalDependencies"), /Removing it can block completion/);
+});
+
+test("Codex and Claude installations deliver the same chat workflow without launching a worker", async (t) => {
+  for (const [host, entryFile] of [["codex", "AGENTS.md"], ["claude", "CLAUDE.md"]]) {
+    const root = makeRepo(`chat-${host}`);
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    fs.writeFileSync(path.join(root, entryFile), "# Team instructions\nPreserve our conventions.\n");
+    const logs = [];
+    const runner = createMockRunner();
+    await bootstrap({ target: root, agents: host, installTools: false, refreshIndexes: false }, {
+      runner, io: { log: (message) => logs.push(String(message)) }
+    });
+    const entry = fs.readFileSync(path.join(root, entryFile), "utf8");
+    assert.match(entry, /Preserve our conventions/);
+    assert.match(entry, /current agent conversation/);
+    assert.match(entry, /\.ai\/core\/chat-workflow\.md/);
+    assert.match(entry, /Do not launch `work --run`/);
+    const workflow = fs.readFileSync(path.join(root, ".ai/core/chat-workflow.md"), "utf8");
+    const canonical = fs.readFileSync(new URL("../assets/enterprise-ai-agent-os/.ai/core/chat-workflow.md", import.meta.url), "utf8");
+    assert.ok(workflow.endsWith(canonical), "installed workflow must retain the canonical instructions");
+    assert.match(workflow, /child\s+shell export does not bind/);
+    assert.equal(fs.existsSync(path.join(root, ".ai-agent-kit/runtime/tasks")), false);
+    assert.equal(runner.calls.some((call) => ["codex", "claude"].includes(call.command) && call.args.includes("exec")), false);
+    const nextSteps = logs.join("\n").split("Continue in your coding agent:")[1];
+    assert.ok(nextSteps);
+    assert.match(nextSteps, /You do not need kit commands or task IDs/);
+    assert.doesNotMatch(nextSteps, /ai-agent-kit work|--run|runtime policy install/);
+    assert.ok(fs.readFileSync(path.join(root, ".ai/scripts/final_task_report.mjs"), "utf8").includes(new URL("../src/chat-hooks.mjs", import.meta.url).href));
+  }
+});
+
+test("external bootstrap runs chat hooks without a project package dependency", async (t) => {
+  const root = makeRepo("external-bootstrap");
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  await runBootstrap(root, { options: { agents: "codex,claude" } });
+  assert.equal(fs.existsSync(path.join(root, "node_modules")), false);
+  assert.equal(fs.existsSync(path.join(root, "package.json")), false);
+  for (const adapter of ["codex", "claude"]) {
+    const invoke = (script, event) => {
+      const result = spawnSync(process.execPath, [path.join(root, `.ai/scripts/${script}.mjs`)], {
+        cwd: root, input: JSON.stringify({ session_id: adapter, ...event }), encoding: "utf8",
+        env: { ...process.env, AI_AGENT_KIT_ADAPTER: adapter, AI_AGENT_KIT_TASK_ID: "" }
+      });
+      assert.equal(result.status, 0, result.stderr);
+      return JSON.parse(result.stdout);
+    };
+    assert.match(invoke("chat_session", { hook_event_name: "SessionStart" }).hookSpecificOutput?.additionalContext ?? "", /binding is ready/);
+    assert.deepEqual(invoke("governed_action_gateway", { tool_name: "Read" }), {});
+    assert.notEqual(invoke("final_task_report", { hook_event_name: "Stop" }).continue, false);
+  }
+  const before = fs.readFileSync(path.join(root, ".ai/scripts/chat_session.mjs"), "utf8");
+  await runBootstrap(root, { options: { agents: "codex,claude" } });
+  assert.equal(fs.readFileSync(path.join(root, ".ai/scripts/chat_session.mjs"), "utf8"), before);
+  const planned = planUpdate({ target: root }, { runner: createMockRunner() });
+  for (const name of ["chat_session", "governed_action_gateway", "final_task_report"]) {
+    assert.equal(planned.decisions.find(item => item.path === `.ai/scripts/${name}.mjs`).action, "UNCHANGED");
+  }
 });
 
 test("postinstall imports governed kit only for a direct project dependency", async () => {

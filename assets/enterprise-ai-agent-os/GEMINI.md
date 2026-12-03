@@ -2,22 +2,30 @@
 
 # Repository engineering workflow
 
+Work inside the user's current agent conversation. The active Codex, Claude Code
+or other host is the executor by default; AI Agent Kit supplies repository guidance,
+task continuity and verification underneath it. Users describe goals in natural
+language. Do not require kit commands, task IDs, skill names or a workflow menu.
+For intake, help, corrections and resume, follow `.ai/core/chat-workflow.md`.
+Use the user's language and keep progress and results in the same conversation.
+
 Inspect the repository map, package scripts, current source and tests before editing.
 Use the Repository Intelligence Gate and CodeGraph for structure and CocoIndex for concepts when available; bounded
 native search is a supported DEGRADED fallback. Never claim an index is verification.
 
-Ordinary work uses the existing task runtime; product discovery is optional:
+Ordinary work uses the existing task runtime internally; discovery is optional:
 
-1. Initialize with `ai-agent-kit bootstrap --agents <host>`.
-2. Have the operator run `runtime policy install --id SETUP --detect` for npm repos,
-   or configure `.ai/verification.json` explicitly and install without `--detect`.
-3. Start with `work --id TASK --goal "goal" --acceptance "behavior"`;
-   resume by inspecting `runtime task status --id TASK`.
-4. Use `work --id TASK --run`: the supervisor runs the pinned agent, executes
-   all checks after each turn, feeds failures back and stops at RCA or budget exhaustion.
-5. Supply required independently signed review using `runtime review record`, then
-   rerun `runtime task run --id TASK` for the verified handoff. `runtime task complete`
-   and the installed Stop hook also run checks automatically; missing task binding blocks.
+1. Inspect readiness once. Perform authorized setup with the host's tools; ask
+   only for a missing user decision or host/operator action you cannot perform.
+2. Resolve target and intent, derive observable acceptance from the request,
+   and create/reuse the task internally. Ask one material question when needed.
+3. Continue implementation in this active host. Do not launch `work --run` or
+   `runtime task run` from an active coding conversation by default: that starts
+   another worker. Managed worker mode requires deliberate host/operator selection.
+4. Use relevant skills, bounded context and focused checks during the change;
+   run every pinned required check and obtain required independent review.
+5. Complete through the existing verifier and report its real result in chat.
+   The installed Stop hook also runs checks; missing task binding blocks.
 
 Use the verified installed executable; do not silently download a newer version.
 A missing tool, required review, CI result or policy is a blocker, never a clean pass.
@@ -37,8 +45,8 @@ remain outside its control. Never present Markdown as an enforceable security wa
 Public capabilities: Work, Investigate, Design, Refactor, Review, Deliver. Their inputs,
 outputs and existing specialist skills are in `.ai/config/core-capabilities.json`.
 Resolve the actual repository/subsystem before coding. Reuse saved scope decisions on
-resume; `status --id TASK --watch` reports real checks without restarting onboarding.
-Only explicit discovery enters `discover`; generic app/service requests stay engineering.
+resume and inspect status internally without restarting onboarding. Only explicit
+discovery enters Product Genesis; generic app/service requests stay engineering.
 
 Load specialized guidance only when relevant:
 

@@ -65,8 +65,10 @@ export function findInstalledDependency(root) {
 export function renderDependencyCleanup(field) {
   return `Kit imported successfully.
 
-${PACKAGE_NAME} is still listed in ${field}, but the imported kit does not need a persistent npm dependency.
+${PACKAGE_NAME} is listed in ${field}. Keep the trusted runtime available:
+installed verification hooks import this package. Removing it can block completion.
 
-After reviewing the generated files, remove it with:
-  npm uninstall ${PACKAGE_NAME}`;
+Repository instructions can remain useful without the runtime, but that does not
+provide executable verification. Ask your agent to inspect readiness before
+changing the installation; do not remove the package just to clean up setup.`;
 }

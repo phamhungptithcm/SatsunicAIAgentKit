@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "evidence_kind": "DETERMINISTIC_COMPLETION_EVENTS",
+  "recorded_at": "2026-12-03T04:19:34.205Z",
+  "package_version": "2.1.0",
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "protocol": {
+    "events_per_arm": 6,
+    "candidate_change_event": 4,
+    "review_required": false,
+    "comparison": "Same current verification engine called directly versus current session-aware Stop handler; not a previous-version or competing-agent benchmark",
+    "model_calls": 0,
+    "cost_usd": null
+  },
+  "source_sha256": {
+    "scripts/benchmarks/chat-efficiency.mjs": "30084ac116df416f49b942faef825625b556718ff88f663a5ceab57b15496390",
+    "src/chat-hooks.mjs": "16119f2493b88ac49e4819525ad0d8f5bf937c6dd4c85412ddb8de75c021b3e8",
+    "src/chat-session.mjs": "0cdd46412052363a39ea0f442d1e2a3644aee88689b9fca6d373789bfdd6f1ae",
+    "src/managed-runner.mjs": "58c29284bef9fc594c704ea643dbafcd0c6f34608b7cfb2e5b1cd586c9c7fae0",
+    "src/verification.mjs": "897f9379fe79a121b1ee3f20c58dd5c05f88c222319e9ebd9f24f5e7d6e73b5d"
+  },
+  "rows": [
+    {
+      "adapter": "codex",
+      "arm": "direct-verifier",
+      "observations": [
+        {
+          "event": 1,
+          "candidate_changed": true,
+          "cumulative_check_runs": 1,
+          "status": "PASSED"
+        },
+        {
+          "event": 2,
+          "candidate_changed": false,
+          "cumulative_check_runs": 2,
+          "status": "PASSED"
+        },
+        {
+          "event": 3,
+          "candidate_changed": false,
+          "cumulative_check_runs": 3,
+          "status": "PASSED"
+        },
+        {
+          "event": 4,
+          "candidate_changed": true,
+          "cumulative_check_runs": 4,
+          "status": "PASSED"
+        },
+        {
+          "event": 5,
+          "candidate_changed": false,
+          "cumulative_check_runs": 5,
+          "status": "PASSED"
+        },
+        {
+          "event": 6,
+          "candidate_changed": false,
+          "cumulative_check_runs": 6,
+          "status": "PASSED"
+        }
+      ]
+    },
+    {
+      "adapter": "codex",
+      "arm": "session-aware",
+      "observations": [
+        {
+          "event": 1,
+          "candidate_changed": true,
+          "cumulative_check_runs": 1,
+          "status": "PASSED"
+        },
+        {
+          "event": 2,
+          "candidate_changed": false,
+          "cumulative_check_runs": 1,
+          "status": "PASSED"
+        },
+        {
+          "event": 3,
+          "candidate_changed": false,
+          "cumulative_check_runs": 1,
+          "status": "PASSED"
+        },
+        {
+          "event": 4,
+          "candidate_changed": true,
+          "cumulative_check_runs": 2,
+          "status": "PASSED"
+        },
+        {
+          "event": 5,
+          "candidate_changed": false,
+          "cumulative_check_runs": 2,
+          "status": "PASSED"
+        },
+        {
+          "event": 6,
+          "candidate_changed": false,
+          "cumulative_check_runs": 2,
+          "status": "PASSED"
+        }
+      ]
+    },
+    {
+      "adapter": "claude",
+      "arm": "direct-verifier",
+      "observations": [
+        {
+          "event": 1,
+          "candidate_changed": true,
+          "cumulative_check_runs": 1,
+          "status": "PASSED"
+        },
+        {
+          "event": 2,
+          "candidate_changed": false,
+          "cumulative_check_runs": 2,
+          "status": "PASSED"
+        },
+        {
+          "event": 3,
+          "candidate_changed": false,
+          "cumulative_check_runs": 3,
+          "status": "PASSED"
+        },
+        {
+          "event": 4,
+          "candidate_changed": true,
+          "cumulative_check_runs": 4,
+          "status": "PASSED"
+        },
+        {
+          "event": 5,
+          "candidate_changed": false,
+          "cumulative_check_runs": 5,
+          "status": "PASSED"
+        },
+        {
+          "event": 6,
+          "candidate_changed": false,
+          "cumulative_check_runs": 6,
+          "status": "PASSED"
+        }
+      ]
+    },
+    {
+      "adapter": "claude",
+      "arm": "session-aware",
+      "observations": [
+        {
+          "event": 1,
+          "candidate_changed": true,
+          "cumulative_check_runs": 1,
+          "status": "PASSED"
+        },
+        {
+          "event": 2,
+          "candidate_changed": false,
+          "cumulative_check_runs": 1,
+          "status": "PASSED"
+        },
+        {
+          "event": 3,
+          "candidate_changed": false,
+          "cumulative_check_runs": 1,
+          "status": "PASSED"
+        },
+        {
+          "event": 4,
+          "candidate_changed": true,
+          "cumulative_check_runs": 2,
+          "status": "PASSED"
+        },
+        {
+          "event": 5,
+          "candidate_changed": false,
+          "cumulative_check_runs": 2,
+          "status": "PASSED"
+        },
+        {
+          "event": 6,
+          "candidate_changed": false,
+          "cumulative_check_runs": 2,
+          "status": "PASSED"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Local fixtures exercise runtime functions, not native host dispatch",
+    "One passing regression check per fixture; review disabled only in disposable fixtures",
+    "Check-run counts do not measure time, tokens, money, or overall productivity",
+    "No old-version comparison or real-model trials"
+  ]
+}
