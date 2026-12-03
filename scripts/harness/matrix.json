@@ -3,6 +3,16 @@
   "description": "Source-maintained coverage obligations. No claimed pass without executed evidence; this inventory is not an approval store.",
   "rows": [
     {
+      "id": "embedded-chat-runtime",
+      "area": "Conversation binding, lifecycle, bounded Stop and policy migration",
+      "level": "LOCAL_BEHAVIOR",
+      "check_id": "test",
+      "files": [
+        "test/chat-session.test.mjs"
+      ],
+      "expectation": "Host/workspace/session isolation, help without task, resume, concurrency, fresh verification, bounded recovery, and independently signed exact-policy migration scenarios pass."
+    },
+    {
       "id": "tests-setup",
       "area": "Install, readiness, update, uninstall and preservation",
       "level": "LOCAL_BEHAVIOR",

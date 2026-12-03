@@ -6,6 +6,7 @@ import { runManagedTask, runStopVerification } from "./managed-runner.mjs";
 import { installDetectedPipeline } from "./pipeline-policy.mjs";
 import { recoveryAction, inspectRecovery } from "./recovery.mjs";
 import { managedCommit } from "./managed-commit.mjs";
+import { chatSessionFromEnvironment, assertChatTaskAccess, bindChatTask } from "./chat-session.mjs";
 import { verificationSelection, installVerificationPolicy, migrateVerificationPolicy, proposeVerificationPolicy, runVerification, verificationDecision } from "./verification.mjs";
 import { bootstrap } from "./bootstrap.mjs";
 import { ADAPTER_IDS, resolveAdapterIds } from "./adapters.mjs";
@@ -1218,6 +1219,8 @@ async function runWork(argv, io, deps) {
   const initial = routeTask({ ...options, hint: options.hint ?? options.goal, persist: false });
   if (options.routeOnly) { io.log(JSON.stringify(initial, null, 2)); return initial.status === "READY" ? 0 : 1; }
   const root = path.resolve(options.stateTarget ?? initial.workspace_root ?? options.target ?? process.cwd());
+  const session = chatSessionFromEnvironment(root);
+  assertChatTaskAccess({ target: root, id: options.id, session });
   const taskFile = `.ai-agent-kit/runtime/tasks/${options.id}.json`;
   // Validated task paths prevent untrusted identifiers from reaching the filesystem.
   const exists = fs.existsSync(deliveryFile(root, taskFile));
@@ -1226,6 +1229,7 @@ async function runWork(argv, io, deps) {
     createTask({ target: root, id: options.id, goal: options.goal ?? options.hint, acceptanceCriteria: options.acceptanceCriteria, orchestrate: false });
   }
   const routing = routeTask({ ...options, stateTarget: root, hint: options.hint ?? options.goal });
+  if (session) bindChatTask({ target: root, id: options.id, session });
   let result = { status: routing.status, task_id: options.id, routing, execution: "ACTIVE_HOST_HANDOFF", next_action: "Continue the scoped task in the active host, or rerun work --id TASK --run for the configured foreground worker." };
   if (routing.status === "READY" && options.run) {
     if (routing.request_action === "status" || ["product_discovery", "status"].includes(routing.workflow)) result.next_action = routing.workflow === "product_discovery" ? "Use discover to start the explicitly requested product workflow." : "Use status --id TASK for current evidence.";

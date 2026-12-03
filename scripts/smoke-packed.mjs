@@ -16,6 +16,7 @@ function execute(command, args, cwd, options = {}) {
   const result = spawnSync(command, spawnArgs, {
     cwd,
     encoding: "utf8",
+    input: options.input,
     shell: process.platform === "win32",
     env: {
       ...process.env,
@@ -76,6 +77,25 @@ try {
   const dryRunOutput = `${dryRunResult.stdout}${dryRunResult.stderr}`;
   assert.match(dryRunOutput, /AI Agent Kit Bootstrap: DRY RUN/);
   assert.equal(fs.existsSync(path.join(fixture, ".ai-agent-kit")), false);
+
+  // npx runs the package outside the application dependency tree. Exercise the
+  // installed hook files themselves, with no local package.json/node_modules.
+  const externalFixture = path.join(temporaryRoot, "external bootstrap with spaces");
+  fs.mkdirSync(externalFixture);
+  execute("git", ["init"], externalFixture);
+  executePacked(["bootstrap", "--agents", "codex,claude"], externalFixture);
+  assert.equal(fs.existsSync(path.join(externalFixture, "package.json")), false);
+  assert.equal(fs.existsSync(path.join(externalFixture, "node_modules")), false);
+  for (const adapter of ["codex", "claude"]) {
+    const invoke = (script, event) => JSON.parse(execute(process.execPath,
+      [path.join(externalFixture, `.ai/scripts/${script}.mjs`)], externalFixture, {
+        env: { AI_AGENT_KIT_ADAPTER: adapter, AI_AGENT_KIT_TASK_ID: "", CLAUDE_ENV_FILE: "" },
+        input: JSON.stringify({ session_id: `packed-${adapter}`, ...event })
+      }).stdout);
+    assert.match(invoke("chat_session", { hook_event_name: "SessionStart" }).hookSpecificOutput?.additionalContext ?? "", /binding is ready/);
+    assert.deepEqual(invoke("governed_action_gateway", { tool_name: "Read" }), {});
+    assert.deepEqual(invoke("final_task_report", { hook_event_name: "Stop" }), {});
+  }
 
   const runtimeCreate = executePacked(
     [

@@ -7,7 +7,7 @@ import {
   selectedSkillRoots,
   shouldIncludeScaffoldPath
 } from "./adapters.mjs";
-import { loadScaffoldFiles } from "./assets.mjs";
+import { loadInstallationFiles } from "./assets.mjs";
 import { requireGitRoot, getBranch, getCommit } from "./git.mjs";
 import { createRunner } from "./runner.mjs";
 import { createOwnershipPlan, finalizeOwnership, ownedContent } from "./ownership.mjs";
@@ -38,7 +38,7 @@ function installedAdapterIds(installation) {
 }
 
 function incomingFiles({ selectedAdapters }, sourceFiles) {
-  const files = new Map(sourceFiles ?? loadScaffoldFiles());
+  const files = new Map(sourceFiles ?? loadInstallationFiles());
   const activeSkillRoots = selectedSkillRoots(selectedAdapters);
   for (const rel of [...files.keys()]) {
     const skillRoot = ALL_SKILL_ROOTS.find((root) => rel.startsWith(`${root}/`));

@@ -11,7 +11,7 @@ import {
   selectedSkillRoots,
   shouldIncludeScaffoldPath
 } from "./adapters.mjs";
-import { loadScaffoldFiles } from "./assets.mjs";
+import { loadInstallationFiles } from "./assets.mjs";
 import { detectProjectContext, detectProfile } from "./detect.mjs";
 import { createTransaction, rollback, writeConfigFile, writeTransactionReport } from "./file-ops.mjs";
 import { getBranch, getCommit, getManagedDiff, getStatus, requireGitRoot, statusToObject } from "./git.mjs";
@@ -110,7 +110,7 @@ function syncSkills(root, transaction, dryRun, selectedAdapters) {
 }
 
 function installationFiles(selectedAdapters) {
-  const files = loadScaffoldFiles();
+  const files = loadInstallationFiles();
   for (const rel of [...files.keys()]) {
     if (ALL_SKILL_ROOTS.some((root) => rel.startsWith(`${root}/`))) {
       files.delete(rel);
@@ -159,7 +159,7 @@ Index refresh: ${indexSummary}
 Validation: PASSED
 
 Verification: inspect .ai/verification.json; placeholder checks block until configured.
-Next: runtime policy install --id SETUP, then runtime task create.
+Next: open your coding agent in this repository and ask it to check setup.
 No local files required updating.
 No application source code was modified.
 No Git operations were performed.`;
@@ -192,7 +192,7 @@ ${transaction.conflicts.map((item) => `- ${item}`).join("\n") || "- None"}
 Verification configuration: .ai/verification.json (existing user configuration is preserved).
 Required checks: configure project commands; the default placeholder cannot pass.
 Missing external review credentials remain blocking when policy requires review.
-Next: runtime policy install --id SETUP, then runtime task create.
+Next: open your coding agent in this repository and ask it to check setup.
 
 No application source code was modified.
 No files were staged.
@@ -222,15 +222,18 @@ chore(ai): add AI agent operating system`;
 }
 
 function promptNextSteps() {
-  return `Prompt quick start:
+  return `Continue in your coding agent:
 
-Configure and pin actual checks: ai-agent-kit runtime policy install --id SETUP --detect
-Start a bounded task: ai-agent-kit work --id FIX-1 --goal "Describe the change" --acceptance "Expected behavior"
-Use --run to launch the configured foreground worker; otherwise continue in your active coding host.
-Inspect: ai-agent-kit status --id FIX-1 --format json
-Product discovery is explicit: ai-agent-kit discover "Explore the product opportunity"
-Advanced prompts: .ai/PROMPTS.md
-Installation detects readiness; it does not start discovery or edit application code.`;
+Open this repository in Codex, Claude Code or your selected host. Start or reload
+the conversation if the host needs to load the installed repository instructions.
+Ask: "Check that AI Agent Kit is ready in this project, then help me fix this issue."
+For daily work, describe the result you want: "Fix this failing test", "Review
+this change without editing", or "Continue the work from this conversation".
+
+The active agent handles task routing and verification with its available tools.
+You do not need kit commands or task IDs. Missing checks, host task binding or
+independent review still need resolution; installed files do not prove live readiness.
+Installation does not launch another model, start discovery or edit application code.`;
 }
 
 export async function bootstrap(options, deps = {}) {

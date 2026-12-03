@@ -1,5 +1,16 @@
 # Output Contract
 
+## Default presentation in the agent conversation
+
+Lead with the outcome in the user's language, then concise verification and any
+remaining blocker. For a small change, a short paragraph and evidence links are
+usually sufficient. Do not print every heading below, CLI instructions or an
+internal task JSON merely because they exist. Preserve the required facts in
+the task report/evidence artifact and link it when detail matters. Never hide a
+failed or unrun required check, pending independent review, material risk or a
+user action needed to proceed. Expand the chat report when impact warrants it
+or the user asks. This changes presentation, not completion requirements.
+
 Completed engineering work should report:
 
 ```text

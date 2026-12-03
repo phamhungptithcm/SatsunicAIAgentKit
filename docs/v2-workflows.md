@@ -1,5 +1,10 @@
 # Developer workflow and reference example
 
+The default user experience is natural-language work inside the active agent.
+See [Working in your agent conversation](efficient-workflow.md). Commands below
+are internal agent/operator interfaces, not steps users must type. Active-host
+work does not require starting a second supervised worker.
+
 ## One task entry, explicit scope
 
 `work --id TASK --goal "request" --acceptance "observable behavior"` resolves target

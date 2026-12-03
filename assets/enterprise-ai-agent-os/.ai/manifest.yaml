@@ -313,6 +313,7 @@ scripts:
   - ".ai/scripts/validate_seo_geo_contract.py"
   - ".ai/scripts/governed_action_gateway.mjs"
   - ".ai/scripts/final_task_report.mjs"
+  - ".ai/scripts/chat_session.mjs"
   - ".ai/scripts/copilot_action_hook.mjs"
 evals:
   - ".ai/evals/README.md"
@@ -455,4 +456,5 @@ proposals:
 # Canonical concise entry
 entry_instructions:
   - ".ai/core/agent-entry.md"
+  - ".ai/core/chat-workflow.md"
   - ".ai/verification.json"

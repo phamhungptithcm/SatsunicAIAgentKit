@@ -2,7 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
-## 2.0.0 - Unreleased candidate
+## 2.1.0
+
+- Connect Codex and Claude conversations to repository-scoped engineering tasks and completion evidence.
+- Preserve resume, fork, interruption and single-writer ownership without losing prior task history.
+- Reuse current passing evidence; reverify source changes and bound failed Stop continuations.
+- Keep help-only chats lightweight and preserve native host approval decisions.
+- Bind installed hooks to the bootstrap runtime so both npx commands work without a project dependency.
+- Add 23 adversarial chat tests, eight native scripted-provider scenarios and a reproducible check-reuse benchmark.
+- Refresh the README banner, badges, workflow, task memory and efficiency chart; retain both installation commands.
+- See [release notes](docs/releases/v2.1.0-embedded-agent-workflow.md) for purpose, evidence and upgrade requirements.
+
+## 2.0.0 - 2026-11-30
 
 - Make repository-aware engineering the default entry; product discovery is explicit.
 - Preserve Prompt-1 authoritative checks, independent review, staged verification and bounded recovery.
