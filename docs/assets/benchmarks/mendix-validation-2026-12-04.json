@@ -1,0 +1,207 @@
+{
+  "date": "2026-12-04",
+  "status": "PARTIAL_QUALIFICATION",
+  "implementation": "/private/tmp/ai-agent-kit-npm-update-20261204",
+  "baseCommit": "362343eca94189fc3de281fb289be88649df3e04",
+  "normalInstall": "unchanged unless --mendix is supplied",
+  "targetedTests": {
+    "status": "PASSED",
+    "passed": 64,
+    "failed": 0,
+    "scope": "Mendix, npm updater and harness tests"
+  },
+  "hostReads": {
+    "codex": {
+      "host": "codex",
+      "mode": "mendix",
+      "version": "codex-cli 0.155.0",
+      "status": "PASSED",
+      "requests": 2,
+      "turns": 0,
+      "completed": 0,
+      "stop_statuses": [],
+      "exit_code": 0,
+      "elapsed_ms": 12590,
+      "failure": null,
+      "base": "/private/var/folders/6g/9r8lrj_90sn7yy_57xl51skc0000gn/T/aak-native-host-tBaarq",
+      "provider": "LOOPBACK_SCRIPTED_NO_BILLING",
+      "hook_configuration": "CONFIGURED_NATIVE_TRUST_PENDING",
+      "model_behavior": "NOT_EVALUATED"
+    },
+    "claude": {
+      "host": "claude",
+      "mode": "mendix",
+      "version": "2.1.81 (Claude Code)",
+      "status": "PASSED",
+      "requests": 2,
+      "turns": 0,
+      "completed": 0,
+      "stop_statuses": [
+        "NO_TASK"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 3058,
+      "failure": null,
+      "base": "/private/var/folders/6g/9r8lrj_90sn7yy_57xl51skc0000gn/T/aak-native-host-IEr0IG",
+      "provider": "LOOPBACK_SCRIPTED_NO_BILLING",
+      "hook_configuration": "FULL_DEFAULT",
+      "model_behavior": "NOT_EVALUATED"
+    }
+  },
+  "realModels": {
+    "v1": {
+      "status": "PASSED",
+      "scope": "REAL_MODEL_READ_SETUP",
+      "root": "/private/var/folders/6g/9r8lrj_90sn7yy_57xl51skc0000gn/T/aak-mendix-live-vaqI8U",
+      "fixture": "/private/tmp/aak-mendix-tools/fixtures/modelsdk/mpr/testdata/v1-project",
+      "project": "App.mpr",
+      "steps": [
+        {
+          "tool": "mendix_status",
+          "status": "PASSED",
+          "identity": {
+            "project": "App.mpr",
+            "version": "9.24.30.51827",
+            "format": 1,
+            "name": "App",
+            "nameSource": "mpr-filename",
+            "revision": "7c0ce29ab31b54fc5777fa5f0f2fa5290c618f9f632dc93659de9b52ac75d058",
+            "backend": "file",
+            "readReady": true,
+            "writeReady": false,
+            "validator": "UNAVAILABLE",
+            "hostActivation": "MCP_REQUEST_OBSERVED"
+          }
+        },
+        {
+          "tool": "mendix_list",
+          "status": "PASSED"
+        },
+        {
+          "tool": "mendix_describe",
+          "status": "PASSED"
+        }
+      ],
+      "writes": "NOT_QUALIFIED",
+      "behavior": "NOT_RUN",
+      "modelPreserved": true,
+      "validator": "UNAVAILABLE",
+      "elapsedMs": 3885
+    },
+    "v2": {
+      "status": "PASSED",
+      "scope": "REAL_MODEL_READ_SETUP",
+      "root": "/private/var/folders/6g/9r8lrj_90sn7yy_57xl51skc0000gn/T/aak-mendix-live-PvE0Ty",
+      "fixture": "/private/tmp/aak-mendix-tools/fixtures/testdata/pedapp",
+      "project": "PedApp.mpr",
+      "steps": [
+        {
+          "tool": "mendix_status",
+          "status": "PASSED",
+          "identity": {
+            "project": "PedApp.mpr",
+            "version": "11.13.0",
+            "format": 2,
+            "name": "PedApp",
+            "nameSource": "mpr-filename",
+            "revision": "30a2fb5669760aa500594e40141e7580d1e2fa438b1b9b91c49d2974b669b31f",
+            "backend": "file",
+            "readReady": true,
+            "writeReady": false,
+            "validator": "UNAVAILABLE",
+            "hostActivation": "MCP_REQUEST_OBSERVED"
+          }
+        },
+        {
+          "tool": "mendix_list",
+          "status": "PASSED"
+        },
+        {
+          "tool": "mendix_describe",
+          "status": "PASSED"
+        }
+      ],
+      "writes": "NOT_QUALIFIED",
+      "behavior": "NOT_RUN",
+      "modelPreserved": true,
+      "validator": "UNAVAILABLE",
+      "elapsedMs": 6151
+    }
+  },
+  "validator": {
+    "status": "FAILED_FIXTURE",
+    "environment": "Linux amd64 container on macOS arm64",
+    "version": "11.13.0",
+    "fixture": "mxcli v0.35.0 testdata/pedapp",
+    "baselineErrors": 1055,
+    "writeQualification": "BLOCKED"
+  },
+  "modelWrites": "NOT_QUALIFIED",
+  "nativeStudioBackend": "NOT_IMPLEMENTED",
+  "windowsQualification": "NOT_RUN",
+  "modelBehavior": "NOT_EVALUATED",
+  "release": "NOT_READY",
+  "published": false,
+  "evidence": [
+    {
+      "file": "aak-mendix-final-targeted.log",
+      "sha256": "e1095b048ed06c3bdae8ba8f35200dbd1e6495e18f80e3bfac4cd8c32c7112db",
+      "bytes": 5493
+    },
+    {
+      "file": "aak-mendix-v1-live.json",
+      "sha256": "3ed229772595480b1ab129cad514b6267691bc1e5993828daf27949b9a61bbda",
+      "bytes": 1054
+    },
+    {
+      "file": "aak-mendix-v2-live.json",
+      "sha256": "6c0f6c820b8d09246d1f4ad2030373ae214a3b53708dff710ee527ad1adc7c72",
+      "bytes": 1040
+    },
+    {
+      "file": "aak-mendix-codex-verified.log",
+      "sha256": "8295c9468aa2cc5f1cd06f4fd51df7caca00771aee33762d0ecd818966fd196c",
+      "bytes": 465
+    },
+    {
+      "file": "aak-mendix-claude-verified.log",
+      "sha256": "881c47512b024861677c233e8a063a0daadaf23395be106145ae366c4fd64ee4",
+      "bytes": 466
+    },
+    {
+      "file": "aak-mendix-skill.log",
+      "sha256": "70de141ea5d9c13672fc9ab2ad0c430f49be2520404f10b33634caff1d797b05",
+      "bytes": 43
+    },
+    {
+      "file": "aak-mendix-validator.log",
+      "sha256": "815703ffbca6da9fc44b89c397f5e0eb7ae4d1b1984bf1dc55b15a786b6713b4",
+      "bytes": 159853
+    },
+    {
+      "file": "aak-mendix-final-static.log",
+      "sha256": "16d1fc9bc8630415790b63cead2ad6fc944fc3564208d8f16742579b78550f37",
+      "bytes": 199
+    },
+    {
+      "file": "aak-mendix-final-build.log",
+      "sha256": "993ed03f6a69c4567cddb0fa2f7e0d90bad3c6c857c12df4184e3a49bb4241d9",
+      "bytes": 107
+    },
+    {
+      "file": "aak-mendix-packed.log",
+      "sha256": "6e24de168106c3ca8d1fe29aecc310188f74022dba6e173172a3a9e8670d1c8c",
+      "bytes": 2397
+    }
+  ],
+  "packedSmoke": {
+    "status": "PASSED",
+    "scope": "Packed Mendix assets and dry-run; existing npm install/update journeys with local synthetic archives"
+  },
+  "staticChecks": {
+    "lint": "PASSED",
+    "syntax": "PASSED",
+    "skill": "PASSED",
+    "build": "PASSED"
+  }
+}

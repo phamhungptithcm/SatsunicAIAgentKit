@@ -57,8 +57,8 @@ export function hasSymlinkComponent(root, relPath) {
   let current = path.resolve(root);
   for (const part of normalized.split("/")) {
     current = path.join(current, part);
-    if (!fs.existsSync(current)) return false;
-    if (fs.lstatSync(current).isSymbolicLink()) return true;
+    try { if (fs.lstatSync(current).isSymbolicLink()) return true; }
+    catch (error) { if (["ENOENT", "ENOTDIR"].includes(error.code)) return false; throw error; }
   }
   return false;
 }

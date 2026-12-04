@@ -1,0 +1,59 @@
+
+> @hunpeolabs/ai-agent-kit@2.1.0 conformance:adapters
+> node scripts/adapter-conformance.mjs
+
+{
+  "schema_version": 1,
+  "status": "PASSED",
+  "adapters": [
+    {
+      "adapter": "claude",
+      "status": "PASSED"
+    },
+    {
+      "adapter": "codex",
+      "status": "PASSED"
+    },
+    {
+      "adapter": "copilot",
+      "status": "PASSED"
+    },
+    {
+      "adapter": "cursor",
+      "status": "PASSED"
+    },
+    {
+      "adapter": "windsurf",
+      "status": "PASSED"
+    },
+    {
+      "adapter": "gemini",
+      "status": "PASSED"
+    },
+    {
+      "adapter": "amazonq",
+      "status": "PASSED"
+    },
+    {
+      "adapter": "junie",
+      "status": "PASSED"
+    },
+    {
+      "adapter": "cline",
+      "status": "PASSED"
+    },
+    {
+      "adapter": "devin",
+      "status": "PASSED"
+    },
+    {
+      "adapter": "aider",
+      "status": "PASSED"
+    },
+    {
+      "adapter": "continue",
+      "status": "PASSED"
+    }
+  ],
+  "standards": "PASSED"
+}

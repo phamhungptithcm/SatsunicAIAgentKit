@@ -1,0 +1,13 @@
+✔ F04: any mandatory skill or task fact excluded by budget blocks the pack (199.884666ms)
+✔ W01: writing review reaches coding context once without replacing the task skill (1820.438584ms)
+✔ W03: output profile validation rejects missing forms, optional fields and evidence (532.706916ms)
+✔ skill mirroring preserves frontmatter, YAML syntax and Python execution (33.41875ms)
+✔ Python and JavaScript sync produce identical host-loadable resources (42.292ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2664.528083

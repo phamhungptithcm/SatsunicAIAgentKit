@@ -1,0 +1,11 @@
+{
+  "binding-template.mjs": "dfe758ef77ec42a61ad55a0a4627c933db275459d7124a5996847eb2a75b633e",
+  "bridge.mjs": "518fd5422ecba4e125aa566d2d27679aaa69bb9f6a794615f9f873e7f93be3b2",
+  "changes.mjs": "60b4c997222da12dc98c63b11f5837e1b95d53e69440884d90de55926ea742fd",
+  "project.mjs": "8c54f5675b5e089d0cf009e6d0d003174391b6d971651d52471f4e9300e06f19",
+  "runtime-bundle.mjs": "e6903f4caa7549df5aa179d04078cede22d57cfe2fae080c93974165bb6cea54",
+  "setup-transaction.mjs": "8bb2255e61f484f7115146706d3bce5b8be37ee0ba910bf1a9aceeed65d15506",
+  "setup.mjs": "2f40973575756d76a7f8273e8f36e56641b18d56d038130df5d35d7491bad232",
+  "toolchain.json": "a05ce264c9f428af5f02a612bd0798049b8b1ae48c908033e932aabfe1f57a88",
+  "tools.mjs": "1cabffb4dce3cc162badaae20eab15ca7ef45ae610ca475ec531772dabaf656a"
+}

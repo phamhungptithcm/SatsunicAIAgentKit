@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const SKIP_DIRS = new Set([
-  ".git",
+  ".git", ".svn", ".hg", "$tf", "_darcs", ".bzr", ".jj",
   "node_modules",
   "target",
   "build",

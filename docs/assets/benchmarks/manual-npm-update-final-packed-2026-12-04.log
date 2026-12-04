@@ -1,0 +1,40 @@
+
+> @hunpeolabs/ai-agent-kit@2.1.0 smoke:npm-update
+> node scripts/smoke-npm-update.mjs
+
+RUN M01-plain
+PASS M01: plain npm update activates the kit; npm captures lifecycle progress by default
+RUN M02-subdirectory
+PASS M02: subdirectory update activates the owning project and displays all seven steps
+RUN M03-pinned
+PASS M03: an exact dependency pin is respected; npm update does not promise latest
+RUN M04-scripts-disabled
+PASS M04: disabled lifecycle scripts leave activation pending; agent-operated activation completes without deletion
+RUN M05-external
+PASS M05: npm update cannot upgrade an external npx-only kit that is not a project dependency
+RUN M06-conflict
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: npm exec --offline --yes --package @hunpeolabs/ai-agent-kit@2.1.0 -- ai-agent-kit update --apply --resolutions .ai-agent-kit/conflicts/20261204T141153Z-d57857/resolutions.json --target /var/folders/6g/9r8lrj_90sn7yy_57xl51skc0000gn/T/aak-manual-npm-update-G3rxD3/M06-conflict
+
+npm error code ENOTCACHED
+npm error request to http://127.0.0.1:49858/@hunpeolabs%2fai-agent-kit failed: cache mode is 'only-if-cached' but no cached response is available.
+npm error A complete log of this run can be found in: /var/folders/6g/9r8lrj_90sn7yy_57xl51skc0000gn/T/aak-manual-npm-update-G3rxD3/cache/_logs/2026-12-04T14_11_56_295Z-debug-0.log
+
+
+1 !== 0
+
+    at run (file:///private/tmp/ai-agent-kit-npm-update-20261204/scripts/smoke-npm-update.mjs:37:10)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///private/tmp/ai-agent-kit-npm-update-20261204/scripts/smoke-npm-update.mjs:151:3 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 1,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.23.0

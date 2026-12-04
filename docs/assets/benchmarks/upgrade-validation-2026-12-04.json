@@ -1,0 +1,153 @@
+{
+  "date": "2026-12-04",
+  "status": "PASSED",
+  "implementation_checkout": "/private/tmp/ai-agent-kit-workflow-20261202",
+  "package_version": "2.1.0",
+  "published": false,
+  "scenarios": [
+    {
+      "id": "U01",
+      "scenario": "line insertions, deletions, adjacent edits and final newlines merge without positional conflicts",
+      "status": "PASSED",
+      "evidence_class": "LOCAL_BEHAVIOR"
+    },
+    {
+      "id": "U02",
+      "scenario": "consecutive upgrades retain customization once and store incoming baselines",
+      "status": "PASSED",
+      "evidence_class": "LOCAL_BEHAVIOR"
+    },
+    {
+      "id": "U03",
+      "scenario": "a true conflict changes no installed file or version; reviewed exact-input resolution resumes",
+      "status": "PASSED",
+      "evidence_class": "LOCAL_BEHAVIOR"
+    },
+    {
+      "id": "U04",
+      "scenario": "missing owned files repair automatically and dangling symlinks are never followed",
+      "status": "PASSED",
+      "evidence_class": "LOCAL_BEHAVIOR"
+    },
+    {
+      "id": "U05",
+      "scenario": "structured host settings and custom root instructions survive upgrade",
+      "status": "PASSED",
+      "evidence_class": "LOCAL_BEHAVIOR"
+    },
+    {
+      "id": "U06",
+      "scenario": "latest acquisition pins registry version and preserves npm dependency kind and host selection",
+      "status": "PASSED",
+      "evidence_class": "LOCAL_BEHAVIOR"
+    },
+    {
+      "id": "U07",
+      "scenario": "registry outage, malformed versions and package failures never claim a completed upgrade",
+      "status": "PASSED",
+      "evidence_class": "LOCAL_BEHAVIOR"
+    },
+    {
+      "id": "U08",
+      "scenario": "npm with scripts disabled automatically activates the downloaded package offline",
+      "status": "PASSED",
+      "evidence_class": "LOCAL_BEHAVIOR"
+    },
+    {
+      "id": "U09",
+      "scenario": "latest preview, equal version and older registry tag perform no package mutation",
+      "status": "PASSED",
+      "evidence_class": "LOCAL_BEHAVIOR"
+    },
+    {
+      "id": "U10",
+      "scenario": "bootstrap upgrades preserve managed-section edits, adapters and package baselines across reruns",
+      "status": "PASSED",
+      "evidence_class": "LOCAL_BEHAVIOR"
+    },
+    {
+      "id": "U11",
+      "scenario": "CLI returns failure when an update needs review",
+      "status": "PASSED",
+      "evidence_class": "LOCAL_BEHAVIOR"
+    },
+    {
+      "id": "U12",
+      "scenario": "legacy merged baselines recover upstream text from matching transaction evidence",
+      "status": "PASSED",
+      "evidence_class": "LOCAL_BEHAVIOR"
+    },
+    {
+      "id": "U13",
+      "scenario": "canonical skill customization survives generated mirrors and later upgrades",
+      "status": "PASSED",
+      "evidence_class": "LOCAL_BEHAVIOR"
+    },
+    {
+      "id": "U14",
+      "scenario": "bootstrap conflict saves review inputs and rolls back installation files",
+      "status": "PASSED",
+      "evidence_class": "LOCAL_BEHAVIOR"
+    },
+    {
+      "id": "U15",
+      "scenario": "uninstall rejects update acquisition and resolution flags",
+      "status": "PASSED",
+      "evidence_class": "LOCAL_BEHAVIOR"
+    },
+    {
+      "id": "U16",
+      "scenario": "an existing managed section without a trustworthy baseline is preserved for review",
+      "status": "PASSED",
+      "evidence_class": "LOCAL_BEHAVIOR"
+    },
+    {
+      "id": "U17",
+      "scenario": "missing legacy provenance never turns a customized baseline into permission to overwrite",
+      "status": "PASSED",
+      "evidence_class": "LOCAL_BEHAVIOR"
+    },
+    {
+      "id": "U18",
+      "scenario": "bootstrap never reads a baseline path that escapes its baseline directory",
+      "status": "PASSED",
+      "evidence_class": "LOCAL_BEHAVIOR"
+    }
+  ],
+  "registry_acquisition_evidence": "Injected version, outage, and acquisition responses; no new npm release published",
+  "packed_upgrade_evidence": "PASSED for final rebuilt package: two actual local npm tarballs, synthetic older version, real postinstall activation and runtime verification",
+  "native_host_upgrade_evidence": "NOT_RUN",
+  "full_check": {
+    "status": "PASSED",
+    "tests": 491,
+    "log": "upgrade-full-check-2026-12-04.log"
+  },
+  "final_targeted_check": {
+    "status": "PASSED",
+    "tests": 18,
+    "log": "upgrade-journey-2026-12-04.log"
+  },
+  "existing_upgrade_regressions": {
+    "status": "PASSED",
+    "tests": 4
+  },
+  "harness_inventory": {
+    "status": "PASSED",
+    "rows": 49,
+    "mapped_test_files": 42
+  },
+  "final_packed_check": {
+    "status": "PASSED",
+    "log": "upgrade-final-packed-2026-12-04.log"
+  },
+  "source_sha256": {
+    "src/update.mjs": "28531c6d68ef56fcae63f88de149187e7fc2f56f1cd0e49e496f4d304f420f5e",
+    "src/update-latest.mjs": "7d7d2725a7618e6a9921157941c77b7bccbc3bf503b209b2cc8fcc8e6ca3abfb",
+    "src/bootstrap.mjs": "8e480ed86f2794b6fe12f5c5c6448e66c1cb77bb8dfb99b03e0713156b5799b2",
+    "src/file-ops.mjs": "9afafc1c0b4a62c8db1d3e6ec267f810231ad202de51b6441770751cc4023279",
+    "src/content-merge.mjs": "bd4475e8e635ce7ea3a524a8edea6ed9e9e0f40cf7d1ac8b884e660330362905",
+    "src/baselines.mjs": "b253903f677d5d741c62317cc90677b235f480c8191b27257ead712a3659797c",
+    "test/update-journey.test.mjs": "6f554204b383e925f6949653e55c048a1641e970cecbf1c5807e2dc2b29fb987",
+    "scripts/smoke-packed.mjs": "3b5aaa5c060a8e38d0f99951652b40e726e727eff0a34d63e589b9faa453176c"
+  }
+}

@@ -1,0 +1,33 @@
+✔ N01: npm update activates existing direct dependencies of every supported type (5.4105ms)
+✔ N02: npm update from a source subdirectory still activates the owning project (1.338167ms)
+✔ N03: transient or unrelated runtimes cannot activate the project dependency (3.301042ms)
+✔ N04: chat updates keep caret and tilde preferences so future npm update remains usable (9.255708ms)
+✔ N05: a hoisted direct dependency remains recognized when npm runs inside its workspace (2.21975ms)
+✔ N06: metadata matching latest cannot hide a rolled-back or missing npm dependency (3.67775ms)
+✔ N07: successful npm exit without the requested dependency never produces DONE (2.739458ms)
+✔ U01: line insertions, deletions, adjacent edits and final newlines merge without positional conflicts (112.970459ms)
+✔ U02: consecutive upgrades retain customization once and store incoming baselines (159.299084ms)
+✔ U03: a true conflict changes no installed file or version; reviewed exact-input resolution resumes (142.305542ms)
+✔ U04: missing owned files repair automatically and dangling symlinks are never followed (58.612542ms)
+✔ U05: structured host settings and custom root instructions survive upgrade (52.992875ms)
+✔ U06: latest acquisition pins registry version and preserves npm dependency kind and host selection (117.797958ms)
+✔ U07: registry outage, malformed versions and package failures never claim a completed upgrade (114.386666ms)
+✔ U08: npm with scripts disabled automatically activates the downloaded package offline (30.159875ms)
+✔ U09: latest preview, equal version and older registry tag perform no package mutation (84.165416ms)
+✔ U10: bootstrap upgrades preserve managed-section edits, adapters and package baselines across reruns (2428.455667ms)
+✔ U11: CLI returns failure when an update needs review (68.804625ms)
+✔ U12: legacy merged baselines recover upstream text from matching transaction evidence (68.128084ms)
+✔ U13: canonical skill customization survives generated mirrors and later upgrades (2403.88175ms)
+✔ U14: bootstrap conflict saves review inputs and rolls back installation files (934.117084ms)
+✔ U15: uninstall rejects update acquisition and resolution flags (21.81625ms)
+✔ U16: an existing managed section without a trustworthy baseline is preserved for review (968.623ms)
+✔ U17: missing legacy provenance never turns a customized baseline into permission to overwrite (47.428334ms)
+✔ U18: bootstrap never reads a baseline path that escapes its baseline directory (21.402ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7960.758125

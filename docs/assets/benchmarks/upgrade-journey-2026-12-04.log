@@ -1,0 +1,26 @@
+✔ U01: line insertions, deletions, adjacent edits and final newlines merge without positional conflicts (108.809875ms)
+✔ U02: consecutive upgrades retain customization once and store incoming baselines (146.014666ms)
+✔ U03: a true conflict changes no installed file or version; reviewed exact-input resolution resumes (136.861166ms)
+✔ U04: missing owned files repair automatically and dangling symlinks are never followed (58.018167ms)
+✔ U05: structured host settings and custom root instructions survive upgrade (48.984125ms)
+✔ U06: latest acquisition pins registry version and preserves npm dependency kind and host selection (122.613208ms)
+✔ U07: registry outage, malformed versions and package failures never claim a completed upgrade (113.157416ms)
+✔ U08: npm with scripts disabled automatically activates the downloaded package offline (28.45925ms)
+✔ U09: latest preview, equal version and older registry tag perform no package mutation (89.929417ms)
+✔ U10: bootstrap upgrades preserve managed-section edits, adapters and package baselines across reruns (2581.078083ms)
+✔ U11: CLI returns failure when an update needs review (66.022625ms)
+✔ U12: legacy merged baselines recover upstream text from matching transaction evidence (145.01775ms)
+✔ U13: canonical skill customization survives generated mirrors and later upgrades (2906.929917ms)
+✔ U14: bootstrap conflict saves review inputs and rolls back installation files (1001.946042ms)
+✔ U15: uninstall rejects update acquisition and resolution flags (23.146917ms)
+✔ U16: an existing managed section without a trustworthy baseline is preserved for review (1086.964792ms)
+✔ U17: missing legacy provenance never turns a customized baseline into permission to overwrite (57.562916ms)
+✔ U18: bootstrap never reads a baseline path that escapes its baseline directory (31.628833ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8924.323125

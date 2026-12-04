@@ -252,9 +252,9 @@ test("bootstrap creates local AI-agent files without staging, branch, commit, pu
   assert.ok(installation.managedFiles.some((entry) => entry.path === "AGENTS.md" && entry.mode === "managed-section"));
   assert.ok(installation.managedFiles.every((entry) => /^[a-f0-9]{64}$/.test(entry.installedSha256)));
   assert.ok(installation.managedFiles.every((entry) => typeof entry.generatedFrom === "string"));
-  assert.match(logs, /No files were staged/);
-  assert.match(logs, /No branch was created/);
-  assert.match(logs, /No merge request was created/);
+  assert.match(logs, /DONE \(installation complete\)/);
+  assert.match(logs, /Report: .*report.json/);
+  assert.match(logs, /Local hook probes: LOCAL_PROBES_PASSED/);
   assert.match(logs, /Continue in your coding agent/);
   assert.match(logs, /You do not need kit commands or task IDs/);
   assert.doesNotMatch(logs, /Next: runtime policy install/);

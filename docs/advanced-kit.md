@@ -382,8 +382,12 @@ snapshot can be attached to `architecture model` with `--pricing-snapshot` and
 
 ### Writing quality
 
-- A `humanize-writing` skill for natural voice editing across posts, blogs,
-  emails, and personal or marketing drafts.
+- A required `humanize-writing` review for plans, updates, explanations, reports,
+  final responses, and written deliverables: clear English, connected reasoning,
+  natural wording, and claims matched to evidence. See [the review workflow and
+  examples](writing-review.md).
+- A separate requested-rewrite mode for posts, blogs, emails, and personal or
+  marketing drafts. The output review keeps the primary coding skill in place.
 - A mandatory `write-product-content` gate for labels, actions, forms, state
   messages, accessibility text, and displayed-data semantics in websites,
   mobile apps, desktop apps, and other product interfaces.

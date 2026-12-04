@@ -1,6 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { usageFromEvents, summarize } from "../scripts/benchmarks/live-model.mjs";
+import { summarizeOutcomes } from "../scripts/benchmarks/outcomes.mjs";
+
+test("outcome comparison includes setup, failures and rework; unknown cost stays unknown", () => {
+  const record = { arm: "candidate", candidate_hash: "fixture", evidence_ref: "fixture-result", grader_id: "reviewer", writer_id: "writer", setup_ms: 100, work_ms: 200, review_ms: 50, rework_ms: 50, human_interventions: 1 };
+  const rows = [{ ...record, trial_id: "1", outcome: "ACCEPTED", cost_usd: 1 }, { ...record, trial_id: "2", outcome: "BLOCKED", cost_usd: null }];
+  const result = summarizeOutcomes(rows).find(item => item.arm === "candidate");
+  assert.equal(result.attempted, 2); assert.equal(result.acceptance_rate, 0.5);
+  assert.equal(result.ms_per_accepted, 800); assert.equal(result.usd_per_accepted, null);
+  assert.equal(result.human_interventions, 2);
+  assert.throws(() => summarizeOutcomes([{ ...rows[0], grader_id: "writer" }]), /different grader/);
+  assert.equal(summarizeOutcomes([{ ...rows[0], outcome: "REJECTED" }])[2].usd_per_accepted, null);
+});
 
 test("live benchmark reports absent or incomplete usage as unavailable", () => {
   assert.equal(usageFromEvents([]), null);

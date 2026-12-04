@@ -209,6 +209,12 @@ test("real green handoff and release checks cannot replace missing matrix eviden
   // substitute coverage/evidence for the real release candidate.
   for (const file of loadHarnessMatrix().rows.flatMap(row => row.files ?? [])) fs.writeFileSync(path.join(root, file), "// Gate fixture inventory\n");
   writePolicy(root, detectNpmPipeline(root));
+  fs.writeFileSync(path.join(root, "README.md"), "Release gate fixture.\n");
+  // A green handoff needs a known candidate baseline. An unborn repository is
+  // unknown impact under resource gates and correctly cannot claim a green run.
+  execFileSync("git", ["add", "."], { cwd: root });
+  execFileSync("git", ["-c", "user.name=Gate fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "fixture baseline"], { cwd: root });
+  fs.appendFileSync(path.join(root, "README.md"), "Documentation-only candidate for release-boundary assertions.\n");
   createTask({ target: root, id: "CI-VERIFICATION", goal: "Exercise release boundary", acceptanceCriteria: ["Release cannot use handoff or unsigned claims"], orchestrate: false });
   installVerificationPolicy({ target: root });
   assert.equal(runVerification({ target: root, id: "CI-VERIFICATION", tier: "handoff" }).status, "PASSED");

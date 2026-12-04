@@ -62,6 +62,9 @@ def main() -> int:
             command = ""
     decision, reason = classify(command or "")
     if args.hook:
+        if decision == "allow":
+            print("{}")
+            return 0
         print(json.dumps({
             "hookSpecificOutput": {
                 "hookEventName": "PreToolUse",

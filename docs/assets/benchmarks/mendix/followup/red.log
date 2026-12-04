@@ -1,0 +1,33 @@
+Configuration "Default" sets no constant values; using each constant's default.
+Parsing test files...
+  Found 2 test(s) in 1 file(s)
+Generating test endpoint and test microflows...
+Injecting test endpoint into project...
+Connected to: /tmp/aak-mendix-qualification-zuDBYE/app/KitQualification.mpr (Mendix 11.13.0)
+Created module: MxTest
+Created java action: MxTest.RegisterTestEndpoint
+Created microflow: MxTest.RegisterEndpoint
+Connected to: /tmp/aak-mendix-qualification-zuDBYE/app/KitQualification.mpr (Mendix 11.13.0)
+Created microflow: MxTest.Test_test_1
+Created microflow: MxTest.Test_test_2
+  After-startup set to MxTest.RegisterEndpoint (registers the endpoint; runs no tests; this project has no after-startup microflow of its own)
+Starting local runtime (no Docker)...
+  MxBuild 11.13.0 already cached at /root/.mxcli/mxbuild/11.13.0/modeler/mxbuild
+Building project (mxbuild --serve)...
+Runtime started; app serving at http://127.0.0.1:8081/
+Running 2 test(s) over the test endpoint...
+Cleaning up...
+  project restored
+
+Test Results: total
+============================================================
+  FAIL  Quantity times unit price (14ms, 1 assertion)
+         expected $result = 30, actual: 13
+  FAIL  Zero quantity costs nothing (2ms, 1 assertion)
+         expected $result = 0, actual: 10
+------------------------------------------------------------
+Total: 2  Passed: 0  Failed: 2  Skipped: 0  Time: 20ms
+Some tests failed.
+JUnit XML written to: /qualification/automated-results/red.xml
+WARNING: This is a vibe-coded PoC, alpha quality, use with caution.
+2 info notes not shown — run `mxcli check /tmp/mxtest-flows-583330175.mdl` to see them (or pass --verbose)

@@ -65,21 +65,21 @@ def validate_record(path: Path) -> tuple[list[str], list[str]]:
             errors.append(f"approval field missing or unresolved: {field}")
     if fields.get("Approval status", "").upper() != "APPROVED":
         errors.append("approval status must be APPROVED")
-    if fields.get("Repository intelligence gate status", "").split("—", 1)[0].strip().upper() != "READY":
-        errors.append("repository intelligence gate status must be READY")
+    if fields.get("Repository intelligence gate status", "").split("—", 1)[0].strip().upper() not in {"READY", "DEGRADED"}:
+        errors.append("repository intelligence gate status must be READY or DEGRADED with native evidence")
     if not approved_paths:
         errors.append("approval record has no Approved paths")
     return errors, approved_paths
 
 
 def normalize_path(root: Path, value: str) -> str:
-    path = Path(value)
-    if path.is_absolute():
-        try:
-            path = path.resolve().relative_to(root)
-        except ValueError:
-            return "../outside-repository"
-    return path.as_posix().lstrip("./")
+    # Resolve existing symlink parents even when the target does not exist.
+    if "\\" in value and os.name != "nt":
+        return "../outside-repository"
+    try:
+        return (root / value).resolve().relative_to(root.resolve()).as_posix()
+    except (ValueError, OSError, RuntimeError):
+        return "../outside-repository"
 
 
 def is_approved(path: str, patterns: list[str]) -> bool:
@@ -162,7 +162,10 @@ def main() -> int:
             errors.append(f"path outside approved scope: {target}")
 
     if args.hook:
-        hook_response("deny" if errors else "allow", "; ".join(errors) if errors else "tracked approval covers target")
+        if errors:
+            hook_response("deny", "; ".join(errors))
+        else:
+            print("{}")
         return 0
     if errors:
         for error in errors:

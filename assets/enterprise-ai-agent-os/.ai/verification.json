@@ -13,5 +13,8 @@
       "timeout_ms": 120000,
       "tool_version": "UNCONFIGURED"
     }
-  ]
+  ],
+  "resource_gates": {
+    "version": 1
+  }
 }

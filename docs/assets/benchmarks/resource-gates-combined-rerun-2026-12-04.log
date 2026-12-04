@@ -1,0 +1,74 @@
+✔ CLI supervisor runs checks even when agent claims done and retries with real diagnostics (14418.128333ms)
+✔ three observed failed patches stop before fourth agent and remain blocked across processes (26867.167167ms)
+✔ unchanged claims exhaust persisted turn budget without falsely counting substantive patches (11859.030542ms)
+✔ agent nonzero exit and timeout cannot become success even with passing checks (13290.582291ms)
+✔ required independent review remains blocking after automatic green checks (10364.300208ms)
+✔ agent cannot weaken pinned checks to produce green completion (2181.461708ms)
+✔ agent cannot replace task requirements while producing green checks (8555.285333ms)
+✔ Stop executes fresh checks, missing binding blocks, forged supervisor token cannot skip (38599.42675ms)
+✔ supervisor lock prevents concurrent writers on the same candidate (28503.46475ms)
+✔ user cancellation stops the worker and preserves pending validation for resume (8902.941792ms)
+✔ npm detection preserves real suite stages and never replaces established policy (430.428834ms)
+✔ CI executes the same candidate-bound policy and rejects deleted stages (17233.4985ms)
+✖ supervisor retries selected checks without opening deferred release recovery (90347.725333ms)
+✔ resource contract validates and evaluates performance (1.878666ms)
+✔ resource contract validates and evaluates connections (0.268416ms)
+✔ resource contract validates and evaluates memory (1.207667ms)
+✔ resource contract validates and evaluates database-access (0.140625ms)
+✔ resource contract validates and evaluates database-contention (0.139292ms)
+✔ resource contract validates and evaluates resilience (0.124083ms)
+✔ resource contract validates and evaluates cache-correctness (0.094542ms)
+✔ resource contract validates and evaluates concurrency-integrity (0.0855ms)
+✔ resource contract validates and evaluates migration-safety (0.124458ms)
+✔ resource schema rejects missing budgets, coverage and optional or downgraded checks (0.998209ms)
+✔ structured measurements reject fabricated success, bad units, duplicates and insufficient evidence (0.296708ms)
+✔ percentiles and baseline regression are computed by the gate (0.220916ms)
+✔ real runner receipts allow completion, while changed candidates invalidate resource proof (7714.192208ms)
+✔ missing resource checks cannot be replaced by ordinary green tests or release-only evidence (9964.83875ms)
+✔ failed measurements, malformed output and missing executable block the pipeline (13835.776833ms)
+✔ resource obligations override a narrowed trigger and budgets cannot drift (3317.631ms)
+✔ risk selection covers ORM and deleted behavior, skips docs, and widens unknown production scope (265.191333ms)
+✔ new pipeline detection enables resource gates and pins the impact baseline; legacy status is explicit (174.702708ms)
+✔ reviewed unknown scope narrows uncertainty but cannot remove a detected DB obligation (243.67175ms)
+✔ missing checks get an actionable setup state before independent review (5196.498209ms)
+✔ executed lifecycle probe distinguishes cleanup from retained ownership (6348.138166ms)
+✔ fresh repositories retain observable impact before their first commit (347.145833ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 34
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 271662.176209
+
+✖ failing tests:
+
+test at test/managed-runner.test.mjs:150:1
+✖ supervisor retries selected checks without opening deferred release recovery (90347.725333ms)
+  AssertionError [ERR_ASSERTION]: [verification] {"turn":1,"status":"AGENT_RUNNING"}
+  [verification] {"check":"regression","status":"RUNNING"}
+  [verification] {"check":"regression","status":"FAILED"}
+  [verification] {"turn":2,"status":"AGENT_RUNNING"}
+  [verification] {"check":"regression","status":"RUNNING"}
+  [verification] {"check":"regression","status":"PASSED"}
+  
+  
+  'SIGTERM' !== null
+  
+      at runCli (file:///private/tmp/ai-agent-kit-npm-update-20261204/test/managed-runner.test.mjs:33:10)
+      at TestContext.<anonymous> (file:///private/tmp/ai-agent-kit-npm-update-20261204/test/managed-runner.test.mjs:155:18)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'SIGTERM',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

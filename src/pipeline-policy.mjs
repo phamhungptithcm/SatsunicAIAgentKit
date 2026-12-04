@@ -1,13 +1,21 @@
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { controlEvents } from "./managed-control.mjs";
 import { readDeliveryJson, writeDeliveryJson } from "./delivery-evidence.mjs";
 import { VERIFICATION_POLICY, installVerificationPolicy, validateVerificationPolicy } from "./verification.mjs";
 
+function resourceDefaults(root) {
+  const head = spawnSync("git", ["rev-parse", "--verify", "HEAD"], { cwd: root, encoding: "utf8", timeout: 10000 });
+  const commit = head.status === 0 ? head.stdout.trim() : "";
+  return { resource_gates: { version: 1 }, ...(/^[a-f0-9]{40,64}$/.test(commit) ? { impact_base: commit } : {}) };
+}
+
 // Detect executable npm entry points, never infer that their assertions are sufficient.
-export function detectNpmPipeline(root) {
+export function detectNpmPipeline(root, { allowUnpinnedDetection = false } = {}) {
   const manifest = readDeliveryJson(root, "package.json");
-  if (!fs.existsSync(path.join(root, "package-lock.json"))) throw new Error("Automatic pipeline setup requires package-lock.json; configure other package managers explicitly.");
+  const hasLock = fs.existsSync(path.join(root, "package-lock.json"));
+  if (!hasLock && !allowUnpinnedDetection) throw new Error("Automatic pipeline setup requires package-lock.json; configure other package managers explicitly.");
   const scripts = manifest.scripts ?? {};
   let names;
   if (scripts.check) {
@@ -19,15 +27,16 @@ export function detectNpmPipeline(root) {
   if (!names.some((name) => name === "check" || /test/.test(name))) throw new Error("No executable test/check script found. Configure meaningful project checks before installing policy.");
   return validateVerificationPolicy({
     schema_version: 1,
+    ...resourceDefaults(root),
     review_required: true,
     runner: { command: "codex", args: ["exec", "--sandbox", "workspace-write", "--json", "-"], timeout_ms: 600000, max_turns: 9, max_total_ms: 14400000 },
-    checks: names.map((name) => ({ id: name.replaceAll(":", "-"), tier: name === "check:release" ? "release" : /^(lint|syntax|typecheck|test)$/.test(name) ? "fast" : "handoff", kind: /typecheck/.test(name) && !/node\s+--check|scripts\/typecheck\.mjs|npm run syntax/.test(scripts[name]) ? "typecheck" : /lint|syntax|typecheck/.test(name) ? "static" : /build|packed/.test(name) ? "build" : /security/.test(name) ? "security" : "test", required: true, commit: /^(lint|syntax|typecheck|test)$/.test(name) || !names.some(candidate => /^(lint|syntax|typecheck|test)$/.test(candidate)) && name !== "check:release", parser: "exit", command: "npm", args: ["run", name], timeout_ms: name === "check:release" ? 3600000 : 600000, tool_version: "npm; package-lock.json pins dependencies" }))
+    checks: names.map((name) => ({ id: name.replaceAll(":", "-"), tier: name === "check:release" ? "release" : /^(lint|syntax|typecheck|test)$/.test(name) ? "fast" : "handoff", kind: /typecheck/.test(name) && !/node\s+--check|scripts\/typecheck\.mjs|npm run syntax/.test(scripts[name]) ? "typecheck" : /lint|syntax|typecheck/.test(name) ? "static" : /build|packed/.test(name) ? "build" : /security/.test(name) ? "security" : "test", required: true, commit: /^(lint|syntax|typecheck|test)$/.test(name) || !names.some(candidate => /^(lint|syntax|typecheck|test)$/.test(candidate)) && name !== "check:release", parser: "exit", command: "npm", args: ["run", name], timeout_ms: name === "check:release" ? 3600000 : 600000, tool_version: hasLock ? "npm; package-lock.json pins dependencies" : "npm; dependency lock not yet present, review before pinning" }))
   });
 }
 
-export function detectProjectPipeline(root) {
+export function detectProjectPipeline(root, options = {}) {
   root = path.resolve(root);
-  if (fs.existsSync(path.join(root, "package.json"))) return detectNpmPipeline(root);
+  if (fs.existsSync(path.join(root, "package.json"))) return detectNpmPipeline(root, options);
   if (fs.existsSync(path.join(root, "pom.xml"))) {
     const testRoot = path.join(root, "src/test"); let count = 0; let inspected = 0;
     const visit = directory => {
@@ -46,7 +55,7 @@ export function detectProjectPipeline(root) {
     if (!count) throw new Error("Maven manifest found but no readable src/test Java/Kotlin implementation. Configure real test commands explicitly.");
     const wrapper = path.join(root, "mvnw"); let command = "mvn";
     if (fs.existsSync(wrapper) && fs.lstatSync(wrapper).isFile() && !fs.lstatSync(wrapper).isSymbolicLink() && (fs.statSync(wrapper).mode & 0o111)) command = "./mvnw";
-    return validateVerificationPolicy({ schema_version: 1, review_required: true,
+    return validateVerificationPolicy({ schema_version: 1, ...resourceDefaults(root), review_required: true,
       runner: { command: "codex", args: ["exec", "--sandbox", "workspace-write", "--json", "-"], timeout_ms: 600000, max_turns: 9, max_total_ms: 14400000 },
       protected_paths: ["pom.xml", "src/test", ".mvn", ...(command === "./mvnw" ? ["mvnw"] : [])],
       checks: [{ id: "maven-tests", tier: "fast", command, args: ["-B", "-ntp", "test"], kind: "test", required: true, commit: true, parser: "exit", timeout_ms: 600000, tool_version: "Maven/JDK resolved at execution; pom.xml pins project dependencies" },

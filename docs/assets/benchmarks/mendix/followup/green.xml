@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="total" tests="2" failures="0" errors="0" skipped="0" time="0.016">
+    <testcase name="Quantity times unit price" classname=".qualification.kit-under-test.test.fixtures.mendix.total" file="/qualification/kit-under-test/test/fixtures/mendix/total.test.mdl" time="0.010">
+      <properties>
+        <property name="assertions" value="1"></property>
+      </properties>
+    </testcase>
+    <testcase name="Zero quantity costs nothing" classname=".qualification.kit-under-test.test.fixtures.mendix.total" file="/qualification/kit-under-test/test/fixtures/mendix/total.test.mdl" time="0.002">
+      <properties>
+        <property name="assertions" value="1"></property>
+      </properties>
+    </testcase>
+  </testsuite>
+</testsuites>

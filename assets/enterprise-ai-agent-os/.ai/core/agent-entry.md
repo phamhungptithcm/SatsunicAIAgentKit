@@ -5,7 +5,10 @@ or other host is the executor by default; AI Agent Kit supplies repository guida
 task continuity and verification underneath it. Users describe goals in natural
 language. Do not require kit commands, task IDs, skill names or a workflow menu.
 For intake, help, corrections and resume, follow `.ai/core/chat-workflow.md`.
-Use the user's language and keep progress and results in the same conversation.
+Use English unless the user explicitly requests another language. Keep progress
+and results in the same conversation. Before sending user-facing text, apply
+choose the message profile in `.ai/core/output-contract.md`, then apply
+`.ai/skills-src/humanize-writing/SKILL.md` in agent-output mode.
 
 Inspect the repository map, package scripts, current source and tests before editing.
 Use the Repository Intelligence Gate and CodeGraph for structure and CocoIndex for concepts when available; bounded
@@ -25,6 +28,8 @@ Ordinary work uses the existing task runtime internally; discovery is optional:
 5. Complete through the existing verifier and report its real result in chat.
    The installed Stop hook also runs checks; missing task binding blocks.
 
+Use `node .ai/scripts/kit.mjs` internally; it resolves the exact installed runtime offline.
+If its runtime moved, rerun the pinned installation to repair the binding.
 Use the verified installed executable; do not silently download a newer version.
 A missing tool, required review, CI result or policy is a blocker, never a clean pass.
 After three failed solutions for one issue, the runtime requires recorded RCA and

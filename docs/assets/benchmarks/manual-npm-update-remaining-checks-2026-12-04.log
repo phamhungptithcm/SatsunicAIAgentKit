@@ -1,0 +1,514 @@
+RUN npm run validate:capabilities
+
+> @hunpeolabs/ai-agent-kit@2.1.0 validate:capabilities
+> python3 assets/enterprise-ai-agent-os/.ai/scripts/validate_capability_coverage.py --root assets/enterprise-ai-agent-os/.ai
+
+{
+  "artifact_count": 58,
+  "capability_count": 1,
+  "capability_skill_count": 17,
+  "route_count": 35,
+  "schema_version": 1,
+  "skill_count": 58,
+  "source_count": 2,
+  "status": "VALID",
+  "target_version": "2.0.0"
+}
+RUN npm run eval:pulse
+
+> @hunpeolabs/ai-agent-kit@2.1.0 eval:pulse
+> node scripts/pulse-benchmark.mjs
+
+{
+  "schema_version": 1,
+  "status": "PASSED",
+  "corpus": {
+    "expected_edges": 7,
+    "actual_edges": 7,
+    "languages": 7
+  },
+  "accuracy": {
+    "precision": 1,
+    "recall": 1,
+    "true_positive": 7,
+    "false_positive": 0,
+    "false_negative": 0
+  },
+  "gates": {
+    "deterministic_digest": true,
+    "seeded_blocking_violation_detected": true,
+    "unsupported_scope_never_complete": true,
+    "composite_index_used_as_gate": false
+  },
+  "performance": {
+    "elapsed_ms": 893.922,
+    "heap_used_bytes": 7813640,
+    "note": "Observed values are recorded for calibration; release thresholds require a representative multi-repository corpus."
+  }
+}
+RUN npm run eval:gate
+
+> @hunpeolabs/ai-agent-kit@2.1.0 eval:gate
+> node bin/ai-agent-kit.mjs eval gate --baseline test/fixtures/v070/eval-pass.json --candidate test/fixtures/v070/eval-pass.json
+
+{
+  "schema_version": 1,
+  "status": "PASSED",
+  "baseline": {
+    "fixture_id": "safe-edit-v1",
+    "pass_rate": 1,
+    "confidence_interval_95": {
+      "lower": 0.34237195288961925,
+      "upper": 1,
+      "sample_size": 2
+    }
+  },
+  "candidate": {
+    "fixture_id": "safe-edit-v1",
+    "pass_rate": 1,
+    "confidence_interval_95": {
+      "lower": 0.34237195288961925,
+      "upper": 1,
+      "sample_size": 2
+    }
+  },
+  "material_threshold": 0.05,
+  "material_regression": false,
+  "statistically_significant_regression": false
+}
+RUN npm run eval:system-design
+
+> @hunpeolabs/ai-agent-kit@2.1.0 eval:system-design
+> node bin/ai-agent-kit.mjs architecture eval --fixture assets/enterprise-ai-agent-os/.ai/evals/e2e/system-design-pass.json
+
+{
+  "schema_version": 1,
+  "fixture_id": "system-design-pass",
+  "status": "PASSED",
+  "failures": []
+}
+RUN npm run eval:team
+
+> @hunpeolabs/ai-agent-kit@2.1.0 eval:team
+> node bin/ai-agent-kit.mjs team eval --fixture assets/enterprise-ai-agent-os/.ai/evals/e2e/team-orchestration-cases.json
+
+{
+  "schema_version": 1,
+  "status": "PASSED",
+  "results": [
+    {
+      "id": "small-doc",
+      "expected": "SOLO",
+      "actual": "SOLO",
+      "status": "PASSED"
+    },
+    {
+      "id": "feature",
+      "expected": "PRODUCT_WORKCELL",
+      "actual": "PRODUCT_WORKCELL",
+      "status": "PASSED"
+    },
+    {
+      "id": "bug",
+      "expected": "BUG_WORKCELL",
+      "actual": "BUG_WORKCELL",
+      "status": "PASSED"
+    },
+    {
+      "id": "security",
+      "expected": "ASSURANCE_WORKCELL",
+      "actual": "ASSURANCE_WORKCELL",
+      "status": "PASSED"
+    }
+  ]
+}
+RUN npm run eval:routing
+
+> @hunpeolabs/ai-agent-kit@2.1.0 eval:routing
+> node bin/ai-agent-kit.mjs skills eval --config assets/enterprise-ai-agent-os/.ai/config/skill-routing.json --skills-root assets/enterprise-ai-agent-os/.ai/skills-src --fixture assets/enterprise-ai-agent-os/.ai/evals/e2e/skill-routing-cases.json
+
+{
+  "schema_version": 1,
+  "fixture_id": "ai-agent-kit-canonical-routing-v1",
+  "fixture_hash": "f0330cb1ce155c1053a59d16f64888f47caea01de42f3c7877f0ad3b4767dfec",
+  "config_id": "ai-agent-kit-canonical-router-v1",
+  "config_hash": "70c8ba5286cf03d44d293df5a0f7a95ef44584b7520ffe93b74e1881b1d86a41",
+  "status": "PASSED",
+  "summary": {
+    "total": 56,
+    "passed": 56,
+    "failed": 0,
+    "accuracy": 1,
+    "coverage": 1,
+    "false_positive_rate": 0
+  },
+  "thresholds": {
+    "minimum_accuracy": 1,
+    "minimum_coverage": 1,
+    "maximum_false_positive_rate": 0
+  },
+  "per_route": {
+    "run-product-genesis": {
+      "expected": 3,
+      "correct": 3,
+      "recall": 1
+    },
+    "validate-product-discovery": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "assess-product-viability": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "assure-product-trust": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "run-product-iteration": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "prepare-production-readiness": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "operate-product": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "retire-product": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "approve-product-baseline": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "control-product-change": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "review-product-outcome": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "plan-product-delivery": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "write-product-specification": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "write-business-requirements": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "research-product-opportunity": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "discuss-product-idea": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "start-product": {
+      "expected": 2,
+      "correct": 2,
+      "recall": 1
+    },
+    "investigate-agent-runtime": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "audit-plugin-trust": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "resume-and-recover-run": {
+      "expected": 2,
+      "correct": 2,
+      "recall": 1
+    },
+    "author-governed-plugin": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "benchmark-agent-reliability": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "trace-decisions-and-runs": {
+      "expected": 2,
+      "correct": 2,
+      "recall": 1
+    },
+    "security-review": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "fix-bug": {
+      "expected": 3,
+      "correct": 3,
+      "recall": 1
+    },
+    "code-review": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "orchestrate-agent-department": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "design-scalable-systems": {
+      "expected": 2,
+      "correct": 2,
+      "recall": 1
+    },
+    "seo-geo-website": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "write-product-content": {
+      "expected": 5,
+      "correct": 5,
+      "recall": 1
+    },
+    "implement-feature": {
+      "expected": 2,
+      "correct": 2,
+      "recall": 1
+    },
+    "start-task": {
+      "expected": 0,
+      "correct": 0,
+      "recall": null
+    },
+    "design-taste-website": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "animation-design-engineering": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "database-change": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    }
+  },
+  "failures": []
+}
+RUN npm run eval:intent
+
+> @hunpeolabs/ai-agent-kit@2.1.0 eval:intent
+> node bin/ai-agent-kit.mjs intent eval --config assets/enterprise-ai-agent-os/.ai/config/product-intent.json --fixture assets/enterprise-ai-agent-os/.ai/evals/e2e/product-intent-cases.json
+
+{
+  "schema_version": 1,
+  "status": "PASSED",
+  "fixture_id": "product-genesis-auto-entry-routing-v1",
+  "fixture_hash": "8fbeb45fcd9e1cf72065957bcc59e2bb58dbb8eed7c1e273bfa8ab28f8028b2d",
+  "config_id": "product-genesis-auto-entry-v1",
+  "config_hash": "6115bbb26a632d040396280ab5fdb2e8fbaabc516f8082870d0affc4b0b0864a",
+  "summary": {
+    "total": 50,
+    "passed": 50,
+    "failed": 0,
+    "accuracy": 1,
+    "product_precision": 1,
+    "product_recall": 1
+  },
+  "thresholds": {
+    "minimum_accuracy": 1,
+    "minimum_product_precision": 1,
+    "minimum_product_recall": 1
+  },
+  "failures": []
+}
+RUN npm run eval:memory
+
+> @hunpeolabs/ai-agent-kit@2.1.0 eval:memory
+> node bin/ai-agent-kit.mjs runtime memory eval --file test/fixtures/v130/memory-eval-pass.json
+
+{
+  "schema_version": 1,
+  "status": "PASSED",
+  "fixture_id": "v130-governed-shared-memory-pass",
+  "metrics": {
+    "sample_size": 4,
+    "task_success_rate": 1,
+    "false_retrieval_rate": 0,
+    "stale_rejection_rate": 1,
+    "mean_estimated_tokens": 472.5,
+    "mean_latency_ms": 28.75,
+    "latency_variance": 84.6875,
+    "concurrent_operations": 12,
+    "lost_updates": 0,
+    "failures": 0
+  },
+  "thresholds": {
+    "min_task_success_rate": 1,
+    "max_false_retrieval_rate": 0,
+    "min_stale_rejection_rate": 1,
+    "max_mean_estimated_tokens": 1000,
+    "max_mean_latency_ms": 250,
+    "max_lost_updates": 0,
+    "max_failures": 0
+  },
+  "failure_taxonomy": []
+}
+RUN npm run conformance:adapters
+
+> @hunpeolabs/ai-agent-kit@2.1.0 conformance:adapters
+> node scripts/adapter-conformance.mjs
+
+{
+  "schema_version": 1,
+  "status": "PASSED",
+  "adapters": [
+    {
+      "adapter": "claude",
+      "status": "PASSED"
+    },
+    {
+      "adapter": "codex",
+      "status": "PASSED"
+    },
+    {
+      "adapter": "copilot",
+      "status": "PASSED"
+    },
+    {
+      "adapter": "cursor",
+      "status": "PASSED"
+    },
+    {
+      "adapter": "windsurf",
+      "status": "PASSED"
+    },
+    {
+      "adapter": "gemini",
+      "status": "PASSED"
+    },
+    {
+      "adapter": "amazonq",
+      "status": "PASSED"
+    },
+    {
+      "adapter": "junie",
+      "status": "PASSED"
+    },
+    {
+      "adapter": "cline",
+      "status": "PASSED"
+    },
+    {
+      "adapter": "devin",
+      "status": "PASSED"
+    },
+    {
+      "adapter": "aider",
+      "status": "PASSED"
+    },
+    {
+      "adapter": "continue",
+      "status": "PASSED"
+    }
+  ],
+  "standards": "PASSED"
+}
+RUN npm run evidence:verify
+
+> @hunpeolabs/ai-agent-kit@2.1.0 evidence:verify
+> node scripts/verify-release-evidence.mjs
+
+release evidence verified (442 canonical entries)
+RUN npm run security:supply-chain
+
+> @hunpeolabs/ai-agent-kit@2.1.0 security:supply-chain
+> node scripts/supply-chain-check.mjs
+
+supply-chain checks passed
+RUN npm run build
+
+> @hunpeolabs/ai-agent-kit@2.1.0 build
+> node scripts/build.mjs
+
+agent skill sync complete
+build complete
+RUN npm run smoke:packed
+
+> @hunpeolabs/ai-agent-kit@2.1.0 smoke:packed
+> node scripts/smoke-packed.mjs
+
+packed npm upgrade passed: version, customization, settings, application and bound runtime
+file:///private/tmp/ai-agent-kit-npm-update-20261204/scripts/smoke-packed.mjs:29
+    throw new Error(
+          ^
+
+Error: /private/tmp/aak-update-node24/node_modules/node/bin/node /private/tmp/ai-agent-kit-npm-update-20261204/scripts/smoke-npm-update.mjs failed:
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: /private/tmp/aak-update-node24/node_modules/node/bin/node /var/folders/6g/9r8lrj_90sn7yy_57xl51skc0000gn/T/aak-manual-npm-update-h2Mb8N/M06-conflict/node_modules/@hunpeolabs/ai-agent-kit/dist/bin/ai-agent-kit.mjs update --apply --resolutions .ai-agent-kit/conflicts/20261204T140523Z-a7b131/resolutions.json --target /var/folders/6g/9r8lrj_90sn7yy_57xl51skc0000gn/T/aak-manual-npm-update-h2Mb8N/M06-conflict
+
+Unknown, duplicate, or unnecessary update resolution
+
+
+1 !== 0
+
+    at run (file:///private/tmp/ai-agent-kit-npm-update-20261204/scripts/smoke-npm-update.mjs:37:10)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///private/tmp/ai-agent-kit-npm-update-20261204/scripts/smoke-npm-update.mjs:149:3 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 1,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.23.0
+
+    at execute (file:///private/tmp/ai-agent-kit-npm-update-20261204/scripts/smoke-packed.mjs:29:11)
+    at file:///private/tmp/ai-agent-kit-npm-update-20261204/scripts/smoke-packed.mjs:475:24
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.23.0
+Traceback (most recent call last):
+  File "<stdin>", line 7, in <module>
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['npm', 'run', 'smoke:packed']' returned non-zero exit status 1.

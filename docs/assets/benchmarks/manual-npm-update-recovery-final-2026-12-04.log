@@ -1,0 +1,28 @@
+
+> @hunpeolabs/ai-agent-kit@2.1.0 smoke:npm-update
+> node scripts/smoke-npm-update.mjs --from M06
+
+RUN M06-conflict
+INFO M06: dependency 2.0.0; activation 2.0.0 after failed postinstall
+PASS M06: conflicting npm update preserves installed files; exact-input resolution and activation resume successfully
+RUN M07-chat-range
+PASS M07: chat update pins the acquired version while keeping the caret dependency range
+{
+  "status": "PASSED",
+  "scope": "M06_THROUGH_M07",
+  "node": "v24.23.0",
+  "scenarios": [
+    {
+      "id": "M06",
+      "status": "PASSED",
+      "detail": "conflicting npm update preserves installed files; exact-input resolution and activation resume successfully"
+    },
+    {
+      "id": "M07",
+      "status": "PASSED",
+      "detail": "chat update pins the acquired version while keeping the caret dependency range"
+    }
+  ],
+  "evidence_class": "LOCAL_NPM_REGISTRY_SYNTHETIC_ARCHIVES",
+  "published": false
+}

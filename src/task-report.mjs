@@ -1,3 +1,4 @@
+import { renderResourceEvidence } from "./resource-gates.mjs";
 import { verificationDecision } from "./verification.mjs";
 import { inspectProductionHarness } from "./production-harness.mjs";
 import crypto from "node:crypto";
@@ -566,6 +567,7 @@ export function renderFinalTaskReport(report, { compact = false } = {}) {
     const qualityPassed = report.quality.counts.PASSED ?? 0;
     return [
       `Verification: ${report.verification?.status ?? "UNAVAILABLE"} | Progress: ${progress} | Production: ${report.production_readiness.status}`,
+      renderResourceEvidence(report.verification, { compact: true }),
       renderUsageSummary(report.usage, { compact: true }),
       `Completed: ${completed} | Remaining: ${report.progress.remaining.length} | Blockers: ${report.production_readiness.blockers.length}`,
       `Quality: ${qualityPassed} PASSED | Worktree: ${report.code_status.git.status}`,
@@ -581,6 +583,8 @@ Commit: ${report.task.repository_commit ?? "Unavailable"}
 Generated: ${report.generated_at}
 Verification: ${report.verification?.status ?? "UNAVAILABLE"}
 ${(report.verification?.blockers ?? []).map((blocker) => `  - ${blocker}`).join("\n")}
+
+${renderResourceEvidence(report.verification)}
 
 Progress: ${progress} — ${report.progress.verified}/${report.progress.applicable} applicable criteria verified
 

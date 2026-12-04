@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-04",
+  "scope": "STRUCTURED_POST_CHANGE_GUIDANCE",
+  "published": false,
+  "source_checkout": "/private/tmp/ai-agent-kit-npm-update-20261204",
+  "change": "Separate labeled bullet sections for bug-fix and implementation handoffs; layouts for other report purposes.",
+  "checks": {
+    "build": "PASSED",
+    "configuration": "PASSED",
+    "generated_skill_sync": "PASSED",
+    "diff_whitespace": "PASSED",
+    "targeted_tests": {
+      "passed": 5,
+      "failed": 0,
+      "scope": [
+        "mandatory context budget",
+        "writing guidance delivery",
+        "profile definition validation",
+        "skill resource formatting",
+        "host mirror parity"
+      ]
+    }
+  },
+  "positive_cases": [
+    "Complete format definitions accepted",
+    "Writing guidance included in coding context",
+    "Generated host resources match canonical resources"
+  ],
+  "negative_cases": [
+    "Missing format, optional content, evidence section or profile rejected",
+    "Missing custom profile form rejected",
+    "Excluded mandatory context blocks compilation"
+  ],
+  "coverage": {
+    "kind": "Local configuration and guidance delivery",
+    "code_coverage": "NOT_MEASURED",
+    "not_run": [
+      "Live host model adherence to the new section layout",
+      "Semantic grading of generated handoffs"
+    ],
+    "executable_behavior": "Unchanged; edits are instructions and report documentation."
+  },
+  "logs": {
+    "build": {
+      "file": "structured-output-build-2026-12-04.log",
+      "sha256": "993ed03f6a69c4567cddb0fa2f7e0d90bad3c6c857c12df4184e3a49bb4241d9"
+    },
+    "config": {
+      "file": "structured-output-config-2026-12-04.log",
+      "sha256": "900dd2aa64d5cd1f55d70ca550ce96765728cd5b12681b9085d33b7bc9d18d03"
+    },
+    "tests": {
+      "file": "structured-output-tests-2026-12-04.log",
+      "sha256": "a780c5ef3852e989dfc7626d08c999680f921d3cdbf176df444c93d126c70a68"
+    }
+  }
+}

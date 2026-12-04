@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "status": "PASSED",
+  "scope": "REAL_MODEL_FILE_WRITE_QUALIFICATION",
+  "platform": "linux",
+  "arch": "x64",
+  "node": "v22.22.2",
+  "root": "/tmp/aak-mendix-write-G3qKxu",
+  "project": "KitQualification.mpr",
+  "fixture": "/tmp/aak-mendix-qualification-zuDBYE/app",
+  "steps": [
+    "installation preserved the valid baseline",
+    "unbound session rejected by real governance binding",
+    "real MDL preflight, semantic diff and official candidate validation passed without changing baseline",
+    "validated candidate applied through actual task/session authority and trusted one-use receipt",
+    "receipt replay rejected",
+    "applied model passed official validation"
+  ],
+  "compatibilityOverride": "PROCESS_LOCAL_TEST_ONLY",
+  "productionWritesEnabled": false,
+  "studioProReopen": "NOT_RUN",
+  "behavior": "NOT_RUN",
+  "identity": {
+    "version": "11.13.0",
+    "format": 2,
+    "name": "KitQualification",
+    "nameSource": "mpr-filename"
+  },
+  "mxcli": {
+    "path": "/qualification/kit-cache/v0.35.0/linux-x64/mxcli",
+    "version": "v0.35.0",
+    "sha256": "f781abf05142144999dda97fc75a41af4c98c379d7b4adcd1f235de7607f195b",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "baselineRevision": "70ba517f0daa3a10b55034b7b7604c70e983ea560859f7d99988f994e27ae63f",
+  "target": {
+    "version": "11.13.0",
+    "format": 2,
+    "platform": "linux",
+    "arch": "x64",
+    "mxcliSha256": "f781abf05142144999dda97fc75a41af4c98c379d7b4adcd1f235de7607f195b"
+  },
+  "preview": {
+    "receipt": "fa5edfc8-2549-46b4-aeb1-64fe09cc7b0c",
+    "beforeRevision": "70ba517f0daa3a10b55034b7b7604c70e983ea560859f7d99988f994e27ae63f",
+    "afterRevision": "55532da1727d8153853838f805674c849feb8633a99a11f72fa0a5f692f25698",
+    "diff": "--- Microflow.MyFirstModule.CalculateTotal (current)\n+++ Microflow.MyFirstModule.CalculateTotal (script)\n@@ -4,5 +4,5 @@\n )\n returns Decimal as $Total\n begin\n-  return $Quantity + $Price;\n+  return $Quantity * $Price;\n end;\n\n\nSummary: 0 new, 1 modified, 0 removed — exec would write 1 unit(s)\n",
+    "validation": "Using mx: /root/.mxcli/mxbuild/11.13.0/modeler/mx\nChecking a temporary copy (mx writes into the project it checks; the project on disk is not changed).\nChecking project /tmp/aak-mendix-write-G3qKxu/.ai-agent-kit/mendix/changes/fa5edfc8-2549-46b4-aeb1-64fe09cc7b0c/candidate/KitQualification.mpr...\nChecking your app for issues...\nChecking the version of the mpr file.\nThe mpr file version is '11.13.0'.\nLoading the mpr file.\nThe mpr file version is '11.13.0'.\nChecking app for errors...\nThe app contains: 0 errors.\nProject check passed.\n",
+    "behaviorTest": "NOT_RUN",
+    "applied": false
+  },
+  "applied": {
+    "status": "APPLIED",
+    "receipt": "fa5edfc8-2549-46b4-aeb1-64fe09cc7b0c",
+    "changed": [
+      "KitQualification.mpr",
+      "mprcontents/24/24/24246a42-b69b-4647-9c58-74a78b00eb41.mxunit"
+    ],
+    "modelValidation": "PASSED_ON_IDENTICAL_CANDIDATE",
+    "behaviorTest": "NOT_RUN",
+    "next": "Run the task's behavior regression and required review before reporting completion."
+  },
+  "validation": {
+    "modelValidation": "Using mx: /root/.mxcli/mxbuild/11.13.0/modeler/mx\nChecking a temporary copy (mx writes into the project it checks; the project on disk is not changed).\nChecking project /tmp/aak-mendix-write-G3qKxu/KitQualification.mpr...\nChecking your app for issues...\nChecking the version of the mpr file.\nThe mpr file version is '11.13.0'.\nLoading the mpr file.\nThe mpr file version is '11.13.0'.\nChecking app for errors...\nThe app contains: 0 errors.\nProject check passed.\n",
+    "behaviorTest": "NOT_RUN"
+  },
+  "sourcePreserved": true
+}
+[1/7] Checking Node, Git and the target repository...
+[2/7] Preparing OpenAI Codex configuration and checking optional integrations...
+[3/7] Installing skills, rules and the version-bound agent runtime...
+[4/7] Checking optional repository search tools (native search is available as fallback)...
+      CodeGraph: MISSING
+      CocoIndex: MISSING
+[5/7] Checking installed hook commands and offline runtime resolution...
+[6/7] Validating the installation, preserved files and verification setup...
+[7/7] Saving the installation report and next steps...
+[Mendix 1/7] Finding the project...
+[Mendix 2/7] Preparing verified mxcli v0.35.0...
+[Mendix 3/7] Reading the model version and checking the matching validator...
+[Mendix 4/7] Merging MCP configuration without replacing existing servers...
+[Mendix 5/7] Installing scoped Mendix guidance and a persistent local runtime...
+[Mendix 6/7] Verifying the installed bridge and preserving model files...
+[Mendix 7/7] Saving the report...
+Mendix model access configured — KitQualification (KitQualification.mpr), Mendix 11.13.0.
+Model reading: ready; model writes: unavailable until validator and version qualification pass.
+Agent connection: configured; reload the selected host and accept its project trust if required.
+Validator: PASSED
+Preserved: model files, existing MCP servers, local guidance.
+Report: /tmp/aak-mendix-write-G3qKxu/.ai-agent-kit/mendix/installation.json
+AI Agent Kit — DONE (installation complete)
+Version: 2.1.0
+Installed for: codex
+Files: 1098 created, 0 updated, 0 preserved
+Local hook probes: LOCAL_PROBES_PASSED; native host connection: pending
+Python: not required by Codex/Claude default hooks
+Optional indexes: CodeGraph MISSING; CocoIndex MISSING
+Missing optional indexes use native repository search; daily work can continue.
+Verification: CONFIGURATION_REQUIRED
+
+Next steps:
+1. codex CLI was not found on PATH. For CLI use, install the host from https://developers.openai.com/codex/cli, sign in, then reopen this project. If using a desktop host, open the project there and check its hook support.
+2. Ask your agent to identify the real test/build commands for this project and configure verification.
+3. Ask your agent to review and pin the project checks and identify the required independent reviewer before the first verified handoff. Installation does not approve its own checks or review.
+4. Open or reload codex in this repository; accept project trust if prompted. Native hook dispatch is checked by the host session.
+Continue in your coding agent:
+You do not need kit commands or task IDs.
+Ask your agent: "Check setup, resolve the remaining steps you can, then help me with my task."
+
+Report: /tmp/aak-mendix-write-G3qKxu/.ai-agent-kit/transactions/20261204T163933Z-6fcf6c/report.json
+Backups: /tmp/aak-mendix-write-G3qKxu/.ai-agent-kit/backups/20261204T163933Z-6fcf6c
+Application source and Git history were preserved.

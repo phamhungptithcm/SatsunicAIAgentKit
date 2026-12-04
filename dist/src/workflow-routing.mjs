@@ -1,3 +1,5 @@
+import { requestConstraints } from "./task-constraints.mjs";
+import { routeSkill, loadSkillRoutingConfig } from "./skill-routing.mjs";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -16,6 +18,7 @@ export function inferTaskIntent(hint = "") {
   if (/^(?:(?:what(?:'s| is)|show|get|report|check|cho minh xem)\s+)?(?:(?:the|current|task)\s+)*(?:status|progress|trang thai|tien do)\b/.test(text)) return "status";
   if (/\b(resume|continue|tiep tuc|lam tiep)\b/.test(text)) return "resume";
   if (/\b(investigate|debug|diagnose|explain|tim nguyen nhan|dieu tra)\b/.test(text)) return "investigate";
+  if (requestConstraints(hint).read_only) return /\b(review|audit|danh gia)\b/.test(text) ? "review" : "investigate";
   if (/\b(fix|bug|repair|sua loi|sua bug)\b/.test(text)) return "fix";
   if (/\b(refactor|tai cau truc)\b/.test(text)) return "refactor";
   if (/\b(review|audit|danh gia)\b/.test(text)) return "review";
@@ -128,6 +131,7 @@ export function routeTask(input = {}) {
   const result = {
     schema_version: 1, status: ambiguous ? "BLOCKED" : "READY", target: resolution.target,
     workspace_root: resolution.workspace_root ?? null, repository_url: resolution.repository_url ?? null,
+    constraints: requestConstraints(hint, intent),
     project_state: state, observed_project_state: observedState, task_intent: intent, scope, workflow, reason,
     evidence: context.evidence, boundaries: context.boundaries, surrounding_context: resolution.workspace_root && resolution.workspace_root !== resolution.target ? detectProjectContext(resolution.workspace_root) : null, inspection: { errors: context.errors, incomplete: context.incomplete, read_only: true },
     confirmation: {
@@ -142,6 +146,15 @@ export function routeTask(input = {}) {
   };
   if (task && input.persist !== false) {
     task.workflow_routing = result;
+    const skillsConfig = path.join(stateRoot, ".ai/config/skill-routing.json");
+    if (fs.existsSync(skillsConfig)) {
+      const routed = routeSkill({ config: loadSkillRoutingConfig(skillsConfig), hint: result.effective_request, constraints: result.constraints });
+      if (result.workflow !== "product_discovery" && ["run-product-genesis", "start-product"].includes(routed.primary)) {
+        routed.primary = "implement-feature"; routed.primary_skill = "implement-feature/SKILL.md";
+        routed.status = "ROUTED"; routed.reason = "EXPLICIT_DISCOVERY_REQUIRED";
+      }
+      task.skill_routing = { ...routed, route_id: routed.primary, skill: routed.primary_skill };
+    } else task.skill_routing = null;
     const explicitRequest = input.correction ?? input.goal ?? (input.hint && !["status", "resume"].includes(inferTaskIntent(input.hint)) ? input.hint : null);
     if (explicitRequest && !["status", "resume"].includes(inferTaskIntent(explicitRequest))) task.goal = explicitRequest;
     if (Array.isArray(input.acceptanceCriteria) && input.acceptanceCriteria.length) task.acceptance_criteria = input.acceptanceCriteria;

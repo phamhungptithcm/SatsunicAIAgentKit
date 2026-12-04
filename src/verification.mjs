@@ -1,3 +1,4 @@
+import { validateResourcePolicy, evaluateResourceResult } from "./resource-gates.mjs";
 import { redactSensitive } from "./action-gateway.mjs";
 import crypto from "node:crypto";
 import { selectVerificationChecks, VERIFICATION_TIERS, VERIFICATION_RISKS } from "./verification-selection.mjs";
@@ -40,7 +41,7 @@ export function validateVerificationPolicy(policy) {
     }
     if (typeof check.required !== "boolean" || typeof check.commit !== "boolean") throw new Error("Checks must declare required and commit booleans.");
     if (!["test", "static", "typecheck", "build", "security", "review", "ci"].includes(check.kind)) throw new Error("Check evidence kind is invalid.");
-    if (!["exit", "json", "ocr"].includes(check.parser)) throw new Error("Check parser is invalid.");
+    if (!["exit", "json", "ocr", "resource"].includes(check.parser)) throw new Error("Check parser is invalid.");
     if (check.kind === "ci" && check.parser !== "json") throw new Error("CI checks require candidate-bound JSON.");
     if (typeof check.command !== "string" || !check.command || check.command.includes("\0") || !Array.isArray(check.args) || check.args.some((arg) => typeof arg !== "string" || arg.includes("\0"))) throw new Error("Check command must be an executable and argument array.");
     if (!Number.isInteger(check.timeout_ms) || check.timeout_ms < 1 || check.timeout_ms > (check.tier === "release" ? 3600000 : 600000)) throw new Error("Check timeout must be bounded: ordinary checks 600000 ms; release checks 3600000 ms.");
@@ -49,6 +50,7 @@ export function validateVerificationPolicy(policy) {
   }
   if (!policy.checks.some((check) => check.required && check.kind !== "ci" && check.kind !== "review")) throw new Error("At least one required deterministic check is necessary.");
   if (!policy.checks.some((check) => check.required && check.commit)) throw new Error("At least one required commit check is necessary.");
+  validateResourcePolicy(policy);
   return policy;
 }
 
@@ -106,6 +108,10 @@ export function parseVerificationResult(root, check, result, candidateHash) {
   if (check.parser === "exit") return { status: result.status === 0 ? "PASSED" : "FAILED" };
   try {
     const value = JSON.parse(String(result.stdout));
+    if (check.parser === "resource") {
+      const evaluated = evaluateResourceResult(check.resource_contract, value);
+      return result.status === 0 ? evaluated : { ...evaluated, status: "FAILED", reason: "Resource command exited unsuccessfully." };
+    }
     if (check.parser === "ocr") {
       if (!Array.isArray(value.comments) || !value.llm || value.llm.provider !== check.provider || value.llm.model !== check.model) throw new Error("OCR comments and resolved provider/model must match the policy.");
       if (value.status === "skipped") return { status: "SKIPPED" };
@@ -116,10 +122,12 @@ export function parseVerificationResult(root, check, result, candidateHash) {
     if (value.schema_version !== 1 || !STATUSES.has(value.status)) throw new Error("Expected schema_version:1 and explicit check status.");
     if (check.kind === "ci" && (value.candidate_hash !== candidateHash || typeof value.run_url !== "string" || !value.run_url.startsWith("https://"))) throw new Error("CI result must match candidate_hash and identify the provider run.");
     return { status: result.status === 0 || value.status !== "PASSED" ? value.status : "FAILED", reason: typeof value.reason === "string" ? redactSensitive(value.reason.slice(0, 1000)) : null, run_url: value.run_url ?? null };
-  } catch (error) { return { status: "TOOL_ERROR", reason: "Malformed or mismatched provider result. Inspect bounded provider diagnostics in the authorized execution environment." }; }
+  } catch (error) { if (check.parser === "resource") return { status: "TOOL_ERROR", reason: redactSensitive(String(error.message).slice(0, 1000)) }; return { status: "TOOL_ERROR", reason: "Malformed or mismatched provider result. Inspect bounded provider diagnostics in the authorized execution environment." }; }
 }
 function taskSelection(root, policy, tier, id) {
-  const selection = selectVerificationChecks(root, policy, tier);
+  const task = id ? readDeliveryJson(root, `.ai-agent-kit/runtime/tasks/${deliveryId(id)}.json`) : null;
+  const intent = task ? [task.goal, ...(task.acceptance_criteria ?? [])].join(" ") : "";
+  const selection = selectVerificationChecks(root, policy, tier, intent);
   if (!id || tier === "fast") return selection;
   const latest = new Map(controlEvents(root, "recovery.issue").map(event => [event.issue.issue_id, event.issue]));
   for (const issue of latest.values()) {
@@ -165,7 +173,7 @@ export function runVerification(options) {
   const result = verificationDecision({ target: root, id, checksOnly: true, tier });
   if (executionError) { result.status = "BLOCKED"; result.blockers.push(executionError); }
   if (expired) { result.status = "BLOCKED"; result.blockers.push("Verification time budget exhausted."); }
-  const executionStatus = !expired && !executionError && selection.selected.every(selected => checks.some(check => check.id === selected.id && (!selected.required || check.status === "PASSED"))) ? "PASSED" : "BLOCKED";
+  const executionStatus = !expired && !executionError && !result.resource_gates?.profiles.some(profile => profile.status !== "PASSED") && selection.selected.every(selected => checks.some(check => check.id === selected.id && (!selected.required || check.status === "PASSED"))) ? "PASSED" : "BLOCKED";
   result.execution_status = executionStatus;
   publish("verification.finished", { status: result.status, execution_status: executionStatus, selected_checks: selection.selected.map(c => c.id), input_hash: before });
   return result;
@@ -173,7 +181,7 @@ export function runVerification(options) {
 
 export function verificationDecision(options, deps = {}) {
   const root = path.resolve(options.target ?? process.cwd()); const id = deliveryId(options.id);
-  const blockers = []; let policy; let inputHash; let candidate; let checks = []; let approvals = []; let review = { status: "NOT_RUN" }; let selection = null;
+  const blockers = []; let policy; let inputHash; let candidate; let checks = []; let approvals = []; let review = { status: "NOT_RUN" }; let selection = null; let resourceGates = null;
   try {
     policy = loadVerificationPolicy(root); inputHash = deliveryInput(root, id); candidate = deliveryCandidate(root);
     const route = readDeliveryJson(root, `.ai-agent-kit/runtime/tasks/${id}.json`).workflow_routing;
@@ -196,6 +204,14 @@ export function verificationDecision(options, deps = {}) {
         if (!run || !finished || (finished.execution_status ?? finished.status) !== "PASSED" || started?.run_id !== run.run_id || run.tier === "fast" || tier === "release" && run.tier !== "release" || !covered) blockers.push(`A successfully finished current ${tier} pipeline run is required; partial, expired or interrupted runs cannot complete a task.`);
       }
     }
+    resourceGates = { ...selection.resources, profiles: [] };
+    if (tier !== "fast" && resourceGates.status === "ENFORCED") {
+      for (const profile of resourceGates.required_profiles) {
+        const covering = policy.checks.filter(check => check.required && check.parser === "resource" && check.resource_contract?.profile === profile && selection.selected.some(selected => selected.id === check.id));
+        resourceGates.profiles.push({ profile, check_ids: covering.map(check => check.id), status: covering.length ? "PENDING" : "MISSING" });
+        if (!covering.length) blockers.push(`Required resource check missing: ${profile}. Add a pinned executable resource contract with project budgets and scenarios; ordinary test success cannot cover this obligation.`);
+      }
+    }
     const executions = controlEvents(root, "verification.execution").filter((e) => e.task_id === id);
     checks = policy.checks.map((check) => {
       const excluded = selection.excluded.find(c => c.id === check.id);
@@ -214,6 +230,10 @@ export function verificationDecision(options, deps = {}) {
       if (check.required && status !== "PASSED") blockers.push(`${check.id}: ${status}${reason ? ` (${reason})` : ""}`);
       return { id: check.id, kind: check.kind, required: check.required, status, reason, receipt_hash: evidence?.receipt_hash ?? null, command: { executable: check.command, args: check.args }, tool_version: check.tool_version, tool_identity: tool, result };
     });
+    for (const profile of resourceGates.profiles) {
+      if (profile.status !== "MISSING") profile.status = profile.check_ids.every(checkId => checks.some(check => check.id === checkId && check.status === "PASSED" && check.result?.resource?.profile === profile.profile)) ? "PASSED" : "BLOCKED";
+      if (profile.status === "BLOCKED") blockers.push(`Resource evidence incomplete: ${profile.profile}.`);
+    }
     if (!options.checksOnly && policy.review_required) {
       review = inspectFinalReview({ target: root, id }, deps);
       if (review.status !== "PASSED" || review.assurance?.status !== "VERIFIED") blockers.push(`Independent review: ${review.status}/${review.assurance?.status ?? "UNAVAILABLE"}`);
@@ -230,7 +250,7 @@ export function verificationDecision(options, deps = {}) {
       if (!resolution || !request.packet.options.includes(resolution.choice) || request.scope_hash !== scopeHash || Date.parse(request.expires_at) <= Date.now()) blockers.push(`Decision ${request.request_id}: waiting, rejected, stale or expired.`);
     }
   } catch (error) { blockers.push(error.message); }
-  return { schema_version: 1, task_id: id, status: blockers.length ? "BLOCKED" : selection?.partial ? "PARTIAL" : "PASSED", tier: selection?.tier ?? null, selection, candidate, input_hash: inputHash, policy_hash: policy ? deliveryDigest(policy) : null, checks, review, approvals, blockers, local_success: checks.some((c) => c.kind !== "ci") && checks.filter((c) => c.required && c.kind !== "ci" && !["DEFERRED", "NOT_APPLICABLE"].includes(c.status)).every((c) => c.status === "PASSED"), ci_success: checks.some((c) => c.kind === "ci") ? checks.filter((c) => c.kind === "ci").every((c) => c.status === "PASSED") : null, limitations: ["Host must protect trusted installation and Git control store from candidate writes.", "Local completion is not merge, publication, deployment, or proof of absence of defects."] };
+  return { schema_version: 1, task_id: id, status: blockers.length ? "BLOCKED" : selection?.partial ? "PARTIAL" : "PASSED", tier: selection?.tier ?? null, selection, resource_gates: resourceGates, candidate, input_hash: inputHash, policy_hash: policy ? deliveryDigest(policy) : null, checks, review, approvals, blockers, local_success: checks.some((c) => c.kind !== "ci") && checks.filter((c) => c.required && c.kind !== "ci" && !["DEFERRED", "NOT_APPLICABLE"].includes(c.status)).every((c) => c.status === "PASSED"), ci_success: checks.some((c) => c.kind === "ci") ? checks.filter((c) => c.kind === "ci").every((c) => c.status === "PASSED") : null, limitations: ["Host must protect trusted installation and Git control store from candidate writes.", "Local completion is not merge, publication, deployment, or proof of absence of defects."] };
 }
 export function assertVerifiedCompletion(options, deps) {
   const report = verificationDecision({ target: options.target, id: options.id, tier: options.tier }, deps);
@@ -252,6 +272,28 @@ export function proposeVerificationPolicy(options) {
   if (!previous) throw new Error("Install a baseline policy first.");
   const policy = validateVerificationPolicy(readDeliveryJson(root, options.file ?? VERIFICATION_POLICY));
   return { previous_hash: deliveryDigest({ policy: previous.policy, protected_sources: previous.protected_sources }), policy, protected_sources: protectedSources(root, policy), source: options.file ?? VERIFICATION_POLICY };
+}
+
+// Read-only intake evidence: surface protected changes before implementation,
+// without installing, migrating or weakening the pinned policy.
+export function inspectVerificationBoundary(root) {
+  let previous;
+  try { previous = controlEvents(root, "verification.policy").at(-1); }
+  catch (error) {
+    if (!/not a git repository/i.test(error.message)) throw error;
+    return { status: "SETUP_REQUIRED", protected_roots: [], changed_paths: [], next_action: "Initialize or select the project Git repository before configuring verification. Routing can continue read-only." };
+  }
+  if (!previous) return { status: "SETUP_REQUIRED", protected_roots: ["test", "tests", "scripts", "package.json", "package-lock.json"], changed_paths: [], next_action: "Review project checks and configure independent review, then pin the policy before claiming verified completion." };
+  const current = protectedSources(root, previous.policy);
+  const changed = [...new Set([...Object.keys(current), ...Object.keys(previous.protected_sources)])].filter(file => current[file] !== previous.protected_sources[file]);
+  const policyChanged = deliveryDigest(readDeliveryJson(root, previous.source)) !== deliveryDigest(previous.policy);
+  return {
+    status: changed.length || policyChanged ? "MIGRATION_REQUIRED" : "UNCHANGED",
+    protected_roots: ["test", "tests", "scripts", "package.json", "package-lock.json", ...(previous.policy.protected_paths ?? [])],
+    changed_paths: [...(policyChanged ? [previous.source] : []), ...changed],
+    previous_hash: deliveryDigest({ policy: previous.policy, protected_sources: previous.protected_sources }),
+    next_action: "If planned edits touch protected inputs (including new regression tests), prepare the exact policy proposal for the configured independent operator. Preserve the baseline and task history."
+  };
 }
 
 // Signed operator approval for policy migrations; the writer cannot self-approve.

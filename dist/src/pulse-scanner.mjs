@@ -128,7 +128,12 @@ function gitState(root, deadline, revision = null) {
   const unstaged = runGit(root, ["diff", "--binary", "--no-ext-diff", "--no-textconv", "--", ".", ":(exclude).ai-agent-kit/**", ":(exclude).codegraph/**", ":(exclude).cocoindex_code/**"], { deadline, encoding: null, maxBuffer: 64 * 1024 * 1024 });
   const staged = runGit(root, ["diff", "--cached", "--binary", "--no-ext-diff", "--no-textconv", "--", ".", ":(exclude).ai-agent-kit/**", ":(exclude).codegraph/**", ":(exclude).cocoindex_code/**"], { deadline, encoding: null, maxBuffer: 64 * 1024 * 1024 });
   const untracked = untrackedState(root, deadline);
-  const available = commit.status === 0 && branch.status === 0 && status.status === 0 && unstaged.status === 0 && staged.status === 0 && untracked.available;
+  // A valid unborn branch has no commit yet, but its staged/working-tree content
+  // is still observable. Do not mistake first installation for missing Git proof.
+  const unresolvedHead = commit.status !== 0 ? runGit(root, ["rev-parse", "--verify", "--quiet", "HEAD"], { deadline }) : null;
+  const symbolicHead = unresolvedHead?.status === 1 ? runGit(root, ["symbolic-ref", "--quiet", "HEAD"], { deadline }) : null;
+  const unborn = symbolicHead?.status === 0 && /^refs\/heads\/[^\s]+$/.test(symbolicHead.stdout.trim());
+  const available = (commit.status === 0 || unborn) && branch.status === 0 && status.status === 0 && unstaged.status === 0 && staged.status === 0 && untracked.available;
   return {
     available,
     commit: commit.status === 0 ? commit.stdout.trim() : null,

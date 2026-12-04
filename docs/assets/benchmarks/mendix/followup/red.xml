@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="total" tests="2" failures="2" errors="0" skipped="0" time="0.020">
+    <testcase name="Quantity times unit price" classname=".qualification.kit-under-test.test.fixtures.mendix.total" file="/qualification/kit-under-test/test/fixtures/mendix/total.test.mdl" time="0.014">
+      <properties>
+        <property name="assertions" value="1"></property>
+      </properties>
+      <failure message="expected $result = 30, actual: 13">expected $result = 30, actual: 13</failure>
+    </testcase>
+    <testcase name="Zero quantity costs nothing" classname=".qualification.kit-under-test.test.fixtures.mendix.total" file="/qualification/kit-under-test/test/fixtures/mendix/total.test.mdl" time="0.002">
+      <properties>
+        <property name="assertions" value="1"></property>
+      </properties>
+      <failure message="expected $result = 0, actual: 10">expected $result = 0, actual: 10</failure>
+    </testcase>
+  </testsuite>
+</testsuites>

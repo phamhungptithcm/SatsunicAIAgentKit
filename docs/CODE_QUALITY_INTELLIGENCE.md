@@ -75,7 +75,8 @@ The kit does not try to encode every programming language on day one. It gives a
 3. Apply any matching language profiles.
 4. Apply any matching platform/domain profiles.
 5. Apply API/database/concurrency/memory profiles when those risks appear, and
-   apply the human-writing profile when natural-voice rewriting is requested.
+   apply the human-writing profile before delivering agent prose or rewriting
+   supplied text. Agent outputs use the compact output-review mode.
 6. If a language or domain is missing, document the gap as a new team-approved profile candidate.
 
 That makes it practical to add more languages over time without weakening the base standard.

@@ -6,20 +6,18 @@
         "hooks": [
           {
             "type": "command",
-            "command": "AI_AGENT_KIT_ADAPTER=codex node .ai/scripts/governed_action_gateway.mjs",
-            "commandWindows": "powershell -NoProfile -ExecutionPolicy Bypass -Command \"$env:AI_AGENT_KIT_ADAPTER='codex'; node .ai\\scripts\\governed_action_gateway.mjs\"",
+            "command": "node .ai/scripts/host_hook.mjs codex gateway",
             "timeout": 30,
             "statusMessage": "Authorizing governed action"
           }
         ]
       },
       {
-        "matcher": "Edit|Write|NotebookEdit",
+        "matcher": "Edit|Write|NotebookEdit|apply_patch",
         "hooks": [
           {
             "type": "command",
-            "command": "python .ai/scripts/validate_implementation_approval.py --hook",
-            "commandWindows": "powershell -NoProfile -ExecutionPolicy Bypass -Command \"$p='.ai\\scripts\\validate_implementation_approval.py'; if (Get-Command py -ErrorAction SilentlyContinue) { py -3 $p --hook } elseif (Get-Command python -ErrorAction SilentlyContinue) { python $p --hook } elseif (Get-Command uv -ErrorAction SilentlyContinue) { uv run --python 3.11 python $p --hook } else { exit 1 }\"",
+            "command": "node .ai/scripts/host_hook.mjs codex approval",
             "timeout": 30,
             "statusMessage": "Checking tracked implementation approval"
           }
@@ -30,8 +28,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python .ai/scripts/enforce_command_policy.py --hook",
-            "commandWindows": "powershell -NoProfile -ExecutionPolicy Bypass -Command \"$p='.ai\\scripts\\enforce_command_policy.py'; if (Get-Command py -ErrorAction SilentlyContinue) { py -3 $p --hook } elseif (Get-Command python -ErrorAction SilentlyContinue) { python $p --hook } elseif (Get-Command uv -ErrorAction SilentlyContinue) { uv run --python 3.11 python $p --hook } else { exit 1 }\"",
+            "command": "node .ai/scripts/host_hook.mjs codex command",
             "timeout": 30,
             "statusMessage": "Checking command policy"
           }
@@ -44,36 +41,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "AI_AGENT_KIT_ADAPTER=codex node .ai/scripts/chat_session.mjs",
-            "commandWindows": "powershell -NoProfile -ExecutionPolicy Bypass -Command \"$env:AI_AGENT_KIT_ADAPTER='codex'; node .ai\\scripts\\chat_session.mjs\"",
+            "command": "node .ai/scripts/host_hook.mjs codex session",
             "timeout": 30,
             "statusMessage": "Binding the agent conversation"
-          }
-        ]
-      },
-      {
-        "matcher": "startup|resume|clear|compact",
-        "hooks": [
-          {
-            "type": "command",
-            "command": ".ai/scripts/bootstrap-repository-intelligence.sh --hook",
-            "commandWindows": "powershell -NoProfile -ExecutionPolicy Bypass -File .ai\\scripts\\bootstrap-repository-intelligence.ps1 -Hook",
-            "timeout": 120,
-            "statusMessage": "Checking repository intelligence gate"
-          }
-        ]
-      }
-    ],
-    "SubagentStart": [
-      {
-        "matcher": ".*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": ".ai/scripts/bootstrap-repository-intelligence.sh --hook",
-            "commandWindows": "powershell -NoProfile -ExecutionPolicy Bypass -File .ai\\scripts\\bootstrap-repository-intelligence.ps1 -Hook",
-            "timeout": 120,
-            "statusMessage": "Checking repository intelligence gate"
           }
         ]
       }
@@ -84,15 +54,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python .ai/scripts/validate_agent_config.py --quick",
-            "commandWindows": "powershell -NoProfile -ExecutionPolicy Bypass -Command \"$p='.ai\\scripts\\validate_agent_config.py'; if (Get-Command py -ErrorAction SilentlyContinue) { py -3 $p --quick } elseif (Get-Command python -ErrorAction SilentlyContinue) { python $p --quick } elseif (Get-Command uv -ErrorAction SilentlyContinue) { uv run --python 3.11 python $p --quick } else { exit 1 }\"",
-            "timeout": 60,
-            "statusMessage": "Validating agent configuration"
-          },
-          {
-            "type": "command",
-            "command": "AI_AGENT_KIT_ADAPTER=codex node .ai/scripts/final_task_report.mjs",
-            "commandWindows": "powershell -NoProfile -ExecutionPolicy Bypass -Command \"$env:AI_AGENT_KIT_ADAPTER='codex'; node .ai\\scripts\\final_task_report.mjs\"",
+            "command": "node .ai/scripts/host_hook.mjs codex stop",
             "timeout": 600,
             "statusMessage": "Running mandatory verification pipeline"
           }
@@ -104,8 +66,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "AI_AGENT_KIT_ADAPTER=codex node .ai/scripts/chat_session.mjs",
-            "commandWindows": "powershell -NoProfile -ExecutionPolicy Bypass -Command \"$env:AI_AGENT_KIT_ADAPTER='codex'; node .ai\\scripts\\chat_session.mjs\"",
+            "command": "node .ai/scripts/host_hook.mjs codex session",
             "timeout": 30,
             "statusMessage": "Binding the agent conversation"
           }
@@ -117,8 +78,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "AI_AGENT_KIT_ADAPTER=codex node .ai/scripts/chat_session.mjs",
-            "commandWindows": "powershell -NoProfile -ExecutionPolicy Bypass -Command \"$env:AI_AGENT_KIT_ADAPTER='codex'; node .ai\\scripts\\chat_session.mjs\"",
+            "command": "node .ai/scripts/host_hook.mjs codex session",
             "timeout": 3,
             "statusMessage": "Binding the agent conversation"
           }

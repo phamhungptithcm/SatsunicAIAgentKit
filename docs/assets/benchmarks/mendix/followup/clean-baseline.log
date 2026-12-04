@@ -1,0 +1,12 @@
+Using mx: /root/.mxcli/mxbuild/11.13.0/modeler/mx
+Checking a temporary copy (mx writes into the project it checks; the project on disk is not changed).
+Checking project /tmp/aak-mendix-qualification-zuDBYE/app/KitQualification.mpr...
+Checking your app for issues...
+Checking the version of the mpr file.
+The mpr file version is '11.13.0'.
+Loading the mpr file.
+The mpr file version is '11.13.0'.
+Checking app for errors...
+The app contains: 0 errors.
+Project check passed.
+WARNING: This is a vibe-coded PoC, alpha quality, use with caution.

@@ -1,0 +1,5 @@
+
+> @hunpeolabs/ai-agent-kit@2.1.0 smoke:packed
+> node scripts/smoke-packed.mjs
+
+packed install smoke test passed

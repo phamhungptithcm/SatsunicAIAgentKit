@@ -108,7 +108,9 @@
     "eval:developer": "node scripts/eval-developer.mjs",
     "harness:inventory": "node scripts/harness-matrix.mjs --inventory",
     "harness:matrix": "node scripts/harness-matrix.mjs",
-    "release:readiness": "node scripts/release-readiness.mjs"
+    "release:readiness": "node scripts/release-readiness.mjs",
+    "smoke:npm-update": "node scripts/smoke-npm-update.mjs",
+    "quality:svn": "node scripts/reference/svn.mjs"
   },
   "engines": {
     "node": ">=20"

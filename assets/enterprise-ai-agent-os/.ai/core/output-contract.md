@@ -1,52 +1,68 @@
 # Output Contract
 
-## Default presentation in the agent conversation
+## Before every delivery
 
-Lead with the outcome in the user's language, then concise verification and any
-remaining blocker. For a small change, a short paragraph and evidence links are
-usually sufficient. Do not print every heading below, CLI instructions or an
-internal task JSON merely because they exist. Preserve the required facts in
-the task report/evidence artifact and link it when detail matters. Never hide a
-failed or unrun required check, pending independent review, material risk or a
-user action needed to proceed. Expand the chat report when impact warrants it
-or the user asks. This changes presentation, not completion requirements.
+Use English unless another language is explicitly requested. Select the output
+profile below, draft its required information, apply
+`.ai/skills-src/humanize-writing/SKILL.md` in agent-output mode, and revise before
+sending. Recheck claims and required information after the last edit. Apply this
+to chat messages and written deliverables, including intake, help, and resume.
+The editing pass supports the task skill; it never replaces engineering checks
+or independent review. Do not announce an internal writing score.
 
-Completed engineering work should report:
+## Choose by the purpose of this message
 
-```text
-Summary
-Context reviewed
-Root cause / rationale
-Changes made
-Files changed
-Tests executed
-Validation results
-Compatibility impact
-Security and performance considerations
-Assumptions
-Remaining risks
-Memory candidates
-Final task report
-```
+An explicit user format takes precedence; map required facts into that format.
+Otherwise choose one primary profile below. If a blocker prevents delivery, lead
+with it. A status question uses progress even during implementation; a final
+answer uses delivery, not the last tool's log format. Combine profiles only when
+the user requests multiple deliverables, and avoid repeating shared facts.
 
-## Section Requirements
+| Profile | Required information, in reading order |
+| --- | --- |
+| answer | Direct answer; context needed to understand or use it |
+| plan | Intended outcome and scope; proposed steps; acceptance checks; material unknowns |
+| progress | Current state; meaningful change since the last update; next action; blocker if present |
+| investigation | Finding and confidence; evidence; affected scope; recommended next step |
+| review | Verdict; prioritized findings with location, impact, and remedy; reviewed scope and limitations |
+| verification | Result; what ran and where; observed outcomes; failed, skipped, or unrun required checks |
+| delivery | Outcome; correctness claims and evidence; impact; review focus; unresolved risks; next action |
+| blocked | Current state; exact obstacle and impact; next action and who can take it |
+| decision | Decision needed; viable options and consequences; recommendation and assumptions |
+| setup | Status; actions completed; preserved or changed configuration; remaining setup; report location |
+| release | Version and purpose; changes and user benefit; compatibility or upgrade action; publication evidence |
 
-- Summary: state the user-visible result in one or two sentences.
-- Context reviewed: list the source files, tests, docs, work items, CodeGraph facts, CocoIndex facts, and approval evidence actually inspected.
-- Context reviewed must include detected language/version/framework/tooling, application/platform/domain, and selected `.ai/quality-profiles/` when code is implemented or reviewed.
-- Root cause / rationale: explain the first incorrect state, capability gap, or design reason for the change.
-- Changes made: describe behavior changes, implementation approach, and intentional non-changes.
-- Files changed: list each file touched and why.
-- Tests executed: include commands and actual observed results.
-- Validation results: include quality gate status, manual checks, generated artifacts, and anything not verified.
-- Validation results must include selected code quality profiles and language-aware checks that passed, failed, were not applicable, or were not run.
-- Compatibility impact: cover APIs, data shape, migrations, clients, jobs, integrations, and deployment sequencing.
-- Security and performance considerations: cover auth, data privacy, sensitive logging, transactions, concurrency, capacity, observability, and rollback.
-- Assumptions: record unverified conditions the reviewer should confirm.
-- Remaining risks: record residual risk and follow-up owners.
-- Memory candidates: propose reusable learnings only; mark each with category, scope, source, confidence, status, and approver need. Use `None` when no durable team memory should be created.
-- Final task report: render `.ai/core/task-completion-report.md` from recorded evidence. Include weighted completion, completed and remaining criteria, quality gates, Git cleanliness, scoped known-issue language, production readiness and blockers, token usage, and cost status.
-- Final implementation review: include its decision, reviewed dimensions, findings discovered, fixes applied and re-verified, unresolved risks, limitations, and blockers. A success-style final output requires a current `PASSED` review.
+Detailed formats, optional fields, and examples:
+`.ai/skills-src/humanize-writing/references/report-formats.md`. Load only the
+selected profile when needed; users never need to name a profile or run a command.
 
-The agent must not claim a test, MR/PR, Jira update, document, diagram, screenshot, PPTX, or XLSX artifact exists unless it actually verified that evidence.
-The agent must not claim zero usage, zero cost, clean code, no issues, or production readiness when the required evidence is unavailable, stale, failed, or was not run.
+## Detail and trust
+
+Start with the main point, then explanation and evidence. Short replies need no
+headings. Reports use separate bold labels with a colon and short bullets.
+After a bug fix or implementation, load the delivery format: Summary, RCA
+(for fixes) or Requirements (for implementation), Solution, Impact, Functions,
+Code, Changed Locations, Business Rules, Test Results, Positive Cases, Negative
+Cases, Coverage, and Review Focus. Include Risks / Follow-up when material.
+Help a human assess correctness: connect each material claim to implementation,
+observed evidence, and its limits. File lists and passing counts alone are insufficient.
+
+Add optional detail only when it changes a decision, explains impact, supports a
+claim, or enables the next action. Keep long logs, file inventories, measurements,
+and methodology in linked evidence. Omit empty sections and irrelevant caveats.
+Never omit a material blocker, failed required check, or necessary user action to
+make the response shorter. Unknown facts remain unknown; do not invent content
+to fill a template.
+
+Keep observed, proposed, inferred, and unverified statements distinct. Verify
+artifact links and preserve exact commands, identifiers, quotations, and numbers.
+Never turn local checks into production proof, unknown cost into zero, or prepared
+release notes into publication. A success-style final output requires current
+required checks and a current PASSED final implementation review. Keep complete
+engineering evidence under `.ai/guides/report-evidence.md` and render the recorded
+`.ai/core/task-completion-report.md`; a compact chat summary does not waive it.
+
+This contract guides the agent. Mandatory context delivery is enforced by the
+compiler; SessionStart reminders reinforce it. Neither proves that every message
+was edited or that its prose is natural. Stop verification certifies engineering
+checks only. Do not create repeated Stop turns merely to polish wording.

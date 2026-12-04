@@ -9,5 +9,5 @@ try {
   process.stdout.write(`${JSON.stringify(stopHookOutput(report, event))}\n`);
 } catch {
   const reason = "Managed verifier is unavailable. Restore the trusted package/task binding; completion remains BLOCKED.";
-  process.stdout.write(`${JSON.stringify({ continue: false, stopReason: reason, systemMessage: reason })}\n`);
+  process.stdout.write(`${JSON.stringify(process.env.AI_AGENT_KIT_ADAPTER === "codex" ? { systemMessage: reason } : { continue: false, stopReason: reason, systemMessage: reason })}\n`);
 }

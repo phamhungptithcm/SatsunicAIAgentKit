@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "status": "PASSED",
+  "platform": "linux",
+  "arch": "x64",
+  "node": "v22.22.2",
+  "version": "11.13.0",
+  "steps": [
+    "official blank app passes baseline validation",
+    "two behavior assertions reproduce the bug",
+    "installation preserved the valid baseline",
+    "unbound session rejected by real governance binding",
+    "real MDL preflight, semantic diff and official candidate validation passed without changing baseline",
+    "validated candidate applied through actual task/session authority and trusted one-use receipt",
+    "receipt replay rejected",
+    "applied model passed official validation",
+    "same two behavior assertions pass after the guarded fix",
+    "official CLI reloads and validates the changed model; this is not Studio Pro GUI reopening"
+  ],
+  "nativeStudioPro": "NOT_RUN",
+  "windows": "NOT_RUN",
+  "productionWritesEnabled": false,
+  "mxcli": {
+    "path": "/qualification/kit-cache/v0.35.0/linux-x64/mxcli",
+    "version": "v0.35.0",
+    "sha256": "f781abf05142144999dda97fc75a41af4c98c379d7b4adcd1f235de7607f195b",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "target": {
+    "version": "11.13.0",
+    "format": 2,
+    "platform": "linux",
+    "arch": "x64",
+    "mxcliSha256": "f781abf05142144999dda97fc75a41af4c98c379d7b4adcd1f235de7607f195b"
+  }
+}
