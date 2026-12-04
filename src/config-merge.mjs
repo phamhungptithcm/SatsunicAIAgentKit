@@ -99,7 +99,7 @@ export function mergeHostToml(existing, incoming, baseline) {
   }
   const additions = new Map(), names = new Map(); section = "";
   for (const line of incoming.split("\n")) {
-    const table = line.match(/^\[([^\]]+)\]$/);
+    const table = line.match(/^\s*\[([^\[\]]+)\]\s*(?:#.*)?$/);
     if (table) { section = JSON.stringify(tomlKey(table[1])); names.set(section, table[1]); continue; }
     const parts = assignmentKey(line);
     if (!parts || sections.get(section)?.keys.has(parts[0]) || (section && inlineTables.has(JSON.parse(section)[0]))) continue;

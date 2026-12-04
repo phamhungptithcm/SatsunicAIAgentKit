@@ -11,6 +11,28 @@ import { bootstrap } from "../src/bootstrap.mjs";
 import { managedSection } from "../src/templates.mjs";
 import { main } from "../src/cli.mjs";
 import { createTransaction, writeConfigFile } from "../src/file-ops.mjs";
+import { mergeHostToml } from "../src/config-merge.mjs";
+
+test("Windows TOML line endings preserve table ownership and repeated setup", () => {
+  const incoming = 'approval_policy = "on-request"\r\n\r\n[features]\r\nhooks = true\r\n\r\n[agents]\r\nmax_threads = 5\r\n';
+  assert.equal(mergeHostToml(incoming, incoming), incoming);
+  const local = incoming.replace('"on-request"', '"never"');
+  const merged = mergeHostToml(local, incoming.replace('max_threads = 5', 'max_threads = 5\r\nmax_depth = 1'));
+  assert.equal(merged.split('[features]')[0], local.split('[features]')[0]);
+  assert.match(merged, /\[agents\]\r\nmax_depth = 1\r\nmax_threads = 5/);
+  assert.equal(mergeHostToml(merged, incoming), merged);
+});
+
+test("three-way merge preserves CRLF bytes despite Git autocrlf settings", t => {
+  const keys = ['GIT_CONFIG_COUNT', 'GIT_CONFIG_KEY_0', 'GIT_CONFIG_VALUE_0'];
+  const prior = Object.fromEntries(keys.map(key => [key, process.env[key]]));
+  t.after(() => { for (const key of keys) if (prior[key] === undefined) delete process.env[key]; else process.env[key] = prior[key]; });
+  Object.assign(process.env, { GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'core.autocrlf', GIT_CONFIG_VALUE_0: 'true' });
+  const base = 'alpha\r\nbeta\r\ngamma\r\nomega\r\n';
+  const result = mergeThreeWay(base, base.replace('alpha', 'user alpha'), base.replace('omega', 'kit omega'));
+  assert.equal(result.content, 'user alpha\r\nbeta\r\ngamma\r\nkit omega\r\n');
+  assert.ok(mergeThreeWay(base, base.replace('alpha', 'user alpha'), base.replace('alpha', 'kit alpha')).conflict);
+});
 
 const put = (root, file, text) => { fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true }); fs.writeFileSync(path.join(root, file), text); };
 const read = (root, file) => fs.readFileSync(path.join(root, file), "utf8");

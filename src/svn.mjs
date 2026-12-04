@@ -34,7 +34,7 @@ export function parseSvnStatus(text) {
   return [...xml(text).matchAll(/<entry\b([^>]*)>([\s\S]*?)<\/entry>/g)].map(m => {
     const entry = attrs(m[1]), status = attrs(m[2].match(/<wc-status\b([^>]*)>/)?.[1] ?? "");
     if (!entry.path || !status.item) throw new Error("Incomplete SVN status entry.");
-    return { path: entry.path, ...status };
+    return { path: entry.path.split(path.sep).join("/"), ...status };
   });
 }
 function info(root, file, deps, optional = false) {

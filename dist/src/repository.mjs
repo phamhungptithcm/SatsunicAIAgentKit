@@ -29,7 +29,7 @@ export function findNonGitWorkingCopy(target) {
 export function resolveRepository(runner, target) {
   const svn = findNonGitWorkingCopy(target);
   if (svn) return { ...svn, capabilities: { installation: true, update: true, nativeHistory: false, governedRuntime: false } };
-  return { type: "git", root: git.requireGitRoot(runner, target), capabilities: { installation: true, update: true, nativeHistory: true, governedRuntime: true } };
+  return { type: "git", root: fs.realpathSync(git.requireGitRoot(runner, target)), capabilities: { installation: true, update: true, nativeHistory: true, governedRuntime: true } };
 }
 export function requireRepositoryRoot(runner, target) { return resolveRepository(runner, target).root; }
 export function getBranch(runner, root) { return findNonGitWorkingCopy(root) ? null : git.getBranch(runner, root); }

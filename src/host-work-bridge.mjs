@@ -57,9 +57,13 @@ export function readHostWorkResult(root, sessionId, argv, now = Date.now()) {
   const location = receiptLocation(root, sessionId);
   let fd;
   try {
+    const before = fs.lstatSync(location.file);
+    if (!before.isFile() || before.isSymbolicLink() || before.nlink !== 1) throw new Error("Unsafe host work result");
     fd = fs.openSync(location.file, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0));
     const stat = fs.fstatSync(fd);
-    if (!stat.isFile() || stat.nlink !== 1 || stat.size > 65536) throw new Error("Unsafe host work result");
+    const after = fs.lstatSync(location.file);
+    if (!stat.isFile() || stat.nlink !== 1 || stat.size > 65536 || after.isSymbolicLink()
+      || stat.dev !== before.dev || stat.ino !== before.ino || stat.dev !== after.dev || stat.ino !== after.ino) throw new Error("Unsafe host work result");
     const receipt = JSON.parse(fs.readFileSync(fd, "utf8"));
     if (receipt.root !== location.root || receipt.sessionId !== sessionId || JSON.stringify(receipt.argv) !== JSON.stringify(argv) || now < receipt.issued_at || now - receipt.issued_at > 30000) return null;
     if (![0, 1].includes(receipt.code) || !Array.isArray(receipt.lines) || !receipt.lines.every(line => typeof line === "string")) throw new Error("Invalid host work result");

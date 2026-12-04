@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
 import { inspectSvn, createSvnCheckpoint, planSvnRestore, restoreSvnCheckpoint, recoverSvnRestore, resolveSvnConflict, parseSvnStatus } from '../src/svn.mjs';
 import { sourceControlCommand } from '../src/source-control-command.mjs';
 const native = spawnSync('svnadmin', ['--version', '--quiet']).status === 0;
@@ -14,7 +15,7 @@ const svn=(root,...args)=>cmd(root,'svn',[...args,'--non-interactive','--no-auth
 const digest=file=>crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 function fixture(t) {
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'aak-real-svn-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
- cmd(dir,'svnadmin',['create',path.join(dir,'repo')]);const url=`file://${dir}/repo`;
+ cmd(dir,'svnadmin',['create',path.join(dir,'repo')]);const url=pathToFileURL(path.join(dir,'repo')).href;
  svn(dir,'checkout',url,'wc');const root=path.join(dir,'wc');
  for(const file of ['app.txt','other.txt','space & quote\' @ file.txt'])fs.writeFileSync(path.join(root,file),'base\n');
  fs.writeFileSync(path.join(root,'binary.bin'),Buffer.from([0,1,2,255]));
@@ -79,7 +80,7 @@ live('SVN paths, symlinks, hardlinks, metadata, oversized files and tampered bac
  const huge=path.join(root,'huge');fs.writeFileSync(huge,'');fs.truncateSync(huge,33*1024*1024);assert.throws(()=>createSvnCheckpoint({target:root,paths:['huge']}),/32 MiB/);
 });
 live('SVN versioned runtime, storage symlinks and overlapping operations are rejected',t=>{
- const {root}=fixture(t);fs.mkdirSync(path.join(root,'.ai-agent-kit'));svn(root,'add','.ai-agent-kit');assert.throws(()=>createSvnCheckpoint({target:root,paths:['app.txt']}),/unversioned/);svn(root,'revert','.ai-agent-kit');fs.rmSync(path.join(root,'.ai-agent-kit'),{recursive:true});fs.symlinkSync(os.tmpdir(),path.join(root,'.ai-agent-kit'));assert.throws(()=>createSvnCheckpoint({target:root,paths:['app.txt']}),/symlink/);fs.unlinkSync(path.join(root,'.ai-agent-kit'));
+ const {root}=fixture(t);fs.mkdirSync(path.join(root,'.ai-agent-kit'));svn(root,'add','.ai-agent-kit');assert.throws(()=>createSvnCheckpoint({target:root,paths:['app.txt']}),/unversioned/);svn(root,'revert','.ai-agent-kit');fs.rmSync(path.join(root,'.ai-agent-kit'),{recursive:true});fs.symlinkSync(os.tmpdir(),path.join(root,'.ai-agent-kit'),'junction');assert.throws(()=>createSvnCheckpoint({target:root,paths:['app.txt']}),/symlink/);fs.unlinkSync(path.join(root,'.ai-agent-kit'));
  createSvnCheckpoint({target:root,paths:['app.txt']});fs.writeFileSync(path.join(root,'.ai-agent-kit/svn/lock'),'existing lock');assert.throws(()=>createSvnCheckpoint({target:root,paths:['app.txt']}),/holds/);
 });
 live('SVN agent runtime dispatch reaches native operations with no user CLI setup',t=>{
@@ -95,10 +96,10 @@ live('SVN real tree conflicts remain unresolved until native review',t=>{
  assert.throws(()=>resolveSvnConflict({target:f.root,file:'app.txt',expectedSha256:digest(path.join(f.root,'app.txt'))}),/Tree and property/);assert.equal(fs.readFileSync(path.join(f.root,'app.txt'),'utf8'),'local edit\n');
 });
 live('SVN checkpoints reject nested working copies and switched files',t=>{
- const f=fixture(t);svn(f.dir,'checkout',`file://${f.dir}/repo`,path.join(f.root,'nested'));
+ const f=fixture(t);const url=pathToFileURL(path.join(f.dir,'repo')).href;svn(f.dir,'checkout',url,path.join(f.root,'nested'));
  assert.throws(()=>createSvnCheckpoint({target:f.root,paths:['nested/app.txt']}),/Nested working copies/);
- svn(f.root,'copy',`file://${f.dir}/repo/app.txt`,`file://${f.dir}/repo/branch.txt`,'-m','branch file');
- svn(f.root,'switch','--ignore-ancestry',`file://${f.dir}/repo/branch.txt`,'app.txt');
+ svn(f.root,'copy',`${url}/app.txt`,`${url}/branch.txt`,'-m','branch file');
+ svn(f.root,'switch','--ignore-ancestry',`${url}/branch.txt`,'app.txt');
  assert.throws(()=>createSvnCheckpoint({target:f.root,paths:['app.txt']}),/needs review/);
 });
 live('SVN checkpoints bind repository identity and detect hash corruption',t=>{
@@ -143,7 +144,7 @@ live('SVN automatically reclaims a dead local process lock and preserves active/
 });
 live('SVN executable properties and permission changes restore together',t=>{
  const {root}=fixture(t);svn(root,'propset','svn:executable','*','app.txt');const cp=createSvnCheckpoint({target:root,paths:['app.txt']});svn(root,'propdel','svn:executable','app.txt');fs.writeFileSync(path.join(root,'app.txt'),'changed');
- restore(root,cp.id);assert.ok(fs.statSync(path.join(root,'app.txt')).mode & 0o100);assert.equal(svn(root,'propget','svn:executable','app.txt').trim(),'*');
+ restore(root,cp.id);if(process.platform!=='win32')assert.ok(fs.statSync(path.join(root,'app.txt')).mode & 0o100);assert.equal(svn(root,'propget','svn:executable','app.txt').trim(),'*');
 });
 live('SVN needs-lock files cannot be restored by bypassing the native lock',t=>{
  const {root}=fixture(t);svn(root,'propset','svn:needs-lock','*','app.txt');svn(root,'commit','-m','require lock');const cp=createSvnCheckpoint({target:root,paths:['app.txt']});fs.chmodSync(path.join(root,'app.txt'),0o600);fs.writeFileSync(path.join(root,'app.txt'),'preserve unlocked edit');

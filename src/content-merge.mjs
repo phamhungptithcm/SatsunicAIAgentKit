@@ -15,7 +15,7 @@ export function mergeThreeWay(base, local, incoming) {
   try {
     for (const [name, content] of Object.entries({ base, local, incoming })) fs.writeFileSync(path.join(directory, name), content, { mode: 0o600 });
     const changes = name => {
-      const result = spawnSync("git", ["diff", "--no-index", "--no-ext-diff", "--no-color", "--text", "--unified=0", "--", "base", name], { cwd: directory, encoding: "utf8", timeout: 10000, maxBuffer: 8 * 1024 * 1024 });
+      const result = spawnSync("git", ["-c", "core.autocrlf=false", "diff", "--no-index", "--no-ext-diff", "--no-textconv", "--no-color", "--text", "--unified=0", "--", "base", name], { cwd: directory, encoding: "utf8", timeout: 10000, maxBuffer: 8 * 1024 * 1024 });
       if (result.error || ![0, 1].includes(result.status)) throw new Error("Unable to compare merge inputs");
       const next = lines(name === "local" ? local : incoming);
       return [...result.stdout.matchAll(/^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/gm)].map(match => {
