@@ -145,7 +145,14 @@ test("U06: latest acquisition pins registry version and preserves npm dependency
     assert.equal(result.status, "UPDATED");
     assert.ok(calls[1].includes("@hunpeolabs/ai-agent-kit@2.0.0"));
     if (field) assert.ok(calls[1].includes({ devDependencies: "--save-dev", dependencies: "--save-prod", optionalDependencies: "--save-optional" }[field]));
-    else { assert.ok(calls[1].includes("codex,claude")); assert.ok(calls[1].includes(fs.realpathSync(root))); }
+    else {
+      assert.ok(calls[1].includes("codex,claude"));
+      const targetIndex = calls[1].indexOf("--target");
+      assert.ok(targetIndex >= 0);
+      // Windows Git may return different drive casing or an expanded short path.
+      const target = calls[1][targetIndex + 1];
+      assert.equal(path.relative(fs.realpathSync.native(root), fs.realpathSync.native(target)), "", JSON.stringify({ root, target }));
+    }
     for (const step of ["[1/3]", "[2/3]", "[3/3]", "DONE"]) assert.ok(logs.some(line => line.includes(step)));
   }
 });
