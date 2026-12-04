@@ -145,7 +145,10 @@ test("main publication consumes the tested artifact without repeating validation
   assert.match(packageJob, /node scripts\/publish-package\.mjs --smoke/);
   assert.match(packageJob, /name: npm-release-candidate/);
   assert.match(publishJob, /needs: \[required-suite, package\]/);
-  assert.equal(fs.readdirSync(path.join(source, ".github/workflows")).filter(file => /\.ya?ml$/.test(file)).length, 1);
+  const workflowDirectory = path.join(source, ".github/workflows");
+  const publishers = fs.readdirSync(workflowDirectory).filter(file => /\.ya?ml$/.test(file)
+    && /scripts\/publish-package\.mjs --publish|\bnpm publish\b/.test(fs.readFileSync(path.join(workflowDirectory, file), "utf8")));
+  assert.deepEqual(publishers, ["npm-publish.yml"], "Additional test workflows must not create another package publisher");
   assert.match(workflow, /JOB_RESULTS: \$\{\{ toJSON\(needs\) \}\}/);
   assert.match(workflow, /job.result!=="success"/);
   assert.match(publishJob, /github.ref == 'refs\/heads\/main'/);
@@ -200,7 +203,8 @@ test("frozen archive rejects drift and substituted bytes even with a recomputed 
 test("real green handoff and release checks cannot replace missing matrix evidence or signed review", t => {
   const root = fixture(t);
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json")));
-  pkg.scripts = Object.fromEntries(["test", "check:release", "harness:inventory", "eval:developer", "quality:node", "quality:react", "quality:spring", "quality:security"].map(name => [name, "node check.mjs"]));
+  const referenceScripts = loadHarnessMatrix().rows.flatMap(row => row.script ? [row.script] : []);
+  pkg.scripts = Object.fromEntries(["test", "check:release", "harness:inventory", "eval:developer", ...referenceScripts].map(name => [name, "node check.mjs"]));
   pkg.scripts.check = "npm test && npm run harness:inventory && npm run eval:developer && npm run quality:node";
   fs.writeFileSync(path.join(root, "package.json"), JSON.stringify(pkg));
   fs.writeFileSync(path.join(root, "check.mjs"), "import assert from 'node:assert/strict'; assert.equal(2+3,5);\n");
