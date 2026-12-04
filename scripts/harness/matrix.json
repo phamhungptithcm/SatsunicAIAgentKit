@@ -3,6 +3,23 @@
   "description": "Source-maintained coverage obligations. No claimed pass without executed evidence; this inventory is not an approval store.",
   "rows": [
     {
+      "id": "source-control-installation",
+      "area": "Git and SVN discovery, installation, update and repository boundaries",
+      "level": "LOCAL_BEHAVIOR",
+      "check_id": "test",
+      "files": ["test/source-control.test.mjs"],
+      "expectation": "Git and SVN installs preserve user state. Missing, ambiguous and unsupported working copies are rejected before writes; nested repositories cannot inherit an unrelated parent."
+    },
+    {
+      "id": "native-svn",
+      "area": "Native SVN inspection, reviewed conflicts, checkpoints and interrupted recovery",
+      "level": "EXTERNAL_REQUIRED",
+      "check_id": "release-native-svn",
+      "script": "quality:svn",
+      "files": ["test/svn-native.test.mjs"],
+      "expectation": "Run quality:svn with real svn and svnadmin. Every native scenario must execute without skips; a generic test-suite pass on a machine without SVN does not qualify these operations. Record platform and client version."
+    },
+    {
       "id": "resource-evidence-gates",
       "area": "Mandatory resource profiles, pinned numeric budgets, workload/scenario evidence and completion blocking",
       "level": "LOCAL_BEHAVIOR",
