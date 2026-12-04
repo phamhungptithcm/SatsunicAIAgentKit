@@ -143,11 +143,12 @@ live('SVN automatically reclaims a dead local process lock and preserves active/
  for(const owner of [{pid:process.pid,host:os.hostname()},{pid:Number(dead.stdout.trim()),host:'another-machine'}]){fs.writeFileSync(lock,JSON.stringify(owner));assert.throws(()=>createSvnCheckpoint({target:root,paths:['app.txt']}),/holds/);assert.deepEqual(JSON.parse(fs.readFileSync(lock)),owner);fs.unlinkSync(lock);}
 });
 live('SVN executable properties and permission changes restore together',t=>{
- const {root}=fixture(t);svn(root,'propset','svn:executable','*','app.txt');const cp=createSvnCheckpoint({target:root,paths:['app.txt']});svn(root,'propdel','svn:executable','app.txt');fs.writeFileSync(path.join(root,'app.txt'),'changed');
+ // SVN normalizes boolean properties to '*'; a literal wildcard is expanded by some Windows clients.
+ const {root}=fixture(t);svn(root,'propset','svn:executable','yes','app.txt');const cp=createSvnCheckpoint({target:root,paths:['app.txt']});svn(root,'propdel','svn:executable','app.txt');fs.writeFileSync(path.join(root,'app.txt'),'changed');
  restore(root,cp.id);if(process.platform!=='win32')assert.ok(fs.statSync(path.join(root,'app.txt')).mode & 0o100);assert.equal(svn(root,'propget','svn:executable','app.txt').trim(),'*');
 });
 live('SVN needs-lock files cannot be restored by bypassing the native lock',t=>{
- const {root}=fixture(t);svn(root,'propset','svn:needs-lock','*','app.txt');svn(root,'commit','-m','require lock');const cp=createSvnCheckpoint({target:root,paths:['app.txt']});fs.chmodSync(path.join(root,'app.txt'),0o600);fs.writeFileSync(path.join(root,'app.txt'),'preserve unlocked edit');
+ const {root}=fixture(t);svn(root,'propset','svn:needs-lock','yes','app.txt');svn(root,'commit','-m','require lock');const cp=createSvnCheckpoint({target:root,paths:['app.txt']});fs.chmodSync(path.join(root,'app.txt'),0o600);fs.writeFileSync(path.join(root,'app.txt'),'preserve unlocked edit');
  assert.throws(()=>restore(root,cp.id),/requires a native lock/);assert.equal(fs.readFileSync(path.join(root,'app.txt'),'utf8'),'preserve unlocked edit');
 });
 live('SVN recovery can keep current work and retire a blocked journal without deleting backups',t=>{
