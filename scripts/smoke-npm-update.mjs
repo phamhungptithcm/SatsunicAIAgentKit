@@ -47,12 +47,12 @@ async function fixture(name, spec = "^2.0.0") {
   visibleVersion = oldVersion;
   const root = path.join(temporary, name); fs.mkdirSync(root);
   if (sourceControl === "git") await run("git", ["init", "-q"], root);
-  else {
-    fs.mkdirSync(path.join(root, ".svn"));
-    // Reuse verified local dependencies; the real kit install/update still runs
-    // through npm and the isolated synthetic registry below.
-    fs.cpSync(path.join(workspace, "node_modules"), path.join(root, "node_modules"), { recursive: true });
-  }
+  else fs.mkdirSync(path.join(root, ".svn"));
+  // Cold dependency installation is covered by smoke-packed. Reuse this
+  // platform's dependencies here instead of compiling SQLite seven times on
+  // runtimes without a prebuilt binary. The kit itself is still installed and
+  // updated by real npm commands through the isolated fixture registry.
+  fs.cpSync(path.join(workspace, "node_modules"), path.join(root, "node_modules"), { recursive: true });
   write(root, "package.json", JSON.stringify({ name: name.toLowerCase(), private: true }));
   write(root, ".npmrc", `@hunpeolabs:registry=${registry}\n`);
   write(root, "app.mjs", "// User application.\n");
@@ -188,7 +188,7 @@ try {
     assert.equal(JSON.parse(read(chat, "package.json")).devDependencies[PACKAGE], `^${newVersion}`);
     passed("M07", "chat update pins the acquired version while keeping the caret dependency range");
   }
-  console.log(JSON.stringify({ status: "PASSED", sourceControl, scope: startAt === 1 ? "ALL_SCENARIOS" : `M0${startAt}_THROUGH_M07`, node: process.version, scenarios: results, evidence_class: "LOCAL_NPM_REGISTRY_SYNTHETIC_ARCHIVES", published: false }, null, 2));
+  console.log(JSON.stringify({ status: "PASSED", sourceControl, scope: startAt === 1 ? "ALL_SCENARIOS" : `M0${startAt}_THROUGH_M07`, node: process.version, scenarios: results, evidence_class: "LOCAL_NPM_REGISTRY_SYNTHETIC_ARCHIVES", dependencies: "REUSED_CURRENT_PLATFORM_INSTALL; cold install is covered separately by smoke-packed", published: false }, null, 2));
 } finally {
   await new Promise(resolve => server.close(resolve));
   fs.rmSync(temporary, { recursive: true, force: true });
