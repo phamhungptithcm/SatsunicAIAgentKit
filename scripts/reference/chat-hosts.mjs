@@ -112,7 +112,9 @@ if (args.includes("--prepare")) {
       }
       if (!["help", "journey", "mendix"].includes(mode) && !bound) {
         const id = `NATIVE-${mode}-${crypto.randomUUID().slice(0, 8)}`;
-        createTask({ target: root, id, goal: "Verify native host Stop", acceptanceCriteria: ["app.txt equals fixed"], orchestrate: false });
+        // Each invocation is an independent scenario. Reusing the same goal in a
+        // trusted fixture otherwise shares its durable recovery budget forever.
+        createTask({ target: root, id, goal: `Verify native host Stop for ${id}`, acceptanceCriteria: ["app.txt equals fixed"], orchestrate: false });
         bindChatTask({ target: root, id, session: current }); bound = true;
         if (mode === "fail") fs.writeFileSync(path.join(root, "app.txt"), "broken");
       }
@@ -123,7 +125,7 @@ if (args.includes("--prepare")) {
         assert.ok(raw.includes(`${journeyTaskId}: READY`) || raw.includes("ACTIVE_HOST_HANDOFF"));
       }
       if (mode === "journey" && requests === 4) assert.equal(fs.readFileSync(path.join(root, "app.txt"), "utf8").trim(), "fixed", "native host must perform the permitted edit");
-      const taskCommand = `node .ai/scripts/kit.mjs work --id ${journeyTaskId} --goal "Fix app.txt" --acceptance "app.txt equals fixed"`;
+      const taskCommand = `node .ai/scripts/kit.mjs work --id ${journeyTaskId} --goal "Fix app.txt for ${journeyTaskId}" --acceptance "app.txt equals fixed"`;
       const advertised = JSON.parse(raw).tools ?? [];
       const nativeNamespace = advertised.find(tool => tool.type === "namespace" && tool.tools?.some(item => item.name === "mendix_status"))?.name;
       const nativeTool = mode === "mendix" && requests === 1 ? (advertised.find(tool => tool.name?.endsWith("__mendix_status"))?.name ?? (nativeNamespace ? "mendix_status" : null)) : null;
