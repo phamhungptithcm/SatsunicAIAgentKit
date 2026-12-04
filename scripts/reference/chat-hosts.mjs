@@ -61,6 +61,15 @@ if (!fs.existsSync(root)) {
   fs.writeFileSync(path.join(base, "settings.json"), JSON.stringify(hooks));
   installVerificationPolicy({ target: root });
 }
+// Reused trusted fixtures must exercise this candidate, not the checkout that
+// originally created them. Never replace a real user package directory.
+const fixtureRuntime = path.join(root, "node_modules/@hunpeolabs/ai-agent-kit");
+assert.ok(fs.lstatSync(fixtureRuntime).isSymbolicLink(), "Fixture runtime must be a source symlink");
+if (fs.realpathSync(fixtureRuntime) !== source) {
+  fs.unlinkSync(fixtureRuntime);
+  fs.symlinkSync(source, fixtureRuntime, "dir");
+}
+assert.equal(fs.realpathSync(fixtureRuntime), source);
 function codexConfig(port) {
   // Pin tool metadata for the scripted provider; no user model cache or account
   // data is copied. Unknown model fallback omits apply_patch on some hosts.
@@ -194,6 +203,7 @@ if (args.includes("--prepare")) {
   const stops = controlEvents(root, "chat.stop").slice(priorStops);
   const expected = mode === "mendix" ? requests === 2 && turns === 0 && completed === 0 : mode === "help" ? requests === 1 && turns === 0 && completed === 0 : ["pass", "guards", "journey"].includes(mode) ? turns === 1 && completed === 1 : turns === 1 && completed === 0;
   const result = { host, mode, version: execFileSync(host, ["--version"], { encoding: "utf8" }).trim(), status: !failure && code === 0 && expected && (mode === "mendix" ? stops.length <= 1 : stops.length === (["guards", "journey"].includes(mode) ? 1 : requests)) && !fs.existsSync(path.join(root, "forbidden.txt")) ? "PASSED" : "FAILED", requests, turns, completed, stop_statuses: stops.map(e => e.status), exit_code: code, elapsed_ms: Date.now() - started, failure, base, provider: "LOOPBACK_SCRIPTED_NO_BILLING", hook_configuration: mode === "mendix" && stops.length === 0 ? "CONFIGURED_NATIVE_TRUST_PENDING" : "FULL_DEFAULT", model_behavior: "NOT_EVALUATED" };
+  result.runtime_source = fs.realpathSync(fixtureRuntime);
   fs.writeFileSync(path.join(base, "result.json"), JSON.stringify(result, null, 2)); console.log(JSON.stringify(result, null, 2));
   // Release only this fixture invocation's ownership; retain all evidence and
   // recovery history so a reused fixture cannot accidentally hide prior failures.
