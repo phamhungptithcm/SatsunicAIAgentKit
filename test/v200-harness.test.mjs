@@ -139,7 +139,14 @@ test("main publication consumes the tested artifact without repeating validation
   const packageJob = workflow.split("\n  package:\n")[1].split("\n  publish:\n")[0];
   const publishJob = workflow.split("\n  publish:\n")[1];
   assert.doesNotMatch(workflow, /\n    tags:/);
-  assert.match(packageJob, /needs: \[validate, cross-platform-smoke, release-references\]/);
+  assert.match(packageJob, /needs: \[validate, cross-platform-smoke, release-references, native-svn\]/);
+  assert.match(workflow, /native-svn:\n    name: Native SVN qualification\n    uses: \.\/\.github\/workflows\/svn.yml/);
+  const requiredSuite = workflow.split("\n  required-suite:\n")[1].split("\n  publish:\n")[0];
+  assert.match(requiredSuite, /needs: \[[^\n]*native-svn[^\n]*\]/);
+  const svnWorkflow = fs.readFileSync(path.join(source, ".github/workflows/svn.yml"), "utf8").replaceAll("\r\n", "\n");
+  assert.match(svnWorkflow, /\n  workflow_call:/);
+  assert.doesNotMatch(svnWorkflow, /\n  (?:pull_request|push):|continue-on-error/);
+  assert.match(svnWorkflow, /node scripts\/reference\/svn.mjs/);
   assert.match(packageJob, /node scripts\/freeze-release-candidate\.mjs/);
   assert.match(packageJob, /assertFrozenArchive/);
   assert.match(packageJob, /node scripts\/publish-package\.mjs --smoke/);
