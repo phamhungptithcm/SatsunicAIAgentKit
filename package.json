@@ -50,13 +50,13 @@
     "multi-agent-coordination",
     "bootstrap"
   ],
-  "homepage": "https://github.com/phamhungptithcm/SatsunicAIAgentKit#readme",
+  "homepage": "https://github.com/hunpeolabs/SatsunicAIAgentKit#readme",
   "bugs": {
-    "url": "https://github.com/phamhungptithcm/SatsunicAIAgentKit/issues"
+    "url": "https://github.com/hunpeolabs/SatsunicAIAgentKit/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/phamhungptithcm/SatsunicAIAgentKit.git"
+    "url": "git+https://github.com/hunpeolabs/SatsunicAIAgentKit.git"
   },
   "files": [
     "assets/",
