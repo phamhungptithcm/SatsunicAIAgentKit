@@ -314,6 +314,7 @@ scripts:
   - ".ai/scripts/validate_seo_geo_contract.py"
   - ".ai/scripts/governed_action_gateway.mjs"
   - ".ai/scripts/final_task_report.mjs"
+  - ".ai/scripts/check_mendix_model.mjs"
   - ".ai/scripts/chat_session.mjs"
   - ".ai/scripts/copilot_action_hook.mjs"
 evals:
@@ -472,5 +473,6 @@ review_hardening:
   - ".ai/skills-src/implement-feature/references/implementation.md"
   - ".ai/guides/report-evidence.md"
   - ".ai/guides/resource-checks.md"
+  - ".ai/guides/reuse-configuration.md"
   - ".ai/guides/svn-workflow.md"
   - ".ai/skills-src/humanize-writing/references/report-formats.md"

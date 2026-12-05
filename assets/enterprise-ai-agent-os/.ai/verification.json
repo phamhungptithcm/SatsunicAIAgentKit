@@ -16,5 +16,8 @@
   ],
   "resource_gates": {
     "version": 1
+  },
+  "quality_gates": {
+    "version": 1
   }
 }

@@ -44,3 +44,9 @@ Final task report
 
 The agent must not claim a test, MR/PR, Jira update, document, diagram, screenshot, PPTX, or XLSX artifact exists unless it actually verified that evidence.
 The agent must not claim zero usage, zero cost, clean code, no issues, or production readiness when the required evidence is unavailable, stale, failed, or was not run.
+
+For production changes, include the reuse decision and affected callers. For
+configuration changes, report setting names, sources, binding phase and observed
+positive/negative behavior. Link the current quality record and reviewed
+execution receipts; disclose exclusions and exceptions without secret values.
+See `.ai/guides/reuse-configuration.md`.

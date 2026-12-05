@@ -1,0 +1,21 @@
+{
+  "scope": "local source scan only, two observations, not model time or savings",
+  "results": [
+    {
+      "files": 6,
+      "cold_ms": 308.790625,
+      "warm_ms": 255.371167,
+      "cache": "NOT_USED",
+      "status": "COMPLETE",
+      "baseline_and_candidate_scanned": true
+    },
+    {
+      "files": 251,
+      "cold_ms": 2975.6057920000003,
+      "warm_ms": 2554.5779580000008,
+      "cache": "NOT_USED",
+      "status": "COMPLETE",
+      "baseline_and_candidate_scanned": true
+    }
+  ]
+}

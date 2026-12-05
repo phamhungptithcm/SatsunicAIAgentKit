@@ -1,3 +1,4 @@
+import { assessQualityRequirements } from "./quality-gates.mjs";
 import { assessResourceRequirements, resourceSource, verificationDiffBase } from "./resource-gates.mjs";
 import fs from "node:fs";
 import path from "node:path";
@@ -34,14 +35,14 @@ export function inspectVerificationImpact(root, policy) {
   try {
     const base = verificationDiffBase(root, policy);
     const scopes = base.length ? [base] : [[], ["--cached"]];
-    const changed = scopes.flatMap(scope => git(root, ["diff", "--name-only", "-z", ...scope, "--", ".", ":(exclude).ai-agent-kit/**"]).split("\0"));
+    const changed = scopes.flatMap(scope => git(root, ["diff", "--no-renames", "--name-only", "-z", ...scope, "--", ".", ":(exclude).ai-agent-kit/**"]).split("\0"));
     const changedText = scopes.map(scope => git(root, ["diff", "--no-ext-diff", "--no-textconv", "--unified=0", ...scope, "--", ".", ":(exclude).ai-agent-kit/**"])).join("\n");
     const untracked = git(root, ["ls-files", "--others", "--exclude-standard", "-z"]).split("\0");
     result.changed_paths = [...new Set([...changed, ...untracked].filter(file => file && !/(^|\/)(node_modules|\.ai-agent-kit)(\/|$)/.test(file)))].sort();
     if (!result.changed_paths.length) { result.unknown = true; result.reasons.push("No changed surface against the configured base; widen instead of inferring no risk."); }
     if (result.changed_paths.length > 5000) throw new Error("Changed-surface evidence exceeds the file budget.");
     const affected = new Set(result.changed_paths);
-    if ((policy.resource_gates && result.changed_paths.some(resourceSource) || policy.checks.some(check => check.triggers) && result.changed_paths.some(file => /\.(?:m?[jt]sx?|java|py|go|rs|cs)$/.test(file)))) {
+    if (((policy.resource_gates || policy.quality_gates) && result.changed_paths.some(resourceSource) || policy.checks.some(check => check.triggers) && result.changed_paths.some(file => /\.(?:m?[jt]sx?|java|py|go|rs|cs)$/.test(file)))) {
       const pulse = analyzeArchitecturePulse({ target: root, configObject: { max_files: 5000, timeout_ms: 10000 } });
       result.dependency_analysis = pulse.analysis_status;
       if (pulse.analysis_status !== "COMPLETE" || pulse.coverage.unresolved_internal || pulse.coverage.ambiguous || pulse.coverage.parse_failed || pulse.inventory.counts.truncated || pulse.coverage.unsupported_in_scope) {
@@ -74,6 +75,7 @@ export function selectVerificationChecks(root, policy, tier = "handoff", intent 
   if (!VERIFICATION_TIERS.includes(tier)) throw new Error(`Verification tier must be ${VERIFICATION_TIERS.join(", ")}.`);
   const impact = inspectVerificationImpact(root, policy);
   const resources = assessResourceRequirements(root, policy, impact, intent);
+  const quality = assessQualityRequirements(root, policy, impact);
   const selected = []; const excluded = [];
   for (const check of policy.checks) {
     const checkTier = check.tier ?? "handoff";
@@ -87,9 +89,12 @@ export function selectVerificationChecks(root, policy, tier = "handoff", intent 
     if (check.resource_contract && !check.triggers && !resources.required_profiles.includes(check.resource_contract.profile)) {
       excluded.push({ ...base, status: "NOT_APPLICABLE", reason: "No production resource risk or explicit profile requirement matched." }); continue;
     }
+    if (check.configuration_contract && !quality.required_profiles.includes("configuration")) {
+      excluded.push({ ...base, status: "NOT_APPLICABLE", reason: "No changed configuration consumer or setting requires this check." }); continue;
+    }
     const triggers = check.triggers;
     const requiredResource = check.resource_contract && resources.required_profiles.includes(check.resource_contract.profile);
-    if (triggers && !impact.unknown && !requiredResource) {
+    if (triggers && !impact.unknown && !requiredResource && !check.configuration_contract) {
       const matchingPaths = impact.affected_paths.filter(file => triggers.paths?.some(pattern => match(file, pattern)));
       const matchingRisks = impact.risks.filter(risk => triggers.risks?.includes(risk));
       if (!matchingPaths.length && !matchingRisks.length) {
@@ -99,5 +104,5 @@ export function selectVerificationChecks(root, policy, tier = "handoff", intent 
     }
     selected.push({ ...base, reason: triggers ? "Impact is unknown; conservatively include this risk obligation." : "Unconditional pinned project obligation." });
   }
-  return { tier, impact, resources, selected, excluded, partial: tier === "fast", release_scope: tier === "release" };
+  return { tier, impact, resources, quality, selected, excluded, partial: tier === "fast", release_scope: tier === "release" };
 }

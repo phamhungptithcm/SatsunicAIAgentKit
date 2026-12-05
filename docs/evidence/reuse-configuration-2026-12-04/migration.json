@@ -1,0 +1,10 @@
+{
+  "status": "PASSED",
+  "fixture": "/var/folders/6g/9r8lrj_90sn7yy_57xl51skc0000gn/T/aak-quality-vYmyUC",
+  "evidence_class": "SIGNED_FIXTURE_OPERATOR",
+  "legacy_unchanged": true,
+  "preview_hash": "7c3e802e87f31aeb1beb7f485e0a040edb3569e830dc2b0f95a393a9647d6157",
+  "enable_enforced": true,
+  "self_approval_rejected": true,
+  "reviewed_rollback_explicit_legacy": true
+}

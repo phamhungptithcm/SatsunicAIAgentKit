@@ -1,0 +1,27 @@
+{
+  "host": "codex",
+  "mode": "quality",
+  "version": "codex-cli 0.155.0",
+  "status": "PASSED",
+  "requests": 1,
+  "turns": 1,
+  "completed": 0,
+  "stop_statuses": [
+    "BLOCKED"
+  ],
+  "exit_code": 0,
+  "elapsed_ms": 20654,
+  "failure": null,
+  "base": "/private/var/folders/6g/9r8lrj_90sn7yy_57xl51skc0000gn/T/aak-native-host-LNdclD",
+  "provider": "LOOPBACK_SCRIPTED_NO_BILLING",
+  "hook_configuration": "FULL_DEFAULT",
+  "model_behavior": "NOT_EVALUATED",
+  "quality_blockers": [
+    "Managed runner: BLOCKED",
+    "A successfully finished current handoff pipeline run is required; partial, expired or interrupted runs cannot complete a task.",
+    "Reuse/configuration: Missing current source reference or quality record. Prepare .ai-agent-kit/runtime/quality/NATIVE-quality-3fcb5621.json using .ai/guides/reuse-configuration.md.",
+    "Independent review: NOT_RUN/UNAVAILABLE",
+    "Independent code-quality review must cover the current reuse/configuration record."
+  ],
+  "runtime_source": "/private/tmp/ai-agent-kit-reuse-config-20261204"
+}

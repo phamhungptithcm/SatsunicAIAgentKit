@@ -1,0 +1,117 @@
+{
+  "candidate": "/private/tmp/ai-agent-kit-reuse-config-20261204",
+  "platform": "Linux arm64 Docker on macOS",
+  "node": "22.22.2",
+  "svn": "1.14.2",
+  "svnadmin": "1.14.2",
+  "tests": 26,
+  "passed": 26,
+  "failed": 0,
+  "skipped": 0,
+  "duration_ms": 11990.709923,
+  "previously_skipped_cases": [
+    {
+      "name": "SVN native status and diff include text, property, add/delete and special filenames",
+      "status": "PASSED"
+    },
+    {
+      "name": "SVN restore preserves preexisting edits, binary bytes, properties and permissions; undo works",
+      "status": "PASSED"
+    },
+    {
+      "name": "SVN checkpoint handles new, added, missing and scheduled deleted files without changing schedules",
+      "status": "PASSED"
+    },
+    {
+      "name": "SVN stale restore previews preserve concurrent changes",
+      "status": "PASSED"
+    },
+    {
+      "name": "SVN interrupted multi-file restore resumes and remains idempotent",
+      "status": "PASSED"
+    },
+    {
+      "name": "SVN interrupted restore refuses concurrent edits and retains both checkpoints",
+      "status": "PASSED"
+    },
+    {
+      "name": "SVN restore rejects changed base revisions and changed schedules",
+      "status": "PASSED"
+    },
+    {
+      "name": "SVN real text conflict is detected, reviewed, backed up and resolved without losing merged text",
+      "status": "PASSED"
+    },
+    {
+      "name": "SVN resolve rejects stale content and tree/property conflicts",
+      "status": "PASSED"
+    },
+    {
+      "name": "SVN paths, symlinks, hardlinks, metadata, oversized files and tampered backups fail safely",
+      "status": "PASSED"
+    },
+    {
+      "name": "SVN versioned runtime, storage symlinks and overlapping operations are rejected",
+      "status": "PASSED"
+    },
+    {
+      "name": "SVN agent runtime dispatch reaches native operations with no user CLI setup",
+      "status": "PASSED"
+    },
+    {
+      "name": "SVN real tree conflicts remain unresolved until native review",
+      "status": "PASSED"
+    },
+    {
+      "name": "SVN checkpoints reject nested working copies and switched files",
+      "status": "PASSED"
+    },
+    {
+      "name": "SVN checkpoints bind repository identity and detect hash corruption",
+      "status": "PASSED"
+    },
+    {
+      "name": "SVN native command failure preserves reviewed conflict content and artifacts",
+      "status": "PASSED"
+    },
+    {
+      "name": "SVN missing client and malformed native output fail without touching source",
+      "status": "PASSED"
+    },
+    {
+      "name": "SVN mixed revisions are reported per file and unchanged task files can still restore",
+      "status": "PASSED"
+    },
+    {
+      "name": "SVN install-to-use activates the installed chat runtime and reports native readiness",
+      "status": "PASSED"
+    },
+    {
+      "name": "SVN resumes after content/property mutation before journal cursor persistence",
+      "status": "PASSED"
+    },
+    {
+      "name": "SVN automatically reclaims a dead local process lock and preserves active/foreign locks",
+      "status": "PASSED"
+    },
+    {
+      "name": "SVN executable properties and permission changes restore together",
+      "status": "PASSED"
+    },
+    {
+      "name": "SVN needs-lock files cannot be restored by bypassing the native lock",
+      "status": "PASSED"
+    },
+    {
+      "name": "SVN recovery can keep current work and retire a blocked journal without deleting backups",
+      "status": "PASSED"
+    }
+  ],
+  "source_sha256": {
+    "src/svn.mjs": "d1529ef79fd937acb977a125156e1281fc6fb7582ad2ad0bc4b84adeaa45e36e",
+    "test/svn-native.test.mjs": "8838dd551791dbef27080c88221d1be5bce6b494fb7d78735098c06c13aa4668",
+    "scripts/reference/svn.mjs": "75597e7ddebc451ab75ac5db5c137045f75233a118c9bebb88ec6b2d795ccb4c",
+    "package-lock.json": "a740cd0372fc7337dc9988543942fce016ce156c273004ca684d24502cb06f6d"
+  },
+  "log_sha256": "91f91474aecdd47a5016064078a3d0ab3c975a9d439826755d1d571dc03b4570"
+}

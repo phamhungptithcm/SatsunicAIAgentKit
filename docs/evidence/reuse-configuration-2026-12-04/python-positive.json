@@ -1,0 +1,425 @@
+{
+  "schema_version": 1,
+  "task_id": "QUALITY",
+  "status": "PASSED",
+  "tier": "handoff",
+  "selection": {
+    "tier": "handoff",
+    "impact": {
+      "changed_paths": [
+        "app.py",
+        "settings.py"
+      ],
+      "affected_paths": [
+        "app.py",
+        "settings.py",
+        "tests/probe.py",
+        "tests/test_browser.py"
+      ],
+      "risks": [
+        "async",
+        "security",
+        "sql"
+      ],
+      "unknown": false,
+      "reasons": [],
+      "dependency_analysis": "COMPLETE"
+    },
+    "resources": {
+      "status": "LEGACY_UNENFORCED",
+      "required_profiles": [],
+      "reasons": [
+        "Pinned policy predates resource gates; enable version 1 through reviewed policy migration."
+      ]
+    },
+    "quality": {
+      "status": "ENFORCED",
+      "required_profiles": [
+        "reuse",
+        "configuration"
+      ],
+      "scan": {
+        "version": 1,
+        "status": "COMPLETE",
+        "changed_paths": [
+          "app.py",
+          "settings.py"
+        ],
+        "source_paths": [
+          "app.py",
+          "settings.py"
+        ],
+        "config_paths": [
+          "settings.py"
+        ],
+        "findings": [],
+        "legacy_findings": [],
+        "coverage_gaps": [],
+        "inspected_files": 2,
+        "cache": "NOT_USED",
+        "source_hash": "48afca7020ab37562e9e0d51564db18da2267b01e7f33e08def2df29b3a6e196"
+      },
+      "invalid_waivers": []
+    },
+    "selected": [
+      {
+        "id": "unit",
+        "tier": "fast",
+        "required": true,
+        "reason": "Unconditional pinned project obligation."
+      },
+      {
+        "id": "configuration",
+        "tier": "runtime",
+        "required": true,
+        "reason": "Unconditional pinned project obligation."
+      },
+      {
+        "id": "browser",
+        "tier": "runtime",
+        "required": true,
+        "reason": "Unconditional pinned project obligation."
+      }
+    ],
+    "excluded": [],
+    "partial": false,
+    "release_scope": false
+  },
+  "resource_gates": {
+    "status": "LEGACY_UNENFORCED",
+    "required_profiles": [],
+    "reasons": [
+      "Pinned policy predates resource gates; enable version 1 through reviewed policy migration."
+    ],
+    "profiles": []
+  },
+  "quality_gates": {
+    "status": "ENFORCED",
+    "required_profiles": [
+      "reuse",
+      "configuration"
+    ],
+    "scan": {
+      "version": 1,
+      "status": "COMPLETE",
+      "changed_paths": [
+        "app.py",
+        "settings.py"
+      ],
+      "source_paths": [
+        "app.py",
+        "settings.py"
+      ],
+      "config_paths": [
+        "settings.py"
+      ],
+      "findings": [],
+      "legacy_findings": [],
+      "coverage_gaps": [],
+      "inspected_files": 2,
+      "cache": "NOT_USED",
+      "source_hash": "48afca7020ab37562e9e0d51564db18da2267b01e7f33e08def2df29b3a6e196"
+    },
+    "invalid_waivers": [],
+    "evidence": {
+      "status": "PASSED",
+      "evidence_ref": "file:.ai-agent-kit/runtime/quality/QUALITY.json#e09d205454b9d79f47e6880d844223e37cb274a0940cda57f208c66bac070bad",
+      "settings": [
+        {
+          "name": "SERVICE_URL",
+          "path": "settings.py",
+          "classification": "deployment",
+          "owner": "Fixture application maintainer",
+          "source": "Existing loader with file and environment precedence",
+          "required": true,
+          "default": "NONE",
+          "type": "string",
+          "units": "not applicable",
+          "validation": "Validate before downstream request; reject invalid values without printing values",
+          "precedence": "Environment over file over deliberate default",
+          "phase": "runtime"
+        },
+        {
+          "name": "TIMEOUT_MS",
+          "path": "settings.py",
+          "classification": "operational",
+          "owner": "Fixture application maintainer",
+          "source": "Existing loader with file and environment precedence",
+          "required": false,
+          "default": "1000",
+          "type": "integer",
+          "units": "milliseconds",
+          "validation": "Validate before downstream request; reject invalid values without printing values",
+          "precedence": "Environment over file over deliberate default",
+          "phase": "runtime"
+        },
+        {
+          "name": "API_TOKEN",
+          "path": "settings.py",
+          "classification": "secret",
+          "owner": "Fixture application maintainer",
+          "source": "Existing loader with file and environment precedence",
+          "required": true,
+          "default": "NONE",
+          "type": "string",
+          "units": "not applicable",
+          "validation": "Validate before downstream request; reject invalid values without printing values",
+          "precedence": "Environment over file over deliberate default",
+          "phase": "runtime"
+        }
+      ],
+      "reasons": [],
+      "report_path": ".ai-agent-kit/runtime/quality/QUALITY.json",
+      "limitations": [
+        "Search completeness and semantic decisions require authenticated independent review."
+      ]
+    },
+    "configuration_blockers": []
+  },
+  "candidate": {
+    "commit": "732b9541f14c306bf4ada650fa39d507461e7e58",
+    "signature": "938af150dd75a1eb89479b5c40ac7bb401d69de9c2c4e5781558ac281c01e766"
+  },
+  "input_hash": "ebf67d2f78e6d8ad2fc26a9019226f47e4c6f592be4ec5abf71986923894b86c",
+  "policy_hash": "6e4ca67b329b5767a888af573fd9b4037da3c4a70ab0b3342626f807f2fd94b7",
+  "checks": [
+    {
+      "id": "unit",
+      "kind": "test",
+      "required": true,
+      "status": "PASSED",
+      "reason": null,
+      "receipt_hash": "b8c95fd505b3c3085e5737cdc2c831ae08d0fa32ee39463453f21862835488aa",
+      "command": {
+        "executable": "/private/tmp/aak-update-node24/node_modules/node/bin/node",
+        "args": [
+          "tests/check.mjs"
+        ]
+      },
+      "tool_version": "v24.23.0",
+      "tool_identity": {
+        "command": "/private/tmp/aak-update-node24/node_modules/node/bin/node",
+        "path": "/private/tmp/aak-update-node24/node_modules/node/bin/node",
+        "sha256": "894ae01870116658d6b7e55b0af48100b27f2929cd42a9da3b75be23efa7197e",
+        "node_version": "v24.23.0",
+        "platform": "darwin",
+        "architecture": "arm64"
+      },
+      "result": {
+        "status": "PASSED"
+      }
+    },
+    {
+      "id": "configuration",
+      "kind": "test",
+      "required": true,
+      "status": "PASSED",
+      "reason": null,
+      "receipt_hash": "78d736940e8fdc6a53018bccf38842972bc77642fd1c203d70a131685b487910",
+      "command": {
+        "executable": "/private/tmp/aak-reuse-python-env/bin/python",
+        "args": [
+          "tests/probe.py"
+        ]
+      },
+      "tool_version": "fixture-python",
+      "tool_identity": {
+        "command": "/private/tmp/aak-reuse-python-env/bin/python",
+        "path": "/opt/homebrew/Cellar/python@3.14/3.14.4_1/Frameworks/Python.framework/Versions/3.14/bin/python3.14",
+        "sha256": "02a8df1726463faedb3adef289b3d1bdeabb7785c837fd8c174023aeeeb4d312",
+        "node_version": "v24.23.0",
+        "platform": "darwin",
+        "architecture": "arm64"
+      },
+      "result": {
+        "status": "PASSED",
+        "configuration": {
+          "scenarios": [
+            {
+              "id": "valid",
+              "category": "valid",
+              "settings": [
+                "SERVICE_URL",
+                "TIMEOUT_MS",
+                "API_TOKEN"
+              ],
+              "phase": "runtime",
+              "expected": {
+                "correct": true
+              },
+              "observed": {
+                "correct": true
+              },
+              "status": "PASSED"
+            },
+            {
+              "id": "missing",
+              "category": "missing",
+              "settings": [
+                "SERVICE_URL",
+                "TIMEOUT_MS",
+                "API_TOKEN"
+              ],
+              "phase": "runtime",
+              "expected": {
+                "correct": true
+              },
+              "observed": {
+                "correct": true
+              },
+              "status": "PASSED"
+            },
+            {
+              "id": "empty",
+              "category": "empty",
+              "settings": [
+                "SERVICE_URL",
+                "TIMEOUT_MS",
+                "API_TOKEN"
+              ],
+              "phase": "runtime",
+              "expected": {
+                "correct": true
+              },
+              "observed": {
+                "correct": true
+              },
+              "status": "PASSED"
+            },
+            {
+              "id": "malformed",
+              "category": "malformed",
+              "settings": [
+                "SERVICE_URL",
+                "TIMEOUT_MS",
+                "API_TOKEN"
+              ],
+              "phase": "runtime",
+              "expected": {
+                "correct": true
+              },
+              "observed": {
+                "correct": true
+              },
+              "status": "PASSED"
+            },
+            {
+              "id": "boundary",
+              "category": "boundary",
+              "settings": [
+                "SERVICE_URL",
+                "TIMEOUT_MS",
+                "API_TOKEN"
+              ],
+              "phase": "runtime",
+              "expected": {
+                "correct": true
+              },
+              "observed": {
+                "correct": true
+              },
+              "status": "PASSED"
+            },
+            {
+              "id": "precedence",
+              "category": "precedence",
+              "settings": [
+                "SERVICE_URL",
+                "TIMEOUT_MS",
+                "API_TOKEN"
+              ],
+              "phase": "runtime",
+              "expected": {
+                "correct": true
+              },
+              "observed": {
+                "correct": true
+              },
+              "status": "PASSED"
+            },
+            {
+              "id": "isolation",
+              "category": "isolation",
+              "settings": [
+                "SERVICE_URL",
+                "TIMEOUT_MS",
+                "API_TOKEN"
+              ],
+              "phase": "runtime",
+              "expected": {
+                "correct": true
+              },
+              "observed": {
+                "correct": true
+              },
+              "status": "PASSED"
+            },
+            {
+              "id": "redaction",
+              "category": "redaction",
+              "settings": [
+                "SERVICE_URL",
+                "TIMEOUT_MS",
+                "API_TOKEN"
+              ],
+              "phase": "runtime",
+              "expected": {
+                "correct": true
+              },
+              "observed": {
+                "correct": true
+              },
+              "status": "PASSED"
+            }
+          ]
+        },
+        "reason": null
+      }
+    },
+    {
+      "id": "browser",
+      "kind": "test",
+      "required": true,
+      "status": "PASSED",
+      "reason": null,
+      "receipt_hash": "ae12db92b3c5f5dd9ab20a0a6acd4b3a6852cf1de0ca5c19c9df282c0f1433d7",
+      "command": {
+        "executable": "/private/tmp/aak-reuse-python-env/bin/python",
+        "args": [
+          "-m",
+          "pytest",
+          "-q",
+          "tests/test_browser.py",
+          "--tracing=retain-on-failure",
+          "--output=.ai-agent-kit/browser-artifacts"
+        ]
+      },
+      "tool_version": "fixture-pytest-playwright",
+      "tool_identity": {
+        "command": "/private/tmp/aak-reuse-python-env/bin/python",
+        "path": "/opt/homebrew/Cellar/python@3.14/3.14.4_1/Frameworks/Python.framework/Versions/3.14/bin/python3.14",
+        "sha256": "02a8df1726463faedb3adef289b3d1bdeabb7785c837fd8c174023aeeeb4d312",
+        "node_version": "v24.23.0",
+        "platform": "darwin",
+        "architecture": "arm64"
+      },
+      "result": {
+        "status": "PASSED",
+        "tests_passed": 2,
+        "reason": null
+      }
+    }
+  ],
+  "review": {
+    "status": "NOT_RUN"
+  },
+  "approvals": [],
+  "blockers": [],
+  "local_success": true,
+  "ci_success": null,
+  "limitations": [
+    "Host must protect trusted installation and Git control store from candidate writes.",
+    "Local completion is not merge, publication, deployment, or proof of absence of defects."
+  ],
+  "execution_status": "PASSED"
+}

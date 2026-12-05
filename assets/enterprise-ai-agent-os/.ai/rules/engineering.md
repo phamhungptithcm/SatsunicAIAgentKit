@@ -102,3 +102,12 @@ agent_constraints:
 * "Do not introduce unnecessary dependencies."
 * "Do not claim code was executed, tested, benchmarked, or deployed without verifiable evidence."
 * "Clearly distinguish verified facts from assumptions."
+
+## Reuse and configuration evidence
+
+Before adding production helpers or settings, inspect existing implementations
+and callers. Follow `.ai/guides/reuse-configuration.md` for candidate-bound reuse
+decisions, duplication dispositions, configuration behavior and independent
+review. Keep environment-dependent values behind the existing configuration
+boundary; preserve stable domain constants. Do not add abstractions solely to
+eliminate syntactic similarity. Missing required evidence blocks verified handoff.

@@ -49,6 +49,7 @@ try {
   );
   assert.deepEqual(forbiddenPackageState, [], `package contains local or generated state: ${forbiddenPackageState.join(", ")}`);
   for (const file of ["dist/src/mendix/setup.mjs", "dist/src/mendix/bridge.mjs", "dist/src/mendix/binding-template.mjs", "dist/src/mendix/toolchain.json", "assets/mendix/mendix-development/SKILL.md"]) assert.ok(packedPaths.includes(file), `Missing opt-in asset: ${file}`);
+  for (const file of ["dist/src/quality-gates.mjs", "dist/src/quality-source.mjs", "dist/src/quality-python.py", "assets/enterprise-ai-agent-os/.ai/guides/reuse-configuration.md"]) assert.ok(packedPaths.includes(file), `Missing quality asset: ${file}`);
   const tarball = path.join(temporaryRoot, packResult[0].filename);
   const packedCliRoot = path.join(temporaryRoot, "packed-cli");
   fs.mkdirSync(packedCliRoot);
@@ -93,6 +94,17 @@ try {
   executePacked(["bootstrap", "--agents", "codex,claude"], externalFixture);
   assert.equal(fs.existsSync(path.join(externalFixture, "package.json")), false);
   assert.equal(fs.existsSync(path.join(externalFixture, "node_modules")), false);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(externalFixture, ".ai/verification.json"))).quality_gates.version, 1);
+  assert.ok(fs.existsSync(path.join(externalFixture, ".ai/guides/reuse-configuration.md")));
+  const qualityModule = path.join(packedCliRoot, "node_modules/@hunpeolabs/ai-agent-kit/dist/src/quality-gates.mjs");
+  fs.writeFileSync(path.join(externalFixture, "app.py"), 'SERVICE_URL = "https://production.example.invalid"\ndef total(a, b): return a+b\n');
+  const qualityResult = execute(process.execPath, ["--input-type=module", "-e", `import {assessQualityRequirements} from ${JSON.stringify(qualityModule)}; console.log(JSON.stringify(assessQualityRequirements(process.cwd(), {quality_gates:{version:1}}, {changed_paths:["app.py"], affected_paths:["app.py"], unknown:false})))`], externalFixture);
+  const packedQuality = JSON.parse(qualityResult.stdout);
+  assert.equal(packedQuality.scan.status, "COMPLETE");
+  assert.ok(packedQuality.required_profiles.includes("configuration"));
+  assert.ok(packedQuality.scan.findings.some(f => f.type === "configuration-literal"));
+  fs.rmSync(path.join(externalFixture, "app.py"));
+
   for (const adapter of ["codex", "claude"]) {
     const invoke = (script, event) => JSON.parse(execute(process.execPath,
       [path.join(externalFixture, `.ai/scripts/${script}.mjs`)], externalFixture, {

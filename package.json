@@ -110,7 +110,8 @@
     "harness:matrix": "node scripts/harness-matrix.mjs",
     "release:readiness": "node scripts/release-readiness.mjs",
     "smoke:npm-update": "node scripts/smoke-npm-update.mjs",
-    "quality:svn": "node scripts/reference/svn.mjs"
+    "quality:svn": "node scripts/reference/svn.mjs",
+    "quality:reuse-configuration": "node scripts/reference/reuse-configuration.mjs"
   },
   "engines": {
     "node": ">=20"

@@ -3,7 +3,7 @@ import path from "node:path";
 
 const SKIP_DIRS = new Set([
   ".git", ".svn", ".hg", "$tf", "_darcs", ".bzr", ".jj",
-  "node_modules",
+  "node_modules", ".venv", "venv", ".build", ".dart_tool", "__pycache__",
   "target",
   "build",
   "dist",
@@ -127,10 +127,16 @@ export function detectProfile(root, requestedProfile = "auto") {
     django: dependencyMatches(dependencies, /^django$/) || hasLower(/(?:^|\/)manage\.py$/),
     flask: dependencyMatches(dependencies, /^flask$/) || (pythonManifest && manifestContains(root, files, new Set(["pyproject.toml", "requirements.txt", "requirements-dev.txt", "pipfile"]), /flask/i)),
     go: Boolean(goManifest),
-    lowCode: hasLower(/lowcode|low-code|model-driven/),
+    rust: hasLower(/(?:^|\/)cargo\.toml$|\.rs$/),
+    c: hasLower(/\.c$/),
+    cpp: hasLower(/\.(?:cpp|cc|cxx|hpp|hxx)$/),
+    dart: Boolean(pubspec) || hasLower(/\.dart$/),
+    swift: hasLower(/(?:^|\/)package\.swift$|\.swift$|\.xcodeproj\//),
+    mendix: hasLower(/\.mpr$/),
+    lowCode: hasLower(/lowcode|low-code|model-driven|\.mpr$/),
     react: dependencies.has("react") || hasLower(/(?:^|\/)react(?:\/|[-_.])/),
     angular: dependencies.has("@angular/core") || has((file) => file.endsWith("angular.json")),
-    flutter: /sdk:\s*flutter|flutter:\s*$/im.test(pubspec?.text ?? "") || has((file) => file.endsWith(".dart")),
+    flutter: /sdk:\s*flutter|flutter:\s*$/im.test(pubspec?.text ?? ""),
     sql: has((file) => /\.(sql|pls|plsql)$/i.test(file)),
     oracle: dependencies.has("oracledb") || hasLower(/oracle|plsql|\.pls$/),
     postgres: dependencies.has("pg") || dependencyMatches(dependencies, /postgres|postgresql/) || hasLower(/postgres|postgresql|pg_/),
@@ -159,8 +165,8 @@ export function detectProfile(root, requestedProfile = "auto") {
   );
   const manifests = [
     ...packages.map((manifest) => manifest.path),
-    ...["pom.xml", "pyproject.toml", "requirements.txt", "go.mod", "pubspec.yaml"]
-      .flatMap((basename) => files.filter((file) => path.posix.basename(file).toLowerCase() === basename))
+    ...["pom.xml", "pyproject.toml", "requirements.txt", "go.mod", "pubspec.yaml", "Cargo.toml", "Package.swift", "CMakeLists.txt", "build.gradle", "build.gradle.kts"]
+      .flatMap((basename) => files.filter((file) => path.posix.basename(file).toLowerCase() === basename.toLowerCase()))
   ].filter((value, index, values) => values.indexOf(value) === index);
 
   return {

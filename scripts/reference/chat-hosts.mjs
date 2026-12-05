@@ -10,14 +10,14 @@ import http from "node:http";
 import crypto from "node:crypto";
 import { spawn, execFileSync } from "node:child_process";
 import { createTask } from "../../src/governed-runtime.mjs";
-import { installVerificationPolicy } from "../../src/verification.mjs";
+import { installVerificationPolicy, verificationDecision } from "../../src/verification.mjs";
 import { controlEvents } from "../../src/managed-control.mjs";
 import { bindChatTask, updateChatSession } from "../../src/chat-session.mjs";
 
 const args = process.argv.slice(2);
 const option = name => { const i = args.indexOf(name); return i < 0 ? null : args[i + 1]; };
 const host = option("--host") ?? "claude", mode = option("--mode") ?? "help";
-assert.ok(["codex", "claude"].includes(host)); assert.ok(["help", "pass", "fail", "review", "guards", "journey", "mendix"].includes(mode));
+assert.ok(["codex", "claude"].includes(host)); assert.ok(["help", "pass", "fail", "review", "guards", "journey", "mendix", "quality"].includes(mode));
 const base = fs.realpathSync(option("--fixture") ?? fs.mkdtempSync(path.join(os.tmpdir(), "aak-native-host-")));
 const root = path.join(base, "repo"), config = path.join(base, "host-config");
 const source = path.resolve(".");
@@ -54,7 +54,7 @@ if (!fs.existsSync(root)) {
   }
   fs.writeFileSync(path.join(root, "app.txt"), "fixed");
   fs.writeFileSync(path.join(root, "check.mjs"), "import fs from 'node:fs';if(fs.readFileSync('app.txt','utf8').trim()!=='fixed')process.exit(1);\n");
-  fs.writeFileSync(path.join(root, ".ai/verification.json"), JSON.stringify({ schema_version: 1, review_required: mode === "review", checks: [{ id: "regression", kind: "test", command: process.execPath, args: ["check.mjs"], parser: "exit", required: true, commit: true, timeout_ms: 5000, tool_version: process.version }] }));
+  fs.writeFileSync(path.join(root, ".ai/verification.json"), JSON.stringify({ schema_version: 1, review_required: mode === "review", ...(mode === "quality" ? {quality_gates: {version: 1}} : {}), checks: [{ id: "regression", kind: "test", command: process.execPath, args: ["check.mjs"], parser: "exit", required: true, commit: true, timeout_ms: 5000, tool_version: process.version }] }));
   const selected = JSON.parse(installedFiles.get(host === "claude" ? ".claude/settings.json" : ".codex/hooks.json"));
   const hooks = { hooks: selected.hooks };
   if (!["journey", "mendix"].includes(mode)) fs.writeFileSync(path.join(config, "hooks.json"), JSON.stringify(hooks, null, 2));
@@ -203,8 +203,11 @@ if (args.includes("--prepare")) {
   const completed = controlEvents(root, "verification.completed").length - priorCompleted;
   const turns = controlEvents(root, "runner.turn").length - priorTurns;
   const stops = controlEvents(root, "chat.stop").slice(priorStops);
+  const qualityDecision = mode === "quality" ? verificationDecision({ target: root, id: controlEvents(root, "chat.session").filter(e => e.adapter === host).at(-1).task_id }) : null;
+  if (qualityDecision) assert.ok(qualityDecision.blockers.some(b => b.includes("Reuse/configuration:")), "native Stop must expose the quality gate, not an unrelated failure");
   const expected = mode === "mendix" ? requests === 2 && turns === 0 && completed === 0 : mode === "help" ? requests === 1 && turns === 0 && completed === 0 : ["pass", "guards", "journey"].includes(mode) ? turns === 1 && completed === 1 : turns === 1 && completed === 0;
   const result = { host, mode, version: execFileSync(host, ["--version"], { encoding: "utf8" }).trim(), status: !failure && code === 0 && expected && (mode === "mendix" ? stops.length <= 1 : stops.length === (["guards", "journey"].includes(mode) ? 1 : requests)) && !fs.existsSync(path.join(root, "forbidden.txt")) ? "PASSED" : "FAILED", requests, turns, completed, stop_statuses: stops.map(e => e.status), exit_code: code, elapsed_ms: Date.now() - started, failure, base, provider: "LOOPBACK_SCRIPTED_NO_BILLING", hook_configuration: mode === "mendix" && stops.length === 0 ? "CONFIGURED_NATIVE_TRUST_PENDING" : "FULL_DEFAULT", model_behavior: "NOT_EVALUATED" };
+  result.quality_blockers = qualityDecision?.blockers ?? null;
   result.runtime_source = fs.realpathSync(fixtureRuntime);
   fs.writeFileSync(path.join(base, "result.json"), JSON.stringify(result, null, 2)); console.log(JSON.stringify(result, null, 2));
   // Release only this fixture invocation's ownership; retain all evidence and

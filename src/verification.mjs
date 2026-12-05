@@ -1,3 +1,4 @@
+import { validateQualityPolicy, inspectQualityEvidence, evaluateConfigurationResult, configurationCoverage } from "./quality-gates.mjs";
 import { validateResourcePolicy, evaluateResourceResult } from "./resource-gates.mjs";
 import { redactSensitive } from "./action-gateway.mjs";
 import crypto from "node:crypto";
@@ -41,7 +42,7 @@ export function validateVerificationPolicy(policy) {
     }
     if (typeof check.required !== "boolean" || typeof check.commit !== "boolean") throw new Error("Checks must declare required and commit booleans.");
     if (!["test", "static", "typecheck", "build", "security", "review", "ci"].includes(check.kind)) throw new Error("Check evidence kind is invalid.");
-    if (!["exit", "json", "ocr", "resource"].includes(check.parser)) throw new Error("Check parser is invalid.");
+    if (!["exit", "json", "ocr", "resource", "cargo-test", "unittest", "pytest", "configuration"].includes(check.parser)) throw new Error("Check parser is invalid.");
     if (check.kind === "ci" && check.parser !== "json") throw new Error("CI checks require candidate-bound JSON.");
     if (typeof check.command !== "string" || !check.command || check.command.includes("\0") || !Array.isArray(check.args) || check.args.some((arg) => typeof arg !== "string" || arg.includes("\0"))) throw new Error("Check command must be an executable and argument array.");
     if (!Number.isInteger(check.timeout_ms) || check.timeout_ms < 1 || check.timeout_ms > (check.tier === "release" ? 3600000 : 600000)) throw new Error("Check timeout must be bounded: ordinary checks 600000 ms; release checks 3600000 ms.");
@@ -51,13 +52,14 @@ export function validateVerificationPolicy(policy) {
   if (!policy.checks.some((check) => check.required && check.kind !== "ci" && check.kind !== "review")) throw new Error("At least one required deterministic check is necessary.");
   if (!policy.checks.some((check) => check.required && check.commit)) throw new Error("At least one required commit check is necessary.");
   validateResourcePolicy(policy);
+  validateQualityPolicy(policy);
   return policy;
 }
 
 function protectedSources(root, policy) {
   const inputs = new Set(["package.json", "package-lock.json", "test", "tests", "scripts", ...(policy.protected_paths ?? [])]);
   for (const check of [...policy.checks, ...(policy.runner ? [policy.runner] : [])]) for (const arg of [check.command, ...check.args]) {
-    if (typeof arg === "string" && !arg.startsWith("-") && fs.existsSync(path.resolve(root, arg))) {
+    if (typeof arg === "string" && !arg.startsWith("-") && !/^\.?\/?(?:\.venv|venv)\//.test(arg) && fs.existsSync(path.resolve(root, arg))) {
       const relative = path.relative(root, path.resolve(root, arg)).split(path.sep).join("/");
       if (relative && !relative.startsWith("../") && !path.isAbsolute(relative)) inputs.add(relative);
     }
@@ -105,9 +107,30 @@ export function verifyIsolatedPolicy(root, isolated) {
 export function parseVerificationResult(root, check, result, candidateHash) {
   if (result.error?.code === "ENOENT") return { status: "UNAVAILABLE", reason: "Executable is missing." };
   if (result.error || result.signal) return { status: "TOOL_ERROR", reason: result.error?.code ?? result.signal };
+  if (check.parser === "pytest") {
+    const output = `${result.stdout ?? ""}\n${result.stderr ?? ""}`.replace(/\x1b\[[0-9;]*m/g, "");
+    const counts = [...output.matchAll(/(?:^|[ ,=])(\d+) passed\b/gm)];
+    const passed = Number(counts.at(-1)?.[1] ?? 0);
+    return { status: result.status === 0 && passed > 0 ? "PASSED" : "FAILED", tests_passed: passed, reason: passed ? null : "No passing pytest cases observed; skipped or empty runs cannot satisfy verification." };
+  }
+  if (check.parser === "unittest") {
+    const output = `${result.stdout ?? ""}\n${result.stderr ?? ""}`;
+    const count = Number(output.match(/Ran (\d+) tests? in /)?.[1] ?? 0);
+    const skipped = Number(output.match(/OK \(skipped=(\d+)\)/)?.[1] ?? 0);
+    return { status: result.status === 0 && count > skipped ? "PASSED" : "FAILED", tests_run: count, reason: count > skipped ? null : "No executed Python unittest cases observed." };
+  }
+  if (check.parser === "cargo-test") {
+    const summaries = [...`${result.stdout ?? ""}\n${result.stderr ?? ""}`.matchAll(/test result: ok\. (\d+) passed; (\d+) failed;/g)];
+    const passed = summaries.reduce((sum, match) => sum + Number(match[1]), 0);
+    return { status: result.status === 0 && passed > 0 && summaries.every(match => Number(match[2]) === 0) ? "PASSED" : "FAILED", tests_passed: passed, reason: passed ? null : "No passing Rust tests observed; compilation or ignored tests alone cannot satisfy verification." };
+  }
   if (check.parser === "exit") return { status: result.status === 0 ? "PASSED" : "FAILED" };
   try {
     const value = JSON.parse(String(result.stdout));
+    if (check.parser === "configuration") {
+      const evaluated = evaluateConfigurationResult(check.configuration_contract, value);
+      return result.status === 0 ? evaluated : { ...evaluated, status: "FAILED", reason: "Configuration probe exited unsuccessfully." };
+    }
     if (check.parser === "resource") {
       const evaluated = evaluateResourceResult(check.resource_contract, value);
       return result.status === 0 ? evaluated : { ...evaluated, status: "FAILED", reason: "Resource command exited unsuccessfully." };
@@ -122,7 +145,7 @@ export function parseVerificationResult(root, check, result, candidateHash) {
     if (value.schema_version !== 1 || !STATUSES.has(value.status)) throw new Error("Expected schema_version:1 and explicit check status.");
     if (check.kind === "ci" && (value.candidate_hash !== candidateHash || typeof value.run_url !== "string" || !value.run_url.startsWith("https://"))) throw new Error("CI result must match candidate_hash and identify the provider run.");
     return { status: result.status === 0 || value.status !== "PASSED" ? value.status : "FAILED", reason: typeof value.reason === "string" ? redactSensitive(value.reason.slice(0, 1000)) : null, run_url: value.run_url ?? null };
-  } catch (error) { if (check.parser === "resource") return { status: "TOOL_ERROR", reason: redactSensitive(String(error.message).slice(0, 1000)) }; return { status: "TOOL_ERROR", reason: "Malformed or mismatched provider result. Inspect bounded provider diagnostics in the authorized execution environment." }; }
+  } catch (error) { if (["resource", "configuration"].includes(check.parser)) return { status: "TOOL_ERROR", reason: redactSensitive(String(error.message).slice(0, 1000)) }; return { status: "TOOL_ERROR", reason: "Malformed or mismatched provider result. Inspect bounded provider diagnostics in the authorized execution environment." }; }
 }
 function taskSelection(root, policy, tier, id) {
   const task = id ? readDeliveryJson(root, `.ai-agent-kit/runtime/tasks/${deliveryId(id)}.json`) : null;
@@ -173,7 +196,7 @@ export function runVerification(options) {
   const result = verificationDecision({ target: root, id, checksOnly: true, tier });
   if (executionError) { result.status = "BLOCKED"; result.blockers.push(executionError); }
   if (expired) { result.status = "BLOCKED"; result.blockers.push("Verification time budget exhausted."); }
-  const executionStatus = !expired && !executionError && !result.resource_gates?.profiles.some(profile => profile.status !== "PASSED") && selection.selected.every(selected => checks.some(check => check.id === selected.id && (!selected.required || check.status === "PASSED"))) ? "PASSED" : "BLOCKED";
+  const executionStatus = !expired && !executionError && (!result.quality_gates?.required_profiles?.length || tier === "fast" || result.quality_gates.evidence?.status === "PASSED" && !result.quality_gates.configuration_blockers?.length) && !result.resource_gates?.profiles.some(profile => profile.status !== "PASSED") && selection.selected.every(selected => checks.some(check => check.id === selected.id && (!selected.required || check.status === "PASSED"))) ? "PASSED" : "BLOCKED";
   result.execution_status = executionStatus;
   publish("verification.finished", { status: result.status, execution_status: executionStatus, selected_checks: selection.selected.map(c => c.id), input_hash: before });
   return result;
@@ -181,7 +204,7 @@ export function runVerification(options) {
 
 export function verificationDecision(options, deps = {}) {
   const root = path.resolve(options.target ?? process.cwd()); const id = deliveryId(options.id);
-  const blockers = []; let policy; let inputHash; let candidate; let checks = []; let approvals = []; let review = { status: "NOT_RUN" }; let selection = null; let resourceGates = null;
+  const blockers = []; let policy; let inputHash; let candidate; let checks = []; let approvals = []; let review = { status: "NOT_RUN" }; let selection = null; let resourceGates = null; let qualityGates = null;
   try {
     policy = loadVerificationPolicy(root); inputHash = deliveryInput(root, id); candidate = deliveryCandidate(root);
     const route = readDeliveryJson(root, `.ai-agent-kit/runtime/tasks/${id}.json`).workflow_routing;
@@ -234,9 +257,23 @@ export function verificationDecision(options, deps = {}) {
       if (profile.status !== "MISSING") profile.status = profile.check_ids.every(checkId => checks.some(check => check.id === checkId && check.status === "PASSED" && check.result?.resource?.profile === profile.profile)) ? "PASSED" : "BLOCKED";
       if (profile.status === "BLOCKED") blockers.push(`Resource evidence incomplete: ${profile.profile}.`);
     }
-    if (!options.checksOnly && policy.review_required) {
+    qualityGates = { ...selection.quality };
+    if (tier !== "fast" && qualityGates.status === "ENFORCED" && qualityGates.required_profiles.length) {
+      qualityGates.evidence = inspectQualityEvidence(root, id, inputHash, qualityGates);
+      if (qualityGates.evidence.status !== "PASSED") blockers.push(...qualityGates.evidence.reasons.map(reason => `Reuse/configuration: ${reason}`));
+      const configured = checks.filter(check => policy.checks.some(def => def.id === check.id && def.parser === "configuration") && !["DEFERRED", "NOT_APPLICABLE"].includes(check.status));
+      qualityGates.configuration_blockers = configurationCoverage(qualityGates.evidence, configured);
+      if (qualityGates.required_profiles.includes("configuration") && qualityGates.evidence.status === "PASSED" && !qualityGates.evidence.settings.length) qualityGates.configuration_blockers.push("Configuration inventory cannot be empty for an applicable change.");
+      blockers.push(...qualityGates.configuration_blockers);
+    }
+    if (!options.checksOnly && (policy.review_required || qualityGates?.required_profiles?.length)) {
       review = inspectFinalReview({ target: root, id }, deps);
       if (review.status !== "PASSED" || review.assurance?.status !== "VERIFIED") blockers.push(`Independent review: ${review.status}/${review.assurance?.status ?? "UNAVAILABLE"}`);
+      if (qualityGates?.required_profiles?.length) {
+        const refs = review.dimensions?.code_quality?.evidence_refs ?? [];
+        if (review.dimensions?.code_quality?.status !== "PASSED" || !qualityGates.evidence?.evidence_ref || !refs.includes(qualityGates.evidence.evidence_ref)) blockers.push("Independent code-quality review must cover the current reuse/configuration record.");
+        for (const check of checks.filter(check => check.required && check.result?.configuration)) if (!refs.includes(`execution:${check.receipt_hash}`)) blockers.push(`Independent code-quality review must cover configuration receipt ${check.id}.`);
+      }
     }
     const events = controlEvents(root, "recovery.issue");
     const latestIssues = new Map(events.map((e) => [e.issue.issue_id, e.issue]));
@@ -250,7 +287,7 @@ export function verificationDecision(options, deps = {}) {
       if (!resolution || !request.packet.options.includes(resolution.choice) || request.scope_hash !== scopeHash || Date.parse(request.expires_at) <= Date.now()) blockers.push(`Decision ${request.request_id}: waiting, rejected, stale or expired.`);
     }
   } catch (error) { blockers.push(error.message); }
-  return { schema_version: 1, task_id: id, status: blockers.length ? "BLOCKED" : selection?.partial ? "PARTIAL" : "PASSED", tier: selection?.tier ?? null, selection, resource_gates: resourceGates, candidate, input_hash: inputHash, policy_hash: policy ? deliveryDigest(policy) : null, checks, review, approvals, blockers, local_success: checks.some((c) => c.kind !== "ci") && checks.filter((c) => c.required && c.kind !== "ci" && !["DEFERRED", "NOT_APPLICABLE"].includes(c.status)).every((c) => c.status === "PASSED"), ci_success: checks.some((c) => c.kind === "ci") ? checks.filter((c) => c.kind === "ci").every((c) => c.status === "PASSED") : null, limitations: ["Host must protect trusted installation and Git control store from candidate writes.", "Local completion is not merge, publication, deployment, or proof of absence of defects."] };
+  return { schema_version: 1, task_id: id, status: blockers.length ? "BLOCKED" : selection?.partial ? "PARTIAL" : "PASSED", tier: selection?.tier ?? null, selection, resource_gates: resourceGates, quality_gates: qualityGates, candidate, input_hash: inputHash, policy_hash: policy ? deliveryDigest(policy) : null, checks, review, approvals, blockers, local_success: checks.some((c) => c.kind !== "ci") && checks.filter((c) => c.required && c.kind !== "ci" && !["DEFERRED", "NOT_APPLICABLE"].includes(c.status)).every((c) => c.status === "PASSED"), ci_success: checks.some((c) => c.kind === "ci") ? checks.filter((c) => c.kind === "ci").every((c) => c.status === "PASSED") : null, limitations: ["Host must protect trusted installation and Git control store from candidate writes.", "Local completion is not merge, publication, deployment, or proof of absence of defects."] };
 }
 export function assertVerifiedCompletion(options, deps) {
   const report = verificationDecision({ target: options.target, id: options.id, tier: options.tier }, deps);

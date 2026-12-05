@@ -34,3 +34,8 @@ and any remaining blocker in the user's conversation.
 For resource-sensitive changes, load `.ai/guides/resource-checks.md`. Configure
 project measurements and assertions before checking completion; missing resource
 contracts are work to resolve, never a reason to claim the change verified.
+
+For production code or configuration changes, follow
+`.ai/guides/reuse-configuration.md`: inspect existing functions and callers,
+record reuse decisions, test changed settings at their actual consumers, and
+include that evidence in authenticated independent review before completion.

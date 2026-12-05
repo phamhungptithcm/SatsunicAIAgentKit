@@ -1,0 +1,38 @@
+✔ R01/R02: reuse and justified new implementation require current evidence and independent review (7189.526625ms)
+✔ R03/R04: exact clones across and within files are detected (0.285334ms)
+✔ R05/R06: Python renamed structural clones need review; distinct semantics remain explicit (2774.913333ms)
+✔ R07/R08: untouched legacy clones remain visible; new copies and moved source require review (1971.533917ms)
+✔ R09: a failing consumer regression blocks despite a complete quality record (3276.876709ms)
+✔ R10/C09: unavailable parser and indirect configuration create visible review obligations (951.175917ms)
+✔ C02/C03/C07/C08: deployment literals and unsafe fallback identified without printing values (423.663916ms)
+✔ C01/C04/C05/C06/C08: valid observations enforce pinned assertions (0.525875ms)
+✔ C01/C04/C05/C06/C08: missing observations enforce pinned assertions (0.10075ms)
+✔ C01/C04/C05/C06/C08: empty observations enforce pinned assertions (0.105334ms)
+✔ C01/C04/C05/C06/C08: malformed observations enforce pinned assertions (0.0655ms)
+✔ C01/C04/C05/C06/C08: boundary observations enforce pinned assertions (0.062625ms)
+✔ C01/C04/C05/C06/C08: precedence observations enforce pinned assertions (0.067667ms)
+✔ C01/C04/C05/C06/C08: isolation observations enforce pinned assertions (0.04525ms)
+✔ C01/C04/C05/C06/C08: redaction observations enforce pinned assertions (0.04225ms)
+✔ C10/C11: renamed settings and build-time settings cannot borrow unrelated runtime evidence (0.1255ms)
+✔ G01/G02: stale task, source references and forged completion cannot pass (6623.709375ms)
+✔ G03/G04: config coverage overrides narrow triggers and rejects absent/release-only checks (17136.961584ms)
+✔ G05/G06: policy weakening and invalid or self-approved exceptions fail closed (168.363417ms)
+✔ G07: docs-only changes avoid quality work; missing evidence gives actionable status (1148.293625ms)
+✔ G08: staged-only source and report replacement cannot inherit passing evidence (6279.232666ms)
+✔ P01/P02: Python detection preserves environment and coexists with npm (143.522375ms)
+✔ P04: pytest skip/empty/failure and missing executable never count as passing (0.332875ms)
+✔ H01/H03: host Stop rejects missing quality evidence; legacy policy remains explicit (5509.348542ms)
+✔ G02: signed review must explicitly cover the quality record, not just unit tests (6066.889667ms)
+✔ C08: credential-bearing probe output is rejected without persisting raw diagnostics (3191.316333ms)
+✔ C08: structured secret-key observations and expectations are rejected (0.278084ms)
+✔ G06: independently approved exact waiver is scoped and expiry is enforced (1008.394625ms)
+✔ C08/C11: frontend credential literals and unquoted env secrets remain findings (391.939541ms)
+✔ G01: mutable baselines are rejected and source evidence binds immutable baseline identity (338.966417ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 64686.667667

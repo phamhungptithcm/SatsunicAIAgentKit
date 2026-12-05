@@ -1,0 +1,17 @@
+✔ post-publish sanity checks exact registry bytes and exercises a clean installed CLI (4.876416ms)
+✔ publication uploads once, resumes identical uploads, and never overwrites an existing version (0.626584ms)
+✔ downloaded release artifact rejects wrong commit, version, repository and changed bytes (506.210833ms)
+✔ GitHub finalization requires registry readback and repairs only draft tags with an exact lease (522.471833ms)
+✔ post-publish sanity fails closed on integrity mismatch and untrusted download location (0.282542ms)
+✔ post-publish sanity rejects clean-install failures and misleading installed version (44.065625ms)
+✔ post-publish sanity enforces network body budgets before parsing or installing (0.246583ms)
+✔ registry processing retries transient metadata visibility within a finite budget (3.129125ms)
+✔ supply-chain check follows the unified publisher and rejects weakened publication (616.661459ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1774.045

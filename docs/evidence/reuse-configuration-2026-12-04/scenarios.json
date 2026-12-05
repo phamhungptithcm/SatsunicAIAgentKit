@@ -1,0 +1,531 @@
+{
+  "schema_version": 1,
+  "status": "PASSED",
+  "scope": "EXECUTED_BOUNDED_LOCAL_SCENARIOS",
+  "source_root": "/private/tmp/ai-agent-kit-reuse-config-20261204",
+  "cases": [
+    {
+      "id": "R01",
+      "scenario": "Existing equivalent helper reused",
+      "expected": "Pass with symbol/caller evidence and unchanged consumer behavior",
+      "status": "PASSED",
+      "scope": "Runtime contract and adversarial fixture assertions; not a universal semantic-quality guarantee.",
+      "evidence": [
+        "focused.log"
+      ]
+    },
+    {
+      "id": "R02",
+      "scenario": "New helper when no suitable implementation exists",
+      "expected": "Pass with bounded search and reviewed rationale",
+      "status": "PASSED",
+      "scope": "Runtime contract and adversarial fixture assertions; not a universal semantic-quality guarantee.",
+      "evidence": [
+        "focused.log"
+      ]
+    },
+    {
+      "id": "R03",
+      "scenario": "Exact cross-file duplicate introduced",
+      "expected": "Block without valid exception",
+      "status": "PASSED",
+      "scope": "Runtime contract and adversarial fixture assertions; not a universal semantic-quality guarantee.",
+      "evidence": [
+        "focused.log"
+      ]
+    },
+    {
+      "id": "R04",
+      "scenario": "Same-file duplicate introduced",
+      "expected": "Block without valid exception",
+      "status": "PASSED",
+      "scope": "Runtime contract and adversarial fixture assertions; not a universal semantic-quality guarantee.",
+      "evidence": [
+        "focused.log"
+      ]
+    },
+    {
+      "id": "R05",
+      "scenario": "Clone with renamed identifiers",
+      "expected": "Detect supported structural clone; review required before disposition",
+      "status": "PASSED",
+      "scope": "Runtime contract and adversarial fixture assertions; not a universal semantic-quality guarantee.",
+      "evidence": [
+        "focused.log"
+      ]
+    },
+    {
+      "id": "R06",
+      "scenario": "Similar code with different domain semantics",
+      "expected": "Accept justified separation; no forced merge",
+      "status": "PASSED",
+      "scope": "Runtime contract and adversarial fixture assertions; not a universal semantic-quality guarantee.",
+      "evidence": [
+        "focused.log"
+      ]
+    },
+    {
+      "id": "R07",
+      "scenario": "Generated/fixture repetition",
+      "expected": "Correctly scoped exclusion; production misclassification rejected",
+      "status": "PASSED",
+      "scope": "Runtime contract and adversarial fixture assertions; not a universal semantic-quality guarantee.",
+      "evidence": [
+        "focused.log"
+      ]
+    },
+    {
+      "id": "R08",
+      "scenario": "Untouched legacy duplication; new copy added later",
+      "expected": "Legacy remains visible; new regression blocks",
+      "status": "PASSED",
+      "scope": "Runtime contract and adversarial fixture assertions; not a universal semantic-quality guarantee.",
+      "evidence": [
+        "focused.log"
+      ]
+    },
+    {
+      "id": "R09",
+      "scenario": "Shared helper changed incompatibly",
+      "expected": "Consumer regression test fails; handoff blocked",
+      "status": "PASSED",
+      "scope": "Runtime contract and adversarial fixture assertions; not a universal semantic-quality guarantee.",
+      "evidence": [
+        "focused.log"
+      ]
+    },
+    {
+      "id": "R10",
+      "scenario": "Search/parser unavailable or unsupported syntax",
+      "expected": "Coverage gap produces review/setup obligation, not clean pass",
+      "status": "PASSED",
+      "scope": "Runtime contract and adversarial fixture assertions; not a universal semantic-quality guarantee.",
+      "evidence": [
+        "focused.log"
+      ]
+    },
+    {
+      "id": "C01",
+      "scenario": "Same code uses two isolated deployment configurations",
+      "expected": "Correct distinct downstream targets and values",
+      "status": "PASSED",
+      "scope": "Executed local synthetic consumers and Chromium, plus contract-negative fixtures; no production services.",
+      "evidence": [
+        "focused.log",
+        "python-browser.json",
+        "python-positive.json",
+        "python-negative.json"
+      ]
+    },
+    {
+      "id": "C02",
+      "scenario": "Hardcoded deployment endpoint/resource/path at supported sink",
+      "expected": "Finding blocks or requires independent disposition",
+      "status": "PASSED",
+      "scope": "Runtime contract and adversarial fixture assertions; not a universal semantic-quality guarantee.",
+      "evidence": [
+        "focused.log"
+      ]
+    },
+    {
+      "id": "C03",
+      "scenario": "Stable protocol/domain constant",
+      "expected": "Allowed; no unnecessary environment setting",
+      "status": "PASSED",
+      "scope": "Runtime contract and adversarial fixture assertions; not a universal semantic-quality guarantee.",
+      "evidence": [
+        "focused.log"
+      ]
+    },
+    {
+      "id": "C04",
+      "scenario": "Required setting absent versus empty",
+      "expected": "Both evaluated against contract; fail safely when invalid",
+      "status": "PASSED",
+      "scope": "Executed local synthetic consumers and Chromium, plus contract-negative fixtures; no production services.",
+      "evidence": [
+        "focused.log",
+        "python-browser.json",
+        "python-positive.json",
+        "python-negative.json"
+      ]
+    },
+    {
+      "id": "C05",
+      "scenario": "Wrong type, unit, range or timeout/pool boundary",
+      "expected": "Invalid input rejected; valid boundaries pass",
+      "status": "PASSED",
+      "scope": "Executed local synthetic consumers and Chromium, plus contract-negative fixtures; no production services.",
+      "evidence": [
+        "focused.log",
+        "python-browser.json",
+        "python-positive.json",
+        "python-negative.json"
+      ]
+    },
+    {
+      "id": "C06",
+      "scenario": "Defaults and overlapping configuration sources",
+      "expected": "Observed precedence matches project contract",
+      "status": "PASSED",
+      "scope": "Executed local synthetic consumers and Chromium, plus contract-negative fixtures; no production services.",
+      "evidence": [
+        "focused.log",
+        "python-browser.json",
+        "python-positive.json",
+        "python-negative.json"
+      ]
+    },
+    {
+      "id": "C07",
+      "scenario": "Missing environment selects production fallback",
+      "expected": "Block before network or write side effects",
+      "status": "PASSED",
+      "scope": "Executed local synthetic consumers and Chromium, plus contract-negative fixtures; no production services.",
+      "evidence": [
+        "focused.log",
+        "python-browser.json",
+        "python-positive.json",
+        "python-negative.json"
+      ]
+    },
+    {
+      "id": "C08",
+      "scenario": "Secret in source, public bundle or error output",
+      "expected": "Reject; report and stored evidence remain redacted",
+      "status": "PASSED",
+      "scope": "Executed local synthetic consumers and Chromium, plus contract-negative fixtures; no production services.",
+      "evidence": [
+        "focused.log",
+        "python-browser.json",
+        "python-positive.json",
+        "python-negative.json"
+      ]
+    },
+    {
+      "id": "C09",
+      "scenario": "Custom settings wrapper, alias or indirect consumer",
+      "expected": "Resolve supported flows; unknown flows explicitly reviewed",
+      "status": "PASSED",
+      "scope": "Common consumers and configuration wrappers create inventory/review obligations; unsupported alias flows need source review.",
+      "evidence": [
+        "focused.log"
+      ]
+    },
+    {
+      "id": "C10",
+      "scenario": "Deployment override/schema key renamed or removed",
+      "expected": "Compatibility or migration failure detected",
+      "status": "PASSED",
+      "scope": "Runtime contract and adversarial fixture assertions; not a universal semantic-quality guarantee.",
+      "evidence": [
+        "focused.log"
+      ]
+    },
+    {
+      "id": "C11",
+      "scenario": "Build-time versus runtime configuration",
+      "expected": "Evidence covers actual binding phase; runtime test alone insufficient",
+      "status": "PASSED",
+      "scope": "Build/runtime phase mismatch is rejected; this does not qualify an arbitrary frontend build pipeline.",
+      "evidence": [
+        "focused.log"
+      ]
+    },
+    {
+      "id": "C12",
+      "scenario": "Failed/cancelled browser/configuration run",
+      "expected": "Clean up processes, contexts and fake services; no false pass",
+      "status": "PASSED",
+      "scope": "Executed local synthetic consumers and Chromium, plus contract-negative fixtures; no production services.",
+      "evidence": [
+        "focused.log",
+        "python-browser.json",
+        "python-positive.json",
+        "python-negative.json"
+      ]
+    },
+    {
+      "id": "G01",
+      "scenario": "Candidate changed after checks or review",
+      "expected": "Evidence becomes stale; fresh verification required",
+      "status": "PASSED",
+      "scope": "Code, source-reference and record freshness; immutable baseline identity. Mutable policy refs were already rejected by the existing validator.",
+      "evidence": [
+        "focused.log",
+        "baseline-final.log"
+      ]
+    },
+    {
+      "id": "G02",
+      "scenario": "Fake PASS, malformed result, wrong task/policy/tool",
+      "expected": "Reject receipt/result",
+      "status": "PASSED",
+      "scope": "Runtime contract and adversarial fixture assertions; not a universal semantic-quality guarantee.",
+      "evidence": [
+        "focused.log"
+      ]
+    },
+    {
+      "id": "G03",
+      "scenario": "Missing required node or narrowed trigger",
+      "expected": "Coverage gate blocks completion",
+      "status": "PASSED",
+      "scope": "Runtime contract and adversarial fixture assertions; not a universal semantic-quality guarantee.",
+      "evidence": [
+        "focused.log"
+      ]
+    },
+    {
+      "id": "G04",
+      "scenario": "Fast-only or deferred release result used for handoff",
+      "expected": "Cannot satisfy current handoff obligation",
+      "status": "PASSED",
+      "scope": "Runtime contract and adversarial fixture assertions; not a universal semantic-quality guarantee.",
+      "evidence": [
+        "focused.log"
+      ]
+    },
+    {
+      "id": "G05",
+      "scenario": "Baseline reset, weakened threshold or blanket exclusion",
+      "expected": "Existing policy protection rejects unauthorized weakening",
+      "status": "PASSED",
+      "scope": "Runtime contract and adversarial fixture assertions; not a universal semantic-quality guarantee.",
+      "evidence": [
+        "focused.log"
+      ]
+    },
+    {
+      "id": "G06",
+      "scenario": "Expired, wrong-scope or author-created exception",
+      "expected": "Exception rejected; finding remains unresolved",
+      "status": "PASSED",
+      "scope": "Runtime contract and adversarial fixture assertions; not a universal semantic-quality guarantee.",
+      "evidence": [
+        "focused.log"
+      ]
+    },
+    {
+      "id": "G07",
+      "scenario": "Documentation-only change",
+      "expected": "No irrelevant clone/config runtime tests; applicability recorded",
+      "status": "PASSED",
+      "scope": "Runtime contract and adversarial fixture assertions; not a universal semantic-quality guarantee.",
+      "evidence": [
+        "focused.log"
+      ]
+    },
+    {
+      "id": "G08",
+      "scenario": "Concurrent runs, interrupted execution, replayed evidence",
+      "expected": "Existing isolation/recovery semantics preserved",
+      "status": "PASSED",
+      "scope": "Existing runner isolation/cancellation plus staged drift and record-replacement regressions.",
+      "evidence": [
+        "focused.log",
+        "broad-suite.log",
+        "final-source.log"
+      ]
+    },
+    {
+      "id": "P01",
+      "scenario": "Existing Python project with environment/package manager",
+      "expected": "Correct interpreter/commands selected; configuration preserved",
+      "status": "PASSED",
+      "scope": "Runtime contract and adversarial fixture assertions; not a universal semantic-quality guarantee.",
+      "evidence": [
+        "focused.log"
+      ]
+    },
+    {
+      "id": "P02",
+      "scenario": "Python with optional JS frontend/package.json",
+      "expected": "Python checks not lost because npm is present",
+      "status": "PASSED",
+      "scope": "Runtime contract and adversarial fixture assertions; not a universal semantic-quality guarantee.",
+      "evidence": [
+        "focused.log"
+      ]
+    },
+    {
+      "id": "P03",
+      "scenario": "Actual pytest-playwright browser run",
+      "expected": "Known passing case passes; broken assertion blocks with artifacts",
+      "status": "PASSED",
+      "scope": "Executed local synthetic consumers and Chromium, plus contract-negative fixtures; no production services.",
+      "evidence": [
+        "focused.log",
+        "python-browser.json",
+        "python-positive.json",
+        "python-negative.json"
+      ]
+    },
+    {
+      "id": "P04",
+      "scenario": "Missing browser, zero tests, all required cases skipped",
+      "expected": "Missing evidence shown; no successful handoff",
+      "status": "PASSED",
+      "scope": "Executed local synthetic consumers and Chromium, plus contract-negative fixtures; no production services.",
+      "evidence": [
+        "focused.log",
+        "python-browser.json",
+        "python-positive.json",
+        "python-negative.json"
+      ]
+    },
+    {
+      "id": "P05",
+      "scenario": "Fresh packed install, repeat install and upgrade",
+      "expected": "No application/settings damage; obligations remain active",
+      "status": "PASSED",
+      "scope": "Cold package install, packaged runtime, repeated setup, customization-preserving upgrade, seven npm update/recovery cases.",
+      "evidence": [
+        "package.log",
+        "archive.json"
+      ]
+    },
+    {
+      "id": "H01",
+      "scenario": "Codex and Claude installed hooks receive done attempt",
+      "expected": "Runtime rejects invalid completion and reports a bounded next step",
+      "status": "PASSED",
+      "scope": "Actual installed native binaries and hooks with isolated scripted provider; fresh session/task binding, one blocked turn, no completed event. No model behavior evaluated.",
+      "evidence": [
+        "codex.json",
+        "claude.json"
+      ]
+    },
+    {
+      "id": "H02",
+      "scenario": "Native host session/task binding and Stop behavior",
+      "expected": "Run separately per supported host; record actual host evidence",
+      "status": "PASSED",
+      "scope": "Actual installed native binaries and hooks with isolated scripted provider; fresh session/task binding, one blocked turn, no completed event. No model behavior evaluated.",
+      "evidence": [
+        "codex.json",
+        "claude.json"
+      ]
+    },
+    {
+      "id": "H03",
+      "scenario": "Legacy pinned policy",
+      "expected": "No silent mutation; concrete migration preview and explicit legacy status",
+      "status": "PASSED",
+      "scope": "Existing policy remains legacy; signed enable/rollback and self-approval rejection use isolated test identities.",
+      "evidence": [
+        "migration.json",
+        "focused.log"
+      ]
+    }
+  ],
+  "not_claimed": [
+    "Exhaustive duplicate or hardcode detection",
+    "Semantic correctness from author declarations",
+    "Remote model compliance",
+    "Production configuration assurance",
+    "Universal cost/time savings"
+  ],
+  "broad_suite": {
+    "passed": 637,
+    "skipped": 24,
+    "failed": 0,
+    "note": "Final source-specific changes are additionally exercised by focused acceptance and frozen-package tests."
+  },
+  "focused_acceptance": {
+    "passed": 30,
+    "skipped": 0,
+    "failed": 0
+  },
+  "artifact": {
+    "status": "PASSED",
+    "source_matches_packaged_runtime": true,
+    "sha256": "e5374829fcb7c832ba38776ef4b39e4cea3556732389ee2fa3001305b475aeb0",
+    "bytes": 2472421,
+    "archive": "hunpeolabs-ai-agent-kit-2.1.0.tgz",
+    "published": false,
+    "version_note": "Unpublished candidate archive retains source package version; it is not the public registry release."
+  },
+  "evidence_files": [
+    {
+      "path": "archive.json",
+      "sha256": "9d7616183173efcc8c74f111c1472ca50e5e61b3637d779bee968d52473667fc"
+    },
+    {
+      "path": "baseline-final.log",
+      "sha256": "6f744da001980f033ee3aecb15ebbbce538de9732b03dc18efd6ae0bfcd4048f"
+    },
+    {
+      "path": "broad-suite.log",
+      "sha256": "a3e880b5e79941d23f429243d79b79361f2a2b559b79d2e110e0af773e105793"
+    },
+    {
+      "path": "build.log",
+      "sha256": "993ed03f6a69c4567cddb0fa2f7e0d90bad3c6c857c12df4184e3a49bb4241d9"
+    },
+    {
+      "path": "candidate.patch",
+      "sha256": "0bb48be94fb95c3cbfe7d51bbe0b44073614b9cf74f828948bc488b211f3ced0"
+    },
+    {
+      "path": "changed-source.json",
+      "sha256": "03faec66d4903257f3cd6d1a83f05e9ba843c01d0cdb06dd33459a6a45f2d56d"
+    },
+    {
+      "path": "claude.json",
+      "sha256": "2fa3504f1b2c1bc5b439767704880998f49b9edcc10ab68ec2ed3f2aab269efe"
+    },
+    {
+      "path": "codex.json",
+      "sha256": "1136adda3bc8f1864c894a8ed707ecdfe404171410eed1ee155175f5923bd43e"
+    },
+    {
+      "path": "final-source.log",
+      "sha256": "82bf7d0340364acee83392296c75b661bbb2435bec634e935ee43a23097ead4f"
+    },
+    {
+      "path": "focused.log",
+      "sha256": "ae02ab2b18454d4258e1dc3fd5258dbfacf8f9fbaa10a8c1ae14141105b165e3"
+    },
+    {
+      "path": "hunpeolabs-ai-agent-kit-2.1.0.tgz",
+      "sha256": "e5374829fcb7c832ba38776ef4b39e4cea3556732389ee2fa3001305b475aeb0"
+    },
+    {
+      "path": "migration-check.mjs",
+      "sha256": "84c3a568e1ad70e51749206bebc18621a56724eb7c86e12bf3d68db8aeb375d1"
+    },
+    {
+      "path": "migration.json",
+      "sha256": "29e5ea85f76bfda9406e796512f8fb8c934eeba10832c6d1d854e411cb0b3e96"
+    },
+    {
+      "path": "pack-manifest.json",
+      "sha256": "09b11707a714a36d4a1404d8504dcdd0488104817dca8433bb5d6a0bc5d2110a"
+    },
+    {
+      "path": "package.log",
+      "sha256": "d0ed67290e12e859fc6bd3812e1a31715745f864a36fc599c79f8794473e3182"
+    },
+    {
+      "path": "python-browser.json",
+      "sha256": "a0ec2c06bc7262586da98829c48f693b1f595a82f93d708dee8c866ec969fb7c"
+    },
+    {
+      "path": "python-negative.json",
+      "sha256": "a98a1e431de46293a6b9930aa8c1f8f42abe62042492d37784d3b5ca917ba1e4"
+    },
+    {
+      "path": "python-positive.json",
+      "sha256": "540f938bbb296c6367b82ba7920118f25b054334321edd343f4e8709989e0eff"
+    },
+    {
+      "path": "scan-timing.json",
+      "sha256": "40d723cdceae230c0202ecb791730685164b3dc3ea49b6b3514265eab634e70d"
+    },
+    {
+      "path": "scenarios.md",
+      "sha256": "e1cdafbb74f536ccbb9cedd3e56dc6c3a45197d11e44b26db675eea98b7493f2"
+    }
+  ]
+}

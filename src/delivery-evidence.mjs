@@ -161,7 +161,9 @@ export function runDeliveryCheck(options) {
     });
   } catch { /* Non-metric output remains ordinary command evidence, never a benchmark. */ }
   const parsed = matchingDefinition ? parseVerificationResult(root, definition, result, inputHash) : { status: result.error?.code === "ENOENT" ? "UNAVAILABLE" : result.error || result.signal ? "TOOL_ERROR" : result.status === 0 ? "PASSED" : "FAILED" };
-  if (parsed.status !== "PASSED") parsed.diagnostics = redactSensitive(`${result.stderr ?? ""}\n${result.stdout ?? ""}`.slice(-4000));
+  if (parsed.status !== "PASSED") parsed.diagnostics = matchingDefinition && definition.parser === "configuration"
+    ? parsed.reason ?? "Configuration probe failed. Raw output withheld; inspect the isolated probe locally and emit safe observations."
+    : redactSensitive(`${result.stderr ?? ""}\n${result.stdout ?? ""}`.slice(-4000));
   const record = { schema_version: 1, task_id: id, check_id: check, policy_hash: matchingDefinition ? deliveryDigest(policy) : null, timeout_ms: timeout, result: parsed, evidence_level: "LOCAL_EXECUTED", tool, input_hash: inputHash, command_hash: deliveryDigest({ command, args }), measurements, started_at: started, finished_at: new Date().toISOString(), exit_code: result.status, signal: result.signal ?? null, error_code: result.error?.code ?? null, stdout_hash: deliveryDigest(String(result.stdout ?? "")), stderr_hash: deliveryDigest(String(result.stderr ?? "")), status: !unchanged ? "STALE" : parsed.status, candidate_unchanged: unchanged };
   record.receipt_hash = deliveryDigest(record);
   writeDeliveryJson(root, evidencePath(id, record.receipt_hash), record);
