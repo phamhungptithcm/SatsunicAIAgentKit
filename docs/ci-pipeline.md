@@ -41,8 +41,12 @@ Changes to CI, package/lock files, verification policy or publication code selec
 release coverage even in a work PR. Unknown paths and unavailable diff history
 also select the full tier. Docs are shipped in this package, so docs-only work
 still receives canonical verification. There is no workflow-level path filter. Metadata-only PR edits use a separate
-concurrency group and check name, so they cannot cancel verification or satisfy
-the required gate with a skipped result.
+concurrency group, so they cannot cancel verification. Their small gate job checks
+the existing full verification run for the exact PR head, base commit and target
+branch. If that run is still active, the gate waits for it (bounded to one hour);
+it never starts duplicate tests or accepts a skipped gate. This is necessary
+because GitHub evaluates only the latest check suite for each workflow. Missing,
+failed or mismatched verification blocks the metadata gate.
 
 The immutable-baseline check preserves existing npm script definitions.
 `ci-verification.mjs` still executes every canonical handoff obligation through

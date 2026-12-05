@@ -32,17 +32,31 @@ jobs:
       base-sha: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || '' }}
 
   required-suite:
-    # A skipped metadata run must not replace the required validation result.
-    name: ${{ github.event.action == 'edited' && github.event.changes.base == null && 'metadata-only' || 'required-suite' }}
+    # GitHub evaluates the latest suite, including title/body edit events.
+    name: required-suite
     needs: [verify]
-    if: always() && (github.event.action != 'edited' || github.event.changes.base != null)
+    if: always()
     runs-on: ubuntu-24.04
-    timeout-minutes: 2
+    timeout-minutes: 65
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
     steps:
       - name: Require the complete verification plan
+        if: github.event.action != 'edited' || github.event.changes.base != null
         env:
           RESULT: ${{ needs.verify.result }}
           PASSED: ${{ needs.verify.outputs.passed }}
         run: |
           test "$RESULT" = success
           test "$PASSED" = true
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: github.event.action == 'edited' && github.event.changes.base == null
+        with:
+          persist-credentials: false
+      - name: Reuse verification for unchanged PR source and target
+        if: github.event.action == 'edited' && github.event.changes.base == null
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci/metadata-gate.mjs

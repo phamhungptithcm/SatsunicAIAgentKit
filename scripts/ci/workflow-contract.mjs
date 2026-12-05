@@ -25,7 +25,8 @@ export function assertWorkflowContract(root) {
     for (const match of text.matchAll(/uses: (actions\/[^\s]+)/g)) assert.match(match[1], /@[a-f0-9]{40}$/, "Actions must be SHA pinned");
   }
   assert.doesNotMatch(ci + verify + svn, /id-token: write|contents: write|--publish/);
-  assert.ok(ci.includes("name: ${{ github.event.action == 'edited' && github.event.changes.base == null && 'metadata-only' || 'required-suite' }}"), "Skipped metadata checks must not satisfy the required gate");
+  assert.match(ci, /name: required-suite\n    needs: \[verify\]\n    if: always\(\)/);
+  assert.match(ci, /node scripts\/ci\/metadata-gate.mjs/);
   assert.match(ci, /test "\$RESULT" = success\n\s+test "\$PASSED" = true/);
   assert.match(verify, /needs: \[plan, validate, platform, references, native-svn, package, archive-smoke\]/);
   assert.match(verify, /EXPECTED_JOBS: \$\{\{ needs.plan.outputs.expected \}\}/);
