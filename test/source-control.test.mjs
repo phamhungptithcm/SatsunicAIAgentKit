@@ -82,7 +82,7 @@ test('SCM npm lifecycle installs and upgrades without Git or Mendix',async t=>{
  assert.equal(JSON.parse(fs.readFileSync(path.join(root,'.ai-agent-kit/installation.json'),'utf8')).version,'2.2.0');
 });
 test('SCM latest update preserves adapters and validates activation without Git',async t=>{
- const root=fixture(t,'.svn');await bootstrap({target:root,agents:'codex'},{runner:noVcs,io:silent});const calls=[];
+ const root=fixture(t,'.svn');await bootstrap({target:root,agents:'codex'},{runner:noVcs,io:silent,packageVersion:'2.1.0'});const calls=[];
  const result=updateLatest({target:root,apply:true},{runner:noVcs,io:silent,execute(args){calls.push(args);if(args[0]==='view') return {code:0,stdout:'"2.2.0"',stderr:''};const file=path.join(root,'.ai-agent-kit/installation.json'),installed=JSON.parse(fs.readFileSync(file,'utf8'));installed.version='2.2.0';fs.writeFileSync(file,JSON.stringify(installed));return {code:0,stdout:'',stderr:''};}});
  assert.equal(result.status,'UPDATED');assert.ok(calls[1].includes('codex'));assert.ok(!calls[1].includes('--mendix'));
 });

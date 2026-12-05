@@ -1,12 +1,12 @@
 # Mendix in your coding agent
 
-Status: unreleased implementation. Project inspection has been exercised in real
-Codex and Claude Code CLI sessions. Automatic model editing is not qualified yet.
-The published 2.1.0 package does not include this option.
+Available in AI Agent Kit 2.2.0. Project inspection has been exercised in real
+Codex and Claude Code CLI sessions. Automatic production model editing remains
+disabled pending qualification. The 2.1.0 package does not include this option.
 
 ## Enable the optional integration
 
-After this implementation is released, add `--mendix` to your usual command:
+Add `--mendix` to your usual command:
 
 ```sh
 npx --yes @hunpeolabs/ai-agent-kit@latest bootstrap --agents codex --mendix
