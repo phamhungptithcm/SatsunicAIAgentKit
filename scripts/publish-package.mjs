@@ -3,6 +3,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { spawnCommandSync } from "../src/command.mjs";
+import { compareStableVersions } from "./ci/release-intent.mjs";
 import { verifyArchiveInstallation } from "../src/published-package.mjs";
 
 const hash = (bytes, algorithm = "sha256", encoding = "hex") => crypto.createHash(algorithm).update(bytes).digest(encoding);
@@ -42,6 +43,19 @@ export async function publicationState(candidate, request = fetch) {
   return "ALREADY_PUBLISHED";
 }
 
+// Publication jobs are serialized, but verification may finish out of order.
+// Never let an older candidate move the public latest tag backwards.
+export async function assertForwardPublication(candidate, request = fetch) {
+  const response = await request(`https://registry.npmjs.org/${encodeURIComponent(candidate.name)}/latest`, { redirect: "error", signal: AbortSignal.timeout(30000) });
+  if (response.status === 404) { await response.body?.cancel?.(); return; }
+  if (!response.ok) throw new Error("Cannot establish latest version; no publication attempted.");
+  if (Number(response.headers?.get("content-length")) > 1024 * 1024) throw new Error("Latest metadata is too large.");
+  const text = await response.text();
+  if (Buffer.byteLength(text) > 1024 * 1024) throw new Error("Latest metadata is too large.");
+  const metadata = JSON.parse(text);
+  if (metadata.name !== candidate.name || compareStableVersions(candidate.version, metadata.version) <= 0) throw new Error("Candidate would regress or replace latest; no publication attempted.");
+}
+
 export async function publishReleasePackage(candidate, { allowExistingVersion = false, request = fetch, publish = archive => spawnCommandSync("npm", ["publish", archive, "--access", "public", "--tag", "latest", "--provenance", "--ignore-scripts"], { stdio: "inherit", timeout: 180000 }) } = {}) {
   const state = await publicationState(candidate, request);
   if (state === "VERSION_EXISTS_WITH_DIFFERENT_BYTES") {
@@ -49,6 +63,7 @@ export async function publishReleasePackage(candidate, { allowExistingVersion = 
     return { status: "SKIPPED_VERSION_EXISTS", version: candidate.version, reason: "Bump package.json version to publish these changes. The existing npm version and tag are unchanged." };
   }
   if (state === "ALREADY_PUBLISHED") return { status: state, version: candidate.version };
+  await assertForwardPublication(candidate, request);
   const result = publish(candidate.archive);
   if (result.status !== 0 || result.error) throw new Error("npm rejected publication. Check the npm Trusted Publisher repository, workflow and publish permission; do not retry with a different archive.");
   return { status: "UPLOADED_AWAITING_READBACK", version: candidate.version };
@@ -59,7 +74,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
     const args = process.argv.slice(2);
     if (args.length !== 1 || !["--check", "--smoke", "--publish"].includes(args[0])) throw new Error("Use --check, --smoke or --publish.");
     const candidate = inspectReleasePackage();
-    const result = args[0] === "--publish" ? await publishReleasePackage(candidate, { allowExistingVersion: process.env.GITHUB_REF === "refs/heads/main" })
+    const result = args[0] === "--publish" ? await publishReleasePackage(candidate)
       : args[0] === "--smoke" ? verifyArchiveInstallation({ packageName: candidate.name, version: candidate.version, bytes: candidate.bytes })
         : { status: "VERIFIED_ARTIFACT", version: candidate.version, sha256: candidate.sha256 };
     console.log(JSON.stringify(result, null, 2));

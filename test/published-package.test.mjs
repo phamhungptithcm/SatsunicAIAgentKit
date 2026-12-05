@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { spawnCommandSync } from "../src/command.mjs";
-import { inspectReleasePackage, publishReleasePackage } from "../scripts/publish-package.mjs";
+import { inspectReleasePackage, publishReleasePackage, assertForwardPublication } from "../scripts/publish-package.mjs";
 import { finalizeGithubRelease } from "../scripts/github-release.mjs";
 import { verifyPublishedPackage } from "../src/published-package.mjs";
 
@@ -70,9 +70,9 @@ test("downloaded release artifact rejects wrong commit, version, repository and 
   assert.throws(() => inspectReleasePackage(f), /does not match/);
 });
 
-test("GitHub finalization requires registry readback and repairs only draft tags with an exact lease", t => {
+test("GitHub finalization requires registry readback and never moves a conflicting tag", t => {
   const f = archiveFixture(t), candidate = inspectReleasePackage(f), calls = [];
-  const old = "1".repeat(40), oldCommit = "2".repeat(40);
+  const old = "1".repeat(40); let oldCommit = "2".repeat(40);
   const execute = (command, args) => {
     calls.push([command, args]);
     if (command === "gh" && args[1] === "view") return { status: 0, stdout: JSON.stringify({ isDraft: true, body: "Custom maintainer notes.\n> **Release status:** draft" }) };
@@ -85,17 +85,21 @@ test("GitHub finalization requires registry readback and repairs only draft tags
   assert.throws(() => finalizeGithubRelease({ ...f, candidate }, execute), /Registry readback/);
   assert.equal(calls.length, 0);
   fs.writeFileSync(receiptPath, JSON.stringify(receipt));
+  assert.throws(() => finalizeGithubRelease({ ...f, candidate }, execute), /another commit/);
+  assert.ok(!calls.some(([command, args]) => command === "git" && args[0] === "push"));
+  oldCommit = f.env.GITHUB_SHA; calls.length = 0;
   assert.equal(finalizeGithubRelease({ ...f, candidate }, execute).status, "RELEASED");
-  assert.ok(calls.some(([, args]) => args.includes(`--force-with-lease=refs/tags/v2.0.0:${old}`)));
+  assert.ok(!calls.some(([command, args]) => command === "git" && args[0] === "push"));
   assert.ok(calls.at(-1)[1].includes("--draft=false"));
   const notes = fs.readFileSync(path.join(f.directory, "github-release-notes.md"), "utf8");
   assert.match(notes, /Custom maintainer notes/);
   assert.match(notes, /published to npm/);
   assert.ok(notes.includes(candidate.sha256));
   calls.length = 0;
-  const published = (command, args) => { calls.push([command, args]); return { status: 0, stdout: JSON.stringify({ isDraft: false }) }; };
+  const published = (command, args) => { calls.push([command, args]); return { status: 0, stdout: command === "gh" ? JSON.stringify({ isDraft: false }) : `${f.env.GITHUB_SHA}\trefs/tags/v2.0.0\n` }; };
   assert.equal(finalizeGithubRelease({ ...f, candidate }, published).status, "ALREADY_RELEASED");
-  assert.equal(calls.length, 1, "A published release must never be rewritten");
+  assert.equal(calls.length, 2, "A published release is verified, never rewritten");
+  assert.throws(() => finalizeGithubRelease({ ...f, candidate }, (command) => ({ status: 0, stdout: command === "gh" ? JSON.stringify({ isDraft: false }) : `${old}\trefs/tags/v2.0.0\n` })), /another commit/);
 });
 test("post-publish sanity fails closed on integrity mismatch and untrusted download location", async () => {
   await assert.rejects(verifyPublishedPackage(options, { fetch: provider({ integrity: "sha512-wrong" }) }), /integrity/);
@@ -131,7 +135,7 @@ test("supply-chain check follows the unified publisher and rejects weakened publ
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "aak-supply-chain-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const source = path.resolve(import.meta.dirname, "..");
-  const files = ["package.json", "package-lock.json", ".github/workflows/npm-publish.yml", "scripts/supply-chain-check.mjs", "scripts/publish-package.mjs", "scripts/github-release.mjs"];
+  const files = ["package.json", "package-lock.json", ".github/workflows/npm-publish.yml", "scripts/supply-chain-check.mjs", "scripts/publish-package.mjs", "scripts/github-release.mjs", ".github/workflows/ci.yml", ".github/workflows/verify.yml", ".github/workflows/svn.yml", "scripts/ci/workflow-contract.mjs"];
   for (const file of files) {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
     fs.copyFileSync(path.join(source, file), path.join(root, file));
@@ -146,7 +150,7 @@ test("supply-chain check follows the unified publisher and rejects weakened publ
     [".github/workflows/npm-publish.yml", "id: npm", "id: npm\n        env: { NODE_AUTH_TOKEN: token }"],
     ["scripts/publish-package.mjs", '"--provenance", ', ""],
     ["scripts/publish-package.mjs", "const candidate = inspectReleasePackage();", "const candidate = {};"],
-    [".github/workflows/npm-publish.yml", "needs: [required-suite, package]", "needs: [package]"],
+    [".github/workflows/npm-publish.yml", "needs: [intent, verify, required-suite]", "needs: [verify]"],
     [".github/workflows/npm-publish.yml", "github.ref == 'refs/heads/main'", "true"],
     [".github/workflows/npm-publish.yml", "node scripts/verify-published-package.mjs", "echo skipped"],
     ["scripts/github-release.mjs", "tag = `v${candidate.version}`", 'tag = "v9.0.0"'],
@@ -158,4 +162,30 @@ test("supply-chain check follows the unified publisher and rejects weakened publ
     assert.notEqual(run().status, 0, `Must reject removal of ${before}`);
     fs.writeFileSync(target, original);
   }
+});
+
+test("serialized publication cannot move latest backwards when verification finishes out of order", async () => {
+  const candidate = { name: options.packageName, version: "2.2.0" };
+  const latest = version => async () => ({ ok: true, text: async () => JSON.stringify({ name: candidate.name, version }) });
+  await assertForwardPublication(candidate, latest("2.1.0"));
+  await assertForwardPublication(candidate, async () => ({ status: 404 }));
+  for (const version of ["2.2.0", "2.3.0", "3.0.0"]) await assert.rejects(assertForwardPublication(candidate, latest(version)), /regress or replace/);
+  for (const status of [401, 429, 500]) await assert.rejects(assertForwardPublication(candidate, async () => ({ status })), /no publication attempted/);
+  let uploads = 0;
+  await assert.rejects(publishReleasePackage(candidate, { request: async url => url.endsWith("/latest") ? { ok: true, text: async () => JSON.stringify({ name: candidate.name, version: "2.3.0" }) } : { status: 404 }, publish: () => { uploads++; return { status: 0 }; } }), /regress/);
+  assert.equal(uploads, 0);
+});
+
+test("tarball propagation retries readback only and never masks corrupt bytes", async () => {
+  const good = provider(); let reads = 0, sleeps = 0, installs = 0;
+  const result = await verifyPublishedPackage(options, {
+    fetch: async url => url.includes("/-/") && ++reads < 3 ? { ok: false, status: 404 } : good(url),
+    sleep: async ms => { assert.equal(ms, 10000); sleeps++; },
+    execute: (_, args) => { installs++; return { status: 0, stdout: args.includes("--version") ? options.version : "ok" }; }
+  });
+  assert.equal(result.status, "PASSED"); assert.equal(reads, 3); assert.equal(sleeps, 2); assert.equal(installs, 8);
+  reads = 0; sleeps = 0;
+  await assert.rejects(verifyPublishedPackage(options, { fetch: async url => { if (url.includes("/-/")) { reads++; return { ok: false, status: 404 }; } return good(url); }, sleep: async () => { sleeps++; } }), /tarball readback failed/);
+  assert.equal(reads, 6); assert.equal(sleeps, 5);
+  await assert.rejects(verifyPublishedPackage(options, { fetch: async url => url.includes("/-/") ? { ok: true, arrayBuffer: async () => Buffer.from("tampered") } : good(url), sleep: async () => { throw Error("must not retry corruption"); } }), /bytes differ/);
 });

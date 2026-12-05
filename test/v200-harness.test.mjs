@@ -6,6 +6,7 @@ import { spawnSync, execFileSync } from "node:child_process";
 import { spawnCommandSync } from "../src/command.mjs";
 import test from "node:test";
 import { loadHarnessMatrix, validateHarnessMatrix } from "../scripts/harness/catalog.mjs";
+import { assertWorkflowContract } from "../scripts/ci/workflow-contract.mjs";
 import { assertCanonicalCiPolicy } from "../scripts/harness/ci-policy.mjs";
 import { detectNpmPipeline } from "../src/pipeline-policy.mjs";
 import crypto from "node:crypto";
@@ -135,38 +136,7 @@ test("public release gate rejects missing authority even if a hand-authored matr
 });
 
 test("main publication consumes the tested artifact without repeating validation", () => {
-  const workflow = fs.readFileSync(path.join(source, ".github/workflows/npm-publish.yml"), "utf8").replaceAll("\r\n", "\n");
-  const packageJob = workflow.split("\n  package:\n")[1].split("\n  publish:\n")[0];
-  const publishJob = workflow.split("\n  publish:\n")[1];
-  assert.doesNotMatch(workflow, /\n    tags:/);
-  assert.match(packageJob, /needs: \[validate, cross-platform-smoke, release-references, native-svn\]/);
-  assert.match(workflow, /native-svn:\n    name: Native SVN qualification\n    uses: \.\/\.github\/workflows\/svn.yml/);
-  const requiredSuite = workflow.split("\n  required-suite:\n")[1].split("\n  publish:\n")[0];
-  assert.match(requiredSuite, /needs: \[[^\n]*native-svn[^\n]*\]/);
-  const svnWorkflow = fs.readFileSync(path.join(source, ".github/workflows/svn.yml"), "utf8").replaceAll("\r\n", "\n");
-  assert.match(svnWorkflow, /\n  workflow_call:/);
-  assert.doesNotMatch(svnWorkflow, /\n  (?:pull_request|push):|continue-on-error/);
-  assert.match(svnWorkflow, /node scripts\/reference\/svn.mjs/);
-  assert.match(packageJob, /node scripts\/freeze-release-candidate\.mjs/);
-  assert.match(packageJob, /assertFrozenArchive/);
-  assert.match(packageJob, /node scripts\/publish-package\.mjs --smoke/);
-  assert.match(packageJob, /name: npm-release-candidate/);
-  assert.match(publishJob, /needs: \[required-suite, package\]/);
-  const workflowDirectory = path.join(source, ".github/workflows");
-  const publishers = fs.readdirSync(workflowDirectory).filter(file => /\.ya?ml$/.test(file)
-    && /scripts\/publish-package\.mjs --publish|\bnpm publish\b/.test(fs.readFileSync(path.join(workflowDirectory, file), "utf8")));
-  assert.deepEqual(publishers, ["npm-publish.yml"], "Additional test workflows must not create another package publisher");
-  assert.match(workflow, /JOB_RESULTS: \$\{\{ toJSON\(needs\) \}\}/);
-  assert.match(workflow, /job.result!=="success"/);
-  assert.match(publishJob, /github.ref == 'refs\/heads\/main'/);
-  assert.match(publishJob, /github.event_name == 'push'/);
-  assert.match(publishJob, /uses: actions\/download-artifact@v4/);
-  assert.doesNotMatch(publishJob, /npm ci|npm test|npm run build|ci-verification|release-readiness|setup-release-references|freeze-release-candidate/);
-  const commands = ["node scripts/publish-package.mjs --publish", "node scripts/verify-published-package.mjs", "node scripts/github-release.mjs"];
-  let position = -1;
-  for (const command of commands) { const next = publishJob.indexOf(command); assert.ok(next > position, command); position = next; }
-  assert.doesNotMatch(workflow, /continue-on-error/);
-  assert.match(workflow, /node-version: \[20, 22, 24\]/);
+  assert.equal(assertWorkflowContract(source).publisher_count, 1);
 });
 
 test("actual local security finding remains failed when advisory lookup is unavailable", t => {

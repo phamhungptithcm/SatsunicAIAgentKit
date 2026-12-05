@@ -13,16 +13,19 @@ export function finalizeGithubRelease({ root = process.cwd(), env = process.env,
   const lookup = execute("gh", ["release", "view", tag, "--repo", repo, "--json", "body,isDraft"]);
   if (lookup.status !== 0 && !/release not found/i.test(lookup.stderr ?? "")) throw new Error("Cannot establish GitHub release state; no tag changed.");
   const existing = lookup.status === 0 ? JSON.parse(lookup.stdout) : null;
-  // A completed release is immutable. A retry can recover a failed draft only.
-  if (existing && !existing.isDraft) return { status: "ALREADY_RELEASED", tag };
   const refs = run("git", ["ls-remote", "origin", `refs/tags/${tag}`, `refs/tags/${tag}^{}`]).trim().split("\n").filter(Boolean).map(line => line.split(/\s+/));
   const object = refs.find(([, ref]) => ref === `refs/tags/${tag}`)?.[0];
   const target = refs.find(([, ref]) => ref === `refs/tags/${tag}^{}`)?.[0] ?? object;
-  if (target !== commit) {
-    if (object && !existing?.isDraft) throw new Error("Existing tag identifies another commit and has no recoverable draft; no tag changed.");
+  if (object && target !== commit) throw new Error("Existing tag identifies another commit; no tag changed.");
+  // Even a previously published release must resolve to this exact source.
+  if (existing && !existing.isDraft) {
+    if (target !== commit) throw new Error("Published release is missing its exact source tag.");
+    return { status: "ALREADY_RELEASED", tag, commit };
+  }
+  if (!object) {
     run("git", ["config", "user.name", "github-actions[bot]"]);
     run("git", ["config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"]);
-    run("git", ["tag", "-f", "-a", tag, commit, "-m", `${tag} — AI Agent Kit`]);
+    run("git", ["tag", "-a", tag, commit, "-m", `${tag} — AI Agent Kit`]);
     run("git", ["push", `--force-with-lease=refs/tags/${tag}:${object ?? ""}`, "origin", `refs/tags/${tag}`]);
   }
   const directory = path.join(root, "docs/releases");

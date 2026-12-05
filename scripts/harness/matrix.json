@@ -485,6 +485,16 @@
       "level": "EXTERNAL_REQUIRED",
       "check_id": "release-remote-protection",
       "expectation": "Read actual required-check/protection configuration and exact candidate CI result with authorized provider adapter."
+    },
+    {
+      "id": "ci-workflow-contract",
+      "area": "Nonduplicating CI tiers and release intent",
+      "level": "LOCAL_BEHAVIOR",
+      "check_id": "test",
+      "files": [
+        "test/ci-workflow.test.mjs"
+      ],
+      "expectation": "One automatic event owner, fail-closed coverage and job results, version intent and immutable release recovery."
     }
   ]
 }

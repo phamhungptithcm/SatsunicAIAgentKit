@@ -1,0 +1,48 @@
+name: Verification
+
+# PRs own development verification. No feature/dev push trigger competes with it.
+on:
+  pull_request:
+    branches: [dev, main]
+    types: [opened, synchronize, reopened, edited]
+  merge_group:
+    types: [checks_requested]
+  workflow_dispatch:
+    inputs:
+      tier:
+        description: Verification only; never publishes
+        type: choice
+        options: [work, integration, release]
+        default: integration
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.action == 'edited' && github.event.changes.base == null && format('metadata-{0}', github.run_id) || github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    # Title/body edits do not rerun checks. A changed PR target does.
+    if: github.event.action != 'edited' || github.event.changes.base != null
+    uses: ./.github/workflows/verify.yml
+    with:
+      tier: ${{ github.event_name == 'workflow_dispatch' && inputs.tier || github.event_name == 'merge_group' && 'integration' || github.base_ref == 'main' && 'integration' || 'work' }}
+      base-sha: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || '' }}
+
+  required-suite:
+    # A skipped metadata run must not replace the required validation result.
+    name: ${{ github.event.action == 'edited' && github.event.changes.base == null && 'metadata-only' || 'required-suite' }}
+    needs: [verify]
+    if: always() && (github.event.action != 'edited' || github.event.changes.base != null)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require the complete verification plan
+        env:
+          RESULT: ${{ needs.verify.result }}
+          PASSED: ${{ needs.verify.outputs.passed }}
+        run: |
+          test "$RESULT" = success
+          test "$PASSED" = true

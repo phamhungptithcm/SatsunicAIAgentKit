@@ -1,0 +1,219 @@
+name: Reusable verification
+
+on:
+  workflow_call:
+    inputs:
+      tier:
+        type: string
+        required: true
+      base-sha:
+        type: string
+        required: true
+    outputs:
+      passed:
+        value: ${{ jobs.gate.outputs.passed }}
+      artifact-id:
+        value: ${{ jobs.package.outputs.artifact-id }}
+
+permissions:
+  contents: read
+
+# No events or concurrency here: the caller owns both, avoiding self-cancellation.
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      tier: ${{ steps.plan.outputs.tier }}
+      linux: ${{ steps.plan.outputs.linux }}
+      platforms: ${{ steps.plan.outputs.platforms }}
+      runtime: ${{ steps.plan.outputs.runtime }}
+      references: ${{ steps.plan.outputs.references }}
+      svn: ${{ steps.plan.outputs.svn }}
+      full: ${{ steps.plan.outputs.full }}
+      expected: ${{ steps.plan.outputs.expected }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Preserve baseline verification commands
+        if: inputs.base-sha != ''
+        env:
+          BASE_SHA: ${{ inputs.base-sha }}
+        run: |
+          git show "$BASE_SHA:package.json" > "$RUNNER_TEMP/baseline-package.json"
+          node --input-type=module -e 'import fs from "node:fs"; const base=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+"/baseline-package.json")); const candidate=JSON.parse(fs.readFileSync("package.json")); for (const [key,value] of Object.entries(base.scripts)) { if (candidate.scripts[key] !== value) throw new Error("Baseline verification script changed: "+key); }'
+      - name: Select bounded verification coverage
+        id: plan
+        env:
+          CI_TIER: ${{ inputs.tier }}
+          BASE_SHA: ${{ inputs.base-sha }}
+        run: node scripts/ci/plan.mjs
+
+  validate:
+    name: Validate on Node.js ${{ matrix.node-version }}
+    needs: [plan]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: true
+      matrix:
+        node-version: ${{ fromJSON(needs.plan.outputs.linux) }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Run every canonical handoff check once on this runtime
+        run: node scripts/ci-verification.mjs
+      # Canonical handoff already includes evidence/evals, build and packed smoke.
+      # Do not repeat them in standalone offline-evidence or dry-run jobs.
+
+  platform:
+    name: Platform ${{ matrix.os }} / Node ${{ matrix.node-version }}
+    needs: [plan]
+    if: needs.plan.outputs.runtime == 'true'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 50
+    strategy:
+      fail-fast: true
+      matrix:
+        node-version: ${{ fromJSON(needs.plan.outputs.platforms) }}
+        os: [macos-latest, windows-2022]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Test packaged installation before the long test suite
+        run: npm run smoke:packed
+      - name: Full platform suite for release qualification
+        if: needs.plan.outputs.full == 'true'
+        run: npm test
+      - name: Focused native recovery for development
+        if: needs.plan.outputs.full != 'true'
+        run: node --test test/team-control-hardening.test.mjs test/v150-team-control-plane.test.mjs
+
+  references:
+    name: Release reference workloads
+    needs: [plan]
+    if: needs.plan.outputs.references == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - uses: ./.github/actions/setup-release-references
+      - run: npm run check:release
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: release-reference-evidence-${{ github.run_attempt }}
+          path: .ai-agent-kit/reference/
+          include-hidden-files: true
+          retention-days: 7
+
+  native-svn:
+    needs: [plan]
+    if: needs.plan.outputs.svn == 'true'
+    uses: ./.github/workflows/svn.yml
+
+  package:
+    name: Freeze release candidate
+    needs: [plan, validate]
+    if: needs.plan.outputs.full == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      artifact-id: ${{ steps.archive.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --no-audit --no-fund
+      - run: node scripts/freeze-release-candidate.mjs
+      - name: Verify reproducible source and archive identity
+        run: |
+          node --input-type=module -e 'import { assertFrozenArchive } from "./scripts/harness/frozen-archive.mjs"; console.log(assertFrozenArchive(process.cwd()))'
+          node scripts/publish-package.mjs --check
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        id: archive
+        with:
+          name: npm-release-candidate-${{ github.run_attempt }}
+          path: |
+            .ai-agent-kit/release-candidate/package.tgz
+            .ai-agent-kit/release-candidate/manifest.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+
+  archive-smoke:
+    name: Frozen archive / ${{ matrix.os }}
+    needs: [plan, package]
+    if: needs.plan.outputs.full == 'true'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: true
+      matrix:
+        os: [ubuntu-24.04, macos-latest, windows-2022]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          artifact-ids: ${{ needs.package.outputs.artifact-id }}
+          merge-multiple: true
+          path: .ai-agent-kit/release-candidate
+      - run: node scripts/publish-package.mjs --smoke
+
+  gate:
+    needs: [plan, validate, platform, references, native-svn, package, archive-smoke]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs:
+      passed: ${{ steps.gate.outputs.passed }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - id: gate
+        env:
+          EXPECTED_JOBS: ${{ needs.plan.outputs.expected }}
+          JOB_RESULTS: ${{ toJSON(needs) }}
+        run: |
+          node scripts/ci/plan.mjs gate
+          echo "passed=true" >> "$GITHUB_OUTPUT"

@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
+import { pathToFileURL } from "node:url";
+import { spawnCommandSync } from "../src/command.mjs";
 
 const workspace = process.cwd();
 const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), "ai-agent-kit-packed-"));
@@ -10,14 +11,12 @@ const packageData = JSON.parse(fs.readFileSync(path.join(workspace, "package.jso
 const npmCommand = process.platform === "win32" ? "npm.cmd" : "npm";
 
 function execute(command, args, cwd, options = {}) {
-  const spawnArgs = process.platform === "win32"
-    ? args.map((argument) => `"${argument.replaceAll('"', '\\"')}"`)
-    : args;
-  const result = spawnSync(command, spawnArgs, {
+  const result = spawnCommandSync(command, args, {
     cwd,
     encoding: "utf8",
     input: options.input,
-    shell: process.platform === "win32",
+    timeout: 180000,
+    maxBuffer: 8 * 1024 * 1024,
     env: {
       ...process.env,
       npm_config_cache: path.join(temporaryRoot, "npm-cache"),
@@ -98,7 +97,7 @@ try {
   assert.ok(fs.existsSync(path.join(externalFixture, ".ai/guides/reuse-configuration.md")));
   const qualityModule = path.join(packedCliRoot, "node_modules/@hunpeolabs/ai-agent-kit/dist/src/quality-gates.mjs");
   fs.writeFileSync(path.join(externalFixture, "app.py"), 'SERVICE_URL = "https://production.example.invalid"\ndef total(a, b): return a+b\n');
-  const qualityResult = execute(process.execPath, ["--input-type=module", "-e", `import {assessQualityRequirements} from ${JSON.stringify(qualityModule)}; console.log(JSON.stringify(assessQualityRequirements(process.cwd(), {quality_gates:{version:1}}, {changed_paths:["app.py"], affected_paths:["app.py"], unknown:false})))`], externalFixture);
+  const qualityResult = execute(process.execPath, ["--input-type=module", "-e", `import {assessQualityRequirements} from ${JSON.stringify(pathToFileURL(qualityModule).href)}; console.log(JSON.stringify(assessQualityRequirements(process.cwd(), {quality_gates:{version:1}}, {changed_paths:["app.py"], affected_paths:["app.py"], unknown:false})))`], externalFixture);
   const packedQuality = JSON.parse(qualityResult.stdout);
   assert.equal(packedQuality.scan.status, "COMPLETE");
   assert.ok(packedQuality.required_profiles.includes("configuration"));
