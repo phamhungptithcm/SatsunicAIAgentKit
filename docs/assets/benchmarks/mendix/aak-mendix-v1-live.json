@@ -1,0 +1,39 @@
+{
+  "status": "PASSED",
+  "scope": "REAL_MODEL_READ_SETUP",
+  "root": "/private/var/folders/6g/9r8lrj_90sn7yy_57xl51skc0000gn/T/aak-mendix-live-vaqI8U",
+  "fixture": "/private/tmp/aak-mendix-tools/fixtures/modelsdk/mpr/testdata/v1-project",
+  "project": "App.mpr",
+  "steps": [
+    {
+      "tool": "mendix_status",
+      "status": "PASSED",
+      "identity": {
+        "project": "App.mpr",
+        "version": "9.24.30.51827",
+        "format": 1,
+        "name": "App",
+        "nameSource": "mpr-filename",
+        "revision": "7c0ce29ab31b54fc5777fa5f0f2fa5290c618f9f632dc93659de9b52ac75d058",
+        "backend": "file",
+        "readReady": true,
+        "writeReady": false,
+        "validator": "UNAVAILABLE",
+        "hostActivation": "MCP_REQUEST_OBSERVED"
+      }
+    },
+    {
+      "tool": "mendix_list",
+      "status": "PASSED"
+    },
+    {
+      "tool": "mendix_describe",
+      "status": "PASSED"
+    }
+  ],
+  "writes": "NOT_QUALIFIED",
+  "behavior": "NOT_RUN",
+  "modelPreserved": true,
+  "validator": "UNAVAILABLE",
+  "elapsedMs": 3885
+}

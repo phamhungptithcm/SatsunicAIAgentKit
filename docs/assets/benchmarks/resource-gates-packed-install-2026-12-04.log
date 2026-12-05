@@ -1,0 +1,65 @@
+
+> @hunpeolabs/ai-agent-kit@2.1.0 smoke:packed
+> node scripts/smoke-packed.mjs
+
+packed npm upgrade passed: version, customization, settings, application and bound runtime
+RUN M01-plain
+PASS M01: plain npm update activates the kit; npm captures lifecycle progress by default
+RUN M02-subdirectory
+PASS M02: subdirectory update activates the owning project and displays all seven steps
+RUN M03-pinned
+PASS M03: an exact dependency pin is respected; npm update does not promise latest
+RUN M04-scripts-disabled
+PASS M04: disabled lifecycle scripts leave activation pending; agent-operated activation completes without deletion
+RUN M05-external
+PASS M05: npm update cannot upgrade an external npx-only kit that is not a project dependency
+RUN M06-conflict
+INFO M06: dependency 2.0.0; activation 2.0.0 after failed postinstall
+PASS M06: conflicting npm update preserves installed files; exact-input resolution and activation resume successfully
+RUN M07-chat-range
+PASS M07: chat update pins the acquired version while keeping the caret dependency range
+{
+  "status": "PASSED",
+  "scope": "ALL_SCENARIOS",
+  "node": "v24.23.0",
+  "scenarios": [
+    {
+      "id": "M01",
+      "status": "PASSED",
+      "detail": "plain npm update activates the kit; npm captures lifecycle progress by default"
+    },
+    {
+      "id": "M02",
+      "status": "PASSED",
+      "detail": "subdirectory update activates the owning project and displays all seven steps"
+    },
+    {
+      "id": "M03",
+      "status": "PASSED",
+      "detail": "an exact dependency pin is respected; npm update does not promise latest"
+    },
+    {
+      "id": "M04",
+      "status": "PASSED",
+      "detail": "disabled lifecycle scripts leave activation pending; agent-operated activation completes without deletion"
+    },
+    {
+      "id": "M05",
+      "status": "PASSED",
+      "detail": "npm update cannot upgrade an external npx-only kit that is not a project dependency"
+    },
+    {
+      "id": "M06",
+      "status": "PASSED",
+      "detail": "conflicting npm update preserves installed files; exact-input resolution and activation resume successfully"
+    },
+    {
+      "id": "M07",
+      "status": "PASSED",
+      "detail": "chat update pins the acquired version while keeping the caret dependency range"
+    }
+  ],
+  "evidence_class": "LOCAL_NPM_REGISTRY_SYNTHETIC_ARCHIVES",
+  "published": false
+}
+packed install smoke test passed

@@ -1,0 +1,9 @@
+{
+  "status": "PASSED",
+  "source_matches_packaged_runtime": true,
+  "sha256": "e5374829fcb7c832ba38776ef4b39e4cea3556732389ee2fa3001305b475aeb0",
+  "bytes": 2472421,
+  "archive": "hunpeolabs-ai-agent-kit-2.1.0.tgz",
+  "published": false,
+  "version_note": "Unpublished candidate archive retains source package version; it is not the public registry release."
+}

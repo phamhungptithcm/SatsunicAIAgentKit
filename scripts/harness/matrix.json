@@ -3,6 +3,57 @@
   "description": "Source-maintained coverage obligations. No claimed pass without executed evidence; this inventory is not an approval store.",
   "rows": [
     {
+      "id": "reuse-configuration",
+      "area": "Reuse, duplicate code and configuration completion evidence",
+      "level": "LOCAL_BEHAVIOR",
+      "check_id": "test",
+      "files": [
+        "test/quality-gates.test.mjs"
+      ],
+      "expectation": "Source identity, clone regressions, configuration scenario coverage and independent review cannot be replaced by ordinary green checks. Legacy policies remain explicit."
+    },
+    {
+      "id": "source-control-installation",
+      "area": "Git and SVN discovery, installation, update and repository boundaries",
+      "level": "LOCAL_BEHAVIOR",
+      "check_id": "test",
+      "files": [
+        "test/source-control.test.mjs"
+      ],
+      "expectation": "Git and SVN installs preserve user state. Missing, ambiguous and unsupported working copies are rejected before writes; nested repositories cannot inherit an unrelated parent."
+    },
+    {
+      "id": "native-svn",
+      "area": "Native SVN inspection, reviewed conflicts, checkpoints and interrupted recovery",
+      "level": "EXTERNAL_REQUIRED",
+      "check_id": "release-native-svn",
+      "script": "quality:svn",
+      "files": [
+        "test/svn-native.test.mjs"
+      ],
+      "expectation": "Run quality:svn with real svn and svnadmin. Every native scenario must execute without skips; a generic test-suite pass on a machine without SVN does not qualify these operations. Record platform and client version."
+    },
+    {
+      "id": "resource-evidence-gates",
+      "area": "Mandatory resource profiles, pinned numeric budgets, workload/scenario evidence and completion blocking",
+      "level": "LOCAL_BEHAVIOR",
+      "check_id": "test",
+      "files": [
+        "test/resource-gates.test.mjs"
+      ],
+      "expectation": "Missing profiles, failures, stale evidence, malformed output, insufficient samples, narrowed triggers and release-only coverage cannot satisfy required resource obligations. Measurements are evaluated by the runner, with legacy policy boundaries explicit."
+    },
+    {
+      "id": "mendix-opt-in",
+      "area": "Optional Mendix setup, project-bound MCP and guarded model changes",
+      "level": "LOCAL_BEHAVIOR",
+      "check_id": "test",
+      "files": [
+        "test/mendix.test.mjs"
+      ],
+      "expectation": "Normal paths remain unchanged; discovery, typed reads, conflicts, tool integrity, cancellation and synthetic transaction recovery pass. Mocked writes do not qualify a real Mendix version."
+    },
+    {
       "id": "embedded-chat-runtime",
       "area": "Conversation binding, lifecycle, bounded Stop and policy migration",
       "level": "LOCAL_BEHAVIOR",
@@ -11,6 +62,46 @@
         "test/chat-session.test.mjs"
       ],
       "expectation": "Host/workspace/session isolation, help without task, resume, concurrency, fresh verification, bounded recovery, and independently signed exact-policy migration scenarios pass."
+    },
+    {
+      "id": "review-hardening",
+      "area": "Permissions, scoped paths, EN/VI constraints, context budgets, safe reinstall and offline onboarding, mandatory output review",
+      "level": "LOCAL_BEHAVIOR",
+      "check_id": "test",
+      "files": [
+        "test/review-hardening.test.mjs"
+      ],
+      "expectation": "Review findings F01-F12 retain negative controls, preserve local state and defer native permissions. Local probes remain distinct from real host dispatch. Writing review reaches coding context and installed host copies; missing, unsafe or over-budget required review context blocks compilation. Qualitative readability requires editorial assessment."
+    },
+    {
+      "id": "install-to-use-journey",
+      "area": "User installation, missing optional MCP, initial npm lifecycle, config errors, repair and first host task",
+      "level": "LOCAL_BEHAVIOR",
+      "check_id": "test",
+      "files": [
+        "test/install-journey.test.mjs"
+      ],
+      "expectation": "No absent optional executable autostarts; user settings survive; recoverable errors name the file and do not prescribe unnecessary reinstall."
+    },
+    {
+      "id": "in-place-upgrade",
+      "area": "Version acquisition, repeated safe merges, repair, conflict resolution and installation preservation",
+      "level": "LOCAL_BEHAVIOR",
+      "check_id": "test",
+      "files": [
+        "test/update-journey.test.mjs"
+      ],
+      "expectation": "Upgrades preserve local edits and immutable upstream baselines, resolve non-overlapping changes, block contradictory edits atomically, and fetch one pinned version without claiming false success."
+    },
+    {
+      "id": "manual-npm-update",
+      "area": "Manual npm update, subdirectory activation, range preservation and script-policy behavior",
+      "level": "LOCAL_BEHAVIOR",
+      "check_id": "test",
+      "files": [
+        "test/npm-update.test.mjs"
+      ],
+      "expectation": "Postinstall resolves the direct owner, excludes transient runtimes and preserves caret/tilde preferences; smoke:npm-update exercises actual npm commands against a loopback fixture registry."
     },
     {
       "id": "tests-setup",
@@ -394,6 +485,16 @@
       "level": "EXTERNAL_REQUIRED",
       "check_id": "release-remote-protection",
       "expectation": "Read actual required-check/protection configuration and exact candidate CI result with authorized provider adapter."
+    },
+    {
+      "id": "ci-workflow-contract",
+      "area": "Nonduplicating CI tiers and release intent",
+      "level": "LOCAL_BEHAVIOR",
+      "check_id": "test",
+      "files": [
+        "test/ci-workflow.test.mjs"
+      ],
+      "expectation": "One automatic event owner, fail-closed coverage and job results, version intent and immutable release recovery."
     }
   ]
 }

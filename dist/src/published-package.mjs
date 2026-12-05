@@ -40,8 +40,16 @@ export async function verifyPublishedPackage(options, deps = {}) {
   if (metadata.name !== packageName || metadata.version !== version || metadata.dist?.integrity !== expectedIntegrity) throw new Error("Published version or integrity differs from the frozen candidate.");
   const tarballUrl = new URL(metadata.dist.tarball);
   if (tarballUrl.protocol !== "https:" || tarballUrl.hostname !== "registry.npmjs.org" || tarballUrl.port || tarballUrl.username || tarballUrl.password) throw new Error("Registry tarball location is not trusted.");
-  const tarball = await request(tarballUrl.href, { redirect: "error", signal: AbortSignal.timeout(30000) });
-  if (!tarball.ok) throw new Error("Published tarball readback failed.");
+  let tarball;
+  // Metadata can propagate before tarball bytes. Retry only transient readback,
+  // never publication or integrity/install failures, and retain the same archive.
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    tarball = await request(tarballUrl.href, { redirect: "error", signal: AbortSignal.timeout(30000) });
+    if (tarball.ok) break;
+    await tarball.body?.cancel?.();
+    if (![404, 429, 500, 502, 503, 504].includes(tarball.status) || attempt === 5) throw new Error("Published tarball readback failed.");
+    await sleep(10000);
+  }
   const bytes = await boundedBody(tarball, 64 * 1024 * 1024, "Registry artifact");
   if (bytes.length > 64 * 1024 * 1024 || sha(bytes, "sha256") !== sha(expectedBytes, "sha256")) throw new Error("Published artifact bytes differ from the frozen candidate.");
   const installation = verifyArchiveInstallation({ packageName, version, bytes }, deps);

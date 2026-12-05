@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "status": "PASSED",
+  "scope": "REAL_MODEL_FILE_WRITE_QUALIFICATION",
+  "platform": "linux",
+  "arch": "x64",
+  "node": "v22.22.2",
+  "root": "/tmp/aak-mendix-write-G3qKxu",
+  "project": "KitQualification.mpr",
+  "fixture": "/tmp/aak-mendix-qualification-zuDBYE/app",
+  "steps": [
+    "installation preserved the valid baseline",
+    "unbound session rejected by real governance binding",
+    "real MDL preflight, semantic diff and official candidate validation passed without changing baseline",
+    "validated candidate applied through actual task/session authority and trusted one-use receipt",
+    "receipt replay rejected",
+    "applied model passed official validation"
+  ],
+  "compatibilityOverride": "PROCESS_LOCAL_TEST_ONLY",
+  "productionWritesEnabled": false,
+  "studioProReopen": "NOT_RUN",
+  "behavior": "NOT_RUN",
+  "identity": {
+    "version": "11.13.0",
+    "format": 2,
+    "name": "KitQualification",
+    "nameSource": "mpr-filename"
+  },
+  "mxcli": {
+    "path": "/qualification/kit-cache/v0.35.0/linux-x64/mxcli",
+    "version": "v0.35.0",
+    "sha256": "f781abf05142144999dda97fc75a41af4c98c379d7b4adcd1f235de7607f195b",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "baselineRevision": "70ba517f0daa3a10b55034b7b7604c70e983ea560859f7d99988f994e27ae63f",
+  "target": {
+    "version": "11.13.0",
+    "format": 2,
+    "platform": "linux",
+    "arch": "x64",
+    "mxcliSha256": "f781abf05142144999dda97fc75a41af4c98c379d7b4adcd1f235de7607f195b"
+  },
+  "preview": {
+    "receipt": "fa5edfc8-2549-46b4-aeb1-64fe09cc7b0c",
+    "beforeRevision": "70ba517f0daa3a10b55034b7b7604c70e983ea560859f7d99988f994e27ae63f",
+    "afterRevision": "55532da1727d8153853838f805674c849feb8633a99a11f72fa0a5f692f25698",
+    "diff": "--- Microflow.MyFirstModule.CalculateTotal (current)\n+++ Microflow.MyFirstModule.CalculateTotal (script)\n@@ -4,5 +4,5 @@\n )\n returns Decimal as $Total\n begin\n-  return $Quantity + $Price;\n+  return $Quantity * $Price;\n end;\n\n\nSummary: 0 new, 1 modified, 0 removed — exec would write 1 unit(s)\n",
+    "validation": "Using mx: /root/.mxcli/mxbuild/11.13.0/modeler/mx\nChecking a temporary copy (mx writes into the project it checks; the project on disk is not changed).\nChecking project /tmp/aak-mendix-write-G3qKxu/.ai-agent-kit/mendix/changes/fa5edfc8-2549-46b4-aeb1-64fe09cc7b0c/candidate/KitQualification.mpr...\nChecking your app for issues...\nChecking the version of the mpr file.\nThe mpr file version is '11.13.0'.\nLoading the mpr file.\nThe mpr file version is '11.13.0'.\nChecking app for errors...\nThe app contains: 0 errors.\nProject check passed.\n",
+    "behaviorTest": "NOT_RUN",
+    "applied": false
+  },
+  "applied": {
+    "status": "APPLIED",
+    "receipt": "fa5edfc8-2549-46b4-aeb1-64fe09cc7b0c",
+    "changed": [
+      "KitQualification.mpr",
+      "mprcontents/24/24/24246a42-b69b-4647-9c58-74a78b00eb41.mxunit"
+    ],
+    "modelValidation": "PASSED_ON_IDENTICAL_CANDIDATE",
+    "behaviorTest": "NOT_RUN",
+    "next": "Run the task's behavior regression and required review before reporting completion."
+  },
+  "validation": {
+    "modelValidation": "Using mx: /root/.mxcli/mxbuild/11.13.0/modeler/mx\nChecking a temporary copy (mx writes into the project it checks; the project on disk is not changed).\nChecking project /tmp/aak-mendix-write-G3qKxu/KitQualification.mpr...\nChecking your app for issues...\nChecking the version of the mpr file.\nThe mpr file version is '11.13.0'.\nLoading the mpr file.\nThe mpr file version is '11.13.0'.\nChecking app for errors...\nThe app contains: 0 errors.\nProject check passed.\n",
+    "behaviorTest": "NOT_RUN"
+  },
+  "sourcePreserved": true
+}

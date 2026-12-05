@@ -126,7 +126,7 @@ test("npm detection preserves real suite stages and never replaces established p
   assert.equal(fs.readFileSync(path.join(root, ".ai/verification.json"), "utf8"), before);
 });
 
-test("CI executes the same candidate-bound policy and rejects deleted stages", () => {
+test("CI executes pinned checks but cannot substitute for missing quality evidence", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "aak-ci-")); execFileSync("git", ["init", "-q"], { cwd: root });
   fs.writeFileSync(path.join(root, ".gitignore"), ".ai-agent-kit/\n");
   fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ scripts: {
@@ -138,7 +138,11 @@ test("CI executes the same candidate-bound policy and rejects deleted stages", (
   installDetectedPipeline({ target: root });
   const script = path.resolve("scripts/ci-verification.mjs");
   const result = spawnSync(process.execPath, [script], { cwd: root, encoding: "utf8", timeout: 30000 });
-  assert.equal(result.status, 0, result.stderr); assert.equal(JSON.parse(result.stdout).status, "PASSED");
+  assert.equal(result.status, 1, result.stderr);
+  const ciReport = JSON.parse(result.stdout);
+  assert.equal(ciReport.status, "BLOCKED");
+  assert.ok(ciReport.checks.every(check => check.status === "PASSED"));
+  assert.ok(ciReport.blockers.some(reason => reason.startsWith("Reuse/configuration:")));
   assert.equal(fs.readFileSync(path.join(root, ".ai-agent-kit/ci-ran"), "utf8"), "actual execution");
   assert.equal(controlEvents(root, "verification.completed").length, 0, "CI does not impersonate independent completion review");
   const file = path.join(root, ".ai/verification.json"); const policy = JSON.parse(fs.readFileSync(file)); policy.checks=[]; fs.writeFileSync(file, JSON.stringify(policy));

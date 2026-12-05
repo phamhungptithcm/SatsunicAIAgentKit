@@ -159,11 +159,11 @@ Custom CI commands use the same contract with `kind: "ci"`, `parser: "json"` and
 `commit: false`. The trusted provider wrapper must authenticate against its CI service
 and emit `candidate_hash` equal to `AAK_CANDIDATE_HASH` plus an HTTPS `run_url`.
 A local PASS is not CI success. Do not use an echo script as a real CI provider.
-Stable job name: `required-suite` in the `Verification` workflow; protect that status and
-independent review through branch protection/rulesets. A workflow alone does not
-prove remote protection. Read-only inspection found the existing Node.js 20 and 24
-validation jobs required, but not this new job; zero approving reviews are currently
-required. No remote protection was modified. See the execution record for evidence.
+Stable job name: `required-suite` in the `Verification` PR workflow and the
+main publication workflow. Protect this status and independent review through
+branch protection/rulesets. A workflow alone does not prove remote protection.
+The tiered [CI pipeline](ci-pipeline.md) documents trigger ownership, release
+qualification, recovery and the rollout check for remote protection settings.
 
 ## Managed commits
 
@@ -257,8 +257,9 @@ host continuation limits and unmanaged invocations remain outside this guarantee
 The supervisor does not depend on the host honoring a Stop hook: it owns its final
 exit status and handoff. The open desktop conversation is not retroactively wrapped.
 
-Repository CI invokes `scripts/ci-verification.mjs` in the existing Node 20/24 jobs
-and the new `required-suite` job. It rejects a policy missing canonical npm stages,
+Repository CI invokes `scripts/ci-verification.mjs` in reusable canonical
+validation jobs: Node 24 for work, Node 20/22/24 for integration and release.
+The top-level `required-suite` aggregates the complete verification plan. It rejects a policy missing canonical npm stages,
 executes real checks through `runVerification`, and writes candidate-bound JSON.
 The baseline `check` and `typecheck` package scripts remain unchanged so the PR
 baseline guard can compare them exactly. The `syntax` alias remains available;

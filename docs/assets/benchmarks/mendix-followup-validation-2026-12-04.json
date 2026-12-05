@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "date": "2026-12-04",
+  "status": "REAL_LINUX_FILE_FLOW_PASSED_FULL_RELEASE_NOT_READY",
+  "source": "/private/tmp/ai-agent-kit-npm-update-20261204",
+  "baseCommit": "362343eca94189fc3de281fb289be88649df3e04",
+  "implementationMatchesLiveRuntime": true,
+  "implementationSha256": {
+    "binding-template.mjs": "dfe758ef77ec42a61ad55a0a4627c933db275459d7124a5996847eb2a75b633e",
+    "bridge.mjs": "518fd5422ecba4e125aa566d2d27679aaa69bb9f6a794615f9f873e7f93be3b2",
+    "changes.mjs": "60b4c997222da12dc98c63b11f5837e1b95d53e69440884d90de55926ea742fd",
+    "project.mjs": "8c54f5675b5e089d0cf009e6d0d003174391b6d971651d52471f4e9300e06f19",
+    "runtime-bundle.mjs": "e6903f4caa7549df5aa179d04078cede22d57cfe2fae080c93974165bb6cea54",
+    "setup-transaction.mjs": "8bb2255e61f484f7115146706d3bce5b8be37ee0ba910bf1a9aceeed65d15506",
+    "setup.mjs": "2f40973575756d76a7f8273e8f36e56641b18d56d038130df5d35d7491bad232",
+    "toolchain.json": "a05ce264c9f428af5f02a612bd0798049b8b1ae48c908033e932aabfe1f57a88",
+    "tools.mjs": "1cabffb4dce3cc162badaae20eab15ca7ef45ae610ca475ec531772dabaf656a"
+  },
+  "checks": {
+    "mendixUnit": {
+      "status": "PASSED",
+      "passed": 51,
+      "failed": 0,
+      "log": "mendix/followup/unit-final.log"
+    },
+    "combinedTargetedBeforeFinalHardening": {
+      "status": "PASSED",
+      "passed": 71,
+      "failed": 0,
+      "log": "mendix/followup/targeted.log"
+    },
+    "realLinuxJourney": {
+      "status": "PASSED",
+      "mendix": "11.13.0",
+      "format": 2,
+      "platform": "linux-x64",
+      "behaviorBefore": {
+        "passed": 0,
+        "failed": 2,
+        "errors": 0
+      },
+      "behaviorAfter": {
+        "passed": 2,
+        "failed": 0,
+        "errors": 0
+      },
+      "report": "mendix/followup/report.json"
+    },
+    "fullCheck": {
+      "status": "FAILED_ONE_TIMEOUT",
+      "passed": 575,
+      "failed": 1,
+      "log": "mendix/followup/full-check.log",
+      "note": "One managed-runner test exceeded its 90-second subprocess timeout under concurrent load. The same test passed alone in 25.8 seconds. Do not report the original full command as green."
+    },
+    "timeoutRecheck": {
+      "status": "PASSED",
+      "passed": 1,
+      "failed": 0,
+      "log": "mendix/followup/runner-recheck.log"
+    },
+    "remainingChecks": {
+      "status": "PASSED",
+      "checks": [
+        "lint",
+        "syntax",
+        "capabilities",
+        "pulse",
+        "gate",
+        "system-design",
+        "team",
+        "routing",
+        "intent",
+        "memory",
+        "adapter-conformance",
+        "release-evidence",
+        "supply-chain",
+        "build"
+      ],
+      "log": "mendix/followup/remaining-checks.log"
+    },
+    "packedInstallUpdate": {
+      "status": "PASSED",
+      "log": "mendix/followup/packed.log",
+      "evidenceClass": "LOCAL_PACKED_NPM_AND_SYNTHETIC_REGISTRY"
+    },
+    "dockerfileCleanBuild": {
+      "status": "NOT_RUN",
+      "note": "The standalone harness passed in the prepared isolated container; the new Dockerfile itself was not separately built."
+    }
+  },
+  "releaseBoundary": {
+    "productionWritesEnabled": false,
+    "qualifiedWriteTargets": [],
+    "studioProNativeBackend": "NOT_IMPLEMENTED",
+    "studioProGuiReopen": "NOT_RUN",
+    "windowsWriteQualification": "NOT_RUN",
+    "nativeMacWriteQualification": "NOT_RUN",
+    "broaderConstructs": "NOT_RUN",
+    "productInstallerJavaRuntimeProvisioning": "NOT_IMPLEMENTED",
+    "userProvidedTestHost": "UNAVAILABLE"
+  },
+  "preservation": {
+    "originalApplicationFreeCheckoutPreserved": true,
+    "userApplicationRequired": false,
+    "productionDataUsed": false,
+    "modelProviderCharges": false,
+    "qualificationContainerStoppedAndRemoved": true
+  },
+  "publication": {
+    "committed": false,
+    "pushed": false,
+    "tagged": false,
+    "published": false
+  }
+}

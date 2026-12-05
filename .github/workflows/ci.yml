@@ -1,0 +1,46 @@
+name: Verification
+
+# PRs own development verification. No feature/dev push trigger competes with it.
+on:
+  pull_request:
+    branches: [dev, main]
+    types: [opened, synchronize, reopened]
+  merge_group:
+    types: [checks_requested]
+  workflow_dispatch:
+    inputs:
+      tier:
+        description: Verification only; never publishes
+        type: choice
+        options: [work, integration, release]
+        default: integration
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    uses: ./.github/workflows/verify.yml
+    with:
+      tier: ${{ github.event_name == 'workflow_dispatch' && inputs.tier || github.event_name == 'merge_group' && 'integration' || github.base_ref == 'main' && 'integration' || 'work' }}
+      base-sha: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || '' }}
+
+  required-suite:
+    # Separate target gates prevent a dev or manual run from qualifying main.
+    name: ${{ github.event_name == 'workflow_dispatch' && 'manual-suite' || (github.base_ref == 'dev' || github.event.merge_group.base_ref == 'refs/heads/dev') && 'work-suite' || 'required-suite' }}
+    needs: [verify]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require the complete verification plan
+        env:
+          RESULT: ${{ needs.verify.result }}
+          PASSED: ${{ needs.verify.outputs.passed }}
+        run: |
+          test "$RESULT" = success
+          test "$PASSED" = true

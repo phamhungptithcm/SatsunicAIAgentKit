@@ -1,0 +1,6 @@
+
+> @hunpeolabs/ai-agent-kit@2.1.0 smoke:packed
+> node scripts/smoke-packed.mjs
+
+packed npm upgrade passed: version, customization, settings, application and bound runtime
+packed install smoke test passed

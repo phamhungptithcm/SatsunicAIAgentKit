@@ -1,0 +1,12 @@
+✔ canonical contract manifest covers every shipped .ai file (68.228833ms)
+✔ full agent configuration validation accepts optional-index degraded mode (1557.787167ms)
+✔ configuration validation still rejects generated skill drift (1365.602458ms)
+✔ agent configuration validation rejects malformed and tagged YAML scalars (1794.966583ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4900.737666

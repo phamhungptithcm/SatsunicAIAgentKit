@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "mxcliVersion": "v0.35.0",
+  "license": "Apache-2.0",
+  "assets": {
+    "darwin-x64": {
+      "url": "https://github.com/mendixlabs/mxcli/releases/download/v0.35.0/mxcli-darwin-amd64",
+      "sha256": "5166de1b4e40e1e50d537e32724ffd2ed114edbf2d025864b7a1fdbc6cd478ea",
+      "size": 121051120
+    },
+    "darwin-arm64": {
+      "url": "https://github.com/mendixlabs/mxcli/releases/download/v0.35.0/mxcli-darwin-arm64",
+      "sha256": "a0c8f4716cee3821bbce014cf99f41d393d92fe98cd680c7d74db09498d61fd0",
+      "size": 115255330
+    },
+    "linux-x64": {
+      "url": "https://github.com/mendixlabs/mxcli/releases/download/v0.35.0/mxcli-linux-amd64",
+      "sha256": "f781abf05142144999dda97fc75a41af4c98c379d7b4adcd1f235de7607f195b",
+      "size": 119988384
+    },
+    "linux-arm64": {
+      "url": "https://github.com/mendixlabs/mxcli/releases/download/v0.35.0/mxcli-linux-arm64",
+      "sha256": "f1fe39365b4fb950eb8af67a3241f6a1045492adb887eb8cb2297ce57f3337d9",
+      "size": 113246368
+    },
+    "win32-x64": {
+      "url": "https://github.com/mendixlabs/mxcli/releases/download/v0.35.0/mxcli-windows-amd64.exe",
+      "sha256": "63328321714e100789c6701e8317eb2671b5fbaf16eb6c342861d009dc3a1feb",
+      "size": 120791552
+    },
+    "win32-arm64": {
+      "url": "https://github.com/mendixlabs/mxcli/releases/download/v0.35.0/mxcli-windows-arm64.exe",
+      "sha256": "d0e5f0ecdef626f37d1c1afc882588d6789d43f250a5e7c51c613dee92a36281",
+      "size": 113062912
+    }
+  },
+  "qualifiedWriteTargets": []
+}

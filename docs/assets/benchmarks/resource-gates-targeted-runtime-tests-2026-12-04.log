@@ -1,0 +1,30 @@
+✔ resource contract validates and evaluates performance (1.4875ms)
+✔ resource contract validates and evaluates connections (0.215959ms)
+✔ resource contract validates and evaluates memory (0.127625ms)
+✔ resource contract validates and evaluates database-access (5.991875ms)
+✔ resource contract validates and evaluates database-contention (0.205167ms)
+✔ resource contract validates and evaluates resilience (0.116042ms)
+✔ resource contract validates and evaluates cache-correctness (0.082875ms)
+✔ resource contract validates and evaluates concurrency-integrity (0.07175ms)
+✔ resource contract validates and evaluates migration-safety (0.101125ms)
+✔ resource schema rejects missing budgets, coverage and optional or downgraded checks (0.834042ms)
+✔ structured measurements reject fabricated success, bad units, duplicates and insufficient evidence (0.252375ms)
+✔ percentiles and baseline regression are computed by the gate (0.205375ms)
+✔ real runner receipts allow completion, while changed candidates invalidate resource proof (10878.732792ms)
+✔ missing resource checks cannot be replaced by ordinary green tests or release-only evidence (14222.172834ms)
+✔ failed measurements, malformed output and missing executable block the pipeline (17539.598042ms)
+✔ resource obligations override a narrowed trigger and budgets cannot drift (4398.851667ms)
+✔ risk selection covers ORM and deleted behavior, skips docs, and widens unknown production scope (273.497083ms)
+✔ new pipeline detection enables resource gates and pins the impact baseline; legacy status is explicit (199.17925ms)
+✔ reviewed unknown scope narrows uncertainty but cannot remove a detected DB obligation (220.939042ms)
+✔ missing checks get an actionable setup state before independent review (8100.043709ms)
+✔ executed lifecycle probe distinguishes cleanup from retained ownership (12098.152916ms)
+✔ fresh repositories retain observable impact before their first commit (801.249167ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 68863.626291

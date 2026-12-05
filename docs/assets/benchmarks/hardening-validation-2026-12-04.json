@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-04",
+  "baseline": "v2.1.0",
+  "candidate": "UNCOMMITTED_LOCAL_CHANGES",
+  "node_tests": {
+    "passed": 465,
+    "failed": 0,
+    "skipped": 0,
+    "duration_ms": 286299.290875
+  },
+  "chat_tests": {
+    "passed": 24,
+    "failed": 0
+  },
+  "checks": {
+    "lint": "PASSED",
+    "syntax": "PASSED",
+    "build": "PASSED",
+    "capability_coverage": "PASSED",
+    "pulse_eval": "PASSED",
+    "gate_eval": "PASSED",
+    "system_design_eval": "PASSED",
+    "team_eval": "PASSED",
+    "routing_eval": "PASSED",
+    "intent_eval": "PASSED",
+    "memory_eval": "PASSED",
+    "adapter_conformance": "PASSED",
+    "release_evidence_integrity": "PASSED",
+    "supply_chain": "PASSED",
+    "packed_npm_install_smoke": "PASSED",
+    "harness_inventory": "PASSED",
+    "patch_whitespace": "PASSED"
+  },
+  "mapped_test_files": 40,
+  "scope": "Stages verified through full runs plus focused reruns after fixes. Native protocol results are recorded separately. No paid-model benchmark or publication."
+}

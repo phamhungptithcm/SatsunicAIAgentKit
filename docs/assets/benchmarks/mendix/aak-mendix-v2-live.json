@@ -1,0 +1,39 @@
+{
+  "status": "PASSED",
+  "scope": "REAL_MODEL_READ_SETUP",
+  "root": "/private/var/folders/6g/9r8lrj_90sn7yy_57xl51skc0000gn/T/aak-mendix-live-PvE0Ty",
+  "fixture": "/private/tmp/aak-mendix-tools/fixtures/testdata/pedapp",
+  "project": "PedApp.mpr",
+  "steps": [
+    {
+      "tool": "mendix_status",
+      "status": "PASSED",
+      "identity": {
+        "project": "PedApp.mpr",
+        "version": "11.13.0",
+        "format": 2,
+        "name": "PedApp",
+        "nameSource": "mpr-filename",
+        "revision": "30a2fb5669760aa500594e40141e7580d1e2fa438b1b9b91c49d2974b669b31f",
+        "backend": "file",
+        "readReady": true,
+        "writeReady": false,
+        "validator": "UNAVAILABLE",
+        "hostActivation": "MCP_REQUEST_OBSERVED"
+      }
+    },
+    {
+      "tool": "mendix_list",
+      "status": "PASSED"
+    },
+    {
+      "tool": "mendix_describe",
+      "status": "PASSED"
+    }
+  ],
+  "writes": "NOT_QUALIFIED",
+  "behavior": "NOT_RUN",
+  "modelPreserved": true,
+  "validator": "UNAVAILABLE",
+  "elapsedMs": 6151
+}

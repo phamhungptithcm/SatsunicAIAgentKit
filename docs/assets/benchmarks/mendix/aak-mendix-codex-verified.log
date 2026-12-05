@@ -1,0 +1,17 @@
+{
+  "host": "codex",
+  "mode": "mendix",
+  "version": "codex-cli 0.155.0",
+  "status": "PASSED",
+  "requests": 2,
+  "turns": 0,
+  "completed": 0,
+  "stop_statuses": [],
+  "exit_code": 0,
+  "elapsed_ms": 12590,
+  "failure": null,
+  "base": "/private/var/folders/6g/9r8lrj_90sn7yy_57xl51skc0000gn/T/aak-native-host-tBaarq",
+  "provider": "LOOPBACK_SCRIPTED_NO_BILLING",
+  "hook_configuration": "CONFIGURED_NATIVE_TRUST_PENDING",
+  "model_behavior": "NOT_EVALUATED"
+}

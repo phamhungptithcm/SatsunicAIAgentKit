@@ -4,7 +4,10 @@ Package version 2.0.0 is independent from the existing task/store/policy schema
 versions. Existing task history, approvals and legacy evidence remain inspectable;
 no migration converts declared or stale evidence into authenticated passing evidence.
 
-Preview with `update --dry-run`, then `update --apply`. The existing three-way
+For current in-place upgrades, including acquiring the newest published version,
+see [Update without reinstalling](upgrade-journey.md).
+
+To apply a package already downloaded, preview with `update --dry-run`, then `update --apply`. The existing three-way
 ownership transaction preserves user changes, backs up overwritten content and
 reports conflicts instead of overwriting them. `.ai/verification.json` remains
 operator-owned. Pinned policy or protected check-source changes require the existing

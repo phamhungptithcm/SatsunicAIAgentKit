@@ -1,0 +1,45 @@
+✔ F05/F06: interleaved tools reuse fresh evidence and concurrent status stays read-only (16299.131667ms)
+✔ S01 codex: help has no engineering task, no worker, no checks (345.171625ms)
+✔ S02 codex: real Stop executes checks and saves completion; duplicate Stop is free (8237.344333ms)
+✔ S01 claude: help has no engineering task, no worker, no checks (317.494334ms)
+✔ S02 claude: real Stop executes checks and saves completion; duplicate Stop is free (8145.467333ms)
+✔ S03: two chats cannot bind the same task or run two writers in one workspace (615.852708ms)
+✔ S04: resume and compaction retain binding; fork starts without borrowing a task (341.125875ms)
+✔ S05: environment conflicts and unknown sessions never select latest task (327.763917ms)
+✔ S06: same session ID in separate repositories cannot borrow state (369.179459ms)
+✔ S07: interruption preserves task and budgets, explicit resume restores it (7184.647ms)
+✔ S08: changed candidate invalidates completion and runs fresh checks (12107.469291ms)
+✔ S09: missing review stops the conversation without a retry or fake completion (8688.480875ms)
+✔ S10: failed checks allow one repair continuation, unchanged repeated Stop cannot loop (13515.046375ms)
+✔ S11: no-task read-only shell is allowed; unbound mutation cannot pass Stop (415.166417ms)
+✔ S12: completed task can be followed by a new task without losing old ownership (6560.966708ms)
+✔ S13: Claude session environment is shell-safe and preserves earlier variables (231.241042ms)
+✔ S14: hook input rejects malformed, oversized and non-object payloads (3.17525ms)
+✔ S15: installed script protocol preserves native permissions and reads actual stdin (613.599709ms)
+✔ S16: unavailable runtime reports blocked with host-compatible Stop output (156.257625ms)
+✔ S17: work router binds the current host automatically without changing its parent environment (591.098ms)
+✔ S18: explicitly configured legacy worker task is bound at SessionStart (243.716917ms)
+✔ S19: SessionEnd preserves completed status for the next task on resume (7002.940209ms)
+✔ S20: no-task second chat cannot mutate while another chat owns the workspace (621.136792ms)
+✔ S21: policy drift requires exact independent signature; stale and writer approvals fail (654.646334ms)
+✔ W02: installed SessionStart reinforces output selection and review on start and resume (1015.789459ms)
+✔ F01/F02/F07: guards preserve native permissions, reject escapes and accept scoped DEGRADED evidence (176.832958ms)
+✔ F03/F08: EN/VI read-only requests and corrections retain constraints across routing and action authorization (550.353125ms)
+✔ F04: any mandatory skill or task fact excluded by budget blocks the pack (167.688458ms)
+✔ F06: read-only shell capability is a bounded command grammar, not arbitrary Bash (0.560792ms)
+✔ F09/F10/F11/F12: merged config, repeat installs, Python-free hooks, offline runtime and progress report (3398.702291ms)
+✔ F07: missing optional indexes do not block an otherwise intact installation (1222.907083ms)
+✔ D01: intake reports protected regression additions without bypassing migration (232.263833ms)
+✔ host TOML merge preserves existing permissions and is idempotent (67.613208ms)
+✔ W01: writing review reaches coding context once without replacing the task skill (1644.494042ms)
+✔ W03: output profile validation rejects missing forms, optional fields and evidence (533.168042ms)
+✔ skill mirroring preserves frontmatter, YAML syntax and Python execution (33.10325ms)
+✔ Python and JavaScript sync produce identical host-loadable resources (44.510459ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 94706.287292

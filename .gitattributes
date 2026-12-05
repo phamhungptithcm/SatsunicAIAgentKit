@@ -1,2 +1,5 @@
+* text=auto eol=lf
+# Preserve recorded evidence bytes, including terminal carriage returns.
+docs/assets/benchmarks/** -text
 # Recorded Git patches need their original context prefixes and whitespace.
 docs/assets/benchmarks/patches/*.patch -whitespace

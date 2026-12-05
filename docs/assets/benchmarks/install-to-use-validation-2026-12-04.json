@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-04",
+  "candidate": "UNCOMMITTED_UNPUBLISHED",
+  "journey_before": {
+    "tests": 8,
+    "passed": 2,
+    "failed": 6
+  },
+  "journey_final": {
+    "tests": 10,
+    "passed": 10,
+    "failed": 0
+  },
+  "full_package_check": {
+    "tests_passed": 474,
+    "failed": 0,
+    "skipped": 0,
+    "status": "PASSED_BEFORE_FINAL_BRIDGE_REFINEMENT"
+  },
+  "post_bridge_checks": {
+    "journey_and_session": 34,
+    "bootstrap_and_routing": 80,
+    "final_journey": 10,
+    "lint": "PASSED",
+    "syntax": "PASSED",
+    "build": "PASSED"
+  },
+  "test_counts_overlap": true,
+  "publication": "NOT_PERFORMED"
+}

@@ -27,7 +27,7 @@ asking the model to continue cannot produce the missing authority.
 ## Executable scenarios
 
 All IDs correspond to named cases in `test/chat-session.test.mjs`. S01 and S02
-run once for each host, giving 23 tests across these 21 scenario IDs.
+run once for each host. The December 4 hardening adds the F05/F06 follow-up case, giving 24 tests.
 
 | ID | User/reviewer scenario | Observable acceptance |
 | --- | --- | --- |
@@ -70,9 +70,9 @@ package layout used by `npx`, plus idempotent bootstrap and update planning.
 `scripts/reference/chat-hosts.mjs` launches the installed CLI binary with a fresh
 configuration and loopback HTTP provider. Provider replies are scripted; the
 host itself discovers and executes the installed SessionStart and Stop scripts.
-The fixture enables the three bridge hooks, not every optional adapter hook.
-Each successful scenario requires an observed `chat.stop` audit event for every
-scripted response; a skipped Stop hook cannot pass merely because no checks ran.
+The current fixture enables the complete default hook configuration, including the command and implementation guards. The historical recorded results above used the three bridge hooks only. Both hosts support `--mode guards`: Claude sends Write/Bash, Codex sends apply_patch/exec_command requests and requires the native host to return each guard-specific rejection before passing.
+Each successful text-only scenario requires an observed `chat.stop` audit event for every
+scripted response; guard scenarios require one Stop after two tool rejections; a skipped Stop hook cannot pass merely because no checks ran.
 For engineering scenarios the fixture controller binds a task to the session
 actually reported by the host. S17 separately verifies the production router's
 binding. This distinction avoids claiming a scripted provider behaved like a
@@ -91,8 +91,8 @@ real model quality, billed costs, desktop rendering or other host versions.
 
 To reproduce from a source checkout, build the package and run the scenario suite. For native hosts use
 `node scripts/reference/chat-hosts.mjs --host claude --mode help` and the other
-documented modes (`pass`, `fail`, `review`). For Codex, first use `--prepare`,
-review its three fixture hooks in the isolated configuration's normal `/hooks`
+documented modes (`pass`, `fail`, `review`, `guards`). For Codex, first use `--prepare`,
+review its complete default fixture hooks in the isolated configuration's normal `/hooks`
 UI, then supply the emitted directory with `--fixture`. Use a new fixture when
 changing review policy; fixture keys must never become production trust keys.
 
@@ -115,7 +115,7 @@ does not impersonate a separately authenticated reviewer or signer. S21 proves
 the signed-migration mechanism using isolated fixture identities; it does not
 approve the implementation checkout's protected-source migration.
 
-## Review evidence and rollout
+## Historical December 2 evidence and rollout
 
 | Verification | Result |
 | --- | --- |
@@ -147,3 +147,19 @@ Protocol references: [Codex hooks](https://learn.chatgpt.com/docs/hooks) and
 [Claude hooks](https://code.claude.com/docs/en/hooks). The documented Stop semantics
 are why a blocked engineering task can end its chat turn without issuing a
 verified-completion receipt.
+
+## December 4 hardening
+
+[Hardening review and closure matrix](review-hardening.md) records the current
+implementation and tests. [Full-default native results](assets/benchmarks/native-hardening-2026-12-04.json)
+include actual command and edit guard rejections on both hosts. Codex uses a
+minimal local model catalog to expose its normal freeform patch tool to the
+scripted provider; no user model cache, login credentials or production trust is copied.
+
+Codex cannot rewrite PreToolUse input without an explicit allow. Its adapter
+therefore requests the bounded Git status command directly, preserving native
+permissions; Claude can return updatedInput without an allow decision. Codex
+prerequisite failures use systemMessage without unsupported continue/stopReason
+fields. A stopped chat still has no verified completion when its task is blocked.
+
+Follow-up: [install-to-use bug hunt and native tool-driven task binding](install-to-use-hunt.md).

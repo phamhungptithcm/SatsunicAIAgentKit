@@ -1,0 +1,161 @@
+{
+  "status": "PASSED",
+  "evidence_class": "REAL_PYTHON_CHROMIUM_LOOPBACK",
+  "fixture": "/var/folders/6g/9r8lrj_90sn7yy_57xl51skc0000gn/T/aak-quality-mLgWRf",
+  "positive_candidate": "ebf67d2f78e6d8ad2fc26a9019226f47e4c6f592be4ec5abf71986923894b86c",
+  "elapsed_ms": 20756,
+  "configuration_scenarios": [
+    {
+      "id": "valid",
+      "category": "valid",
+      "settings": [
+        "SERVICE_URL",
+        "TIMEOUT_MS",
+        "API_TOKEN"
+      ],
+      "phase": "runtime",
+      "expected": {
+        "correct": true
+      },
+      "observed": {
+        "correct": true
+      },
+      "status": "PASSED"
+    },
+    {
+      "id": "missing",
+      "category": "missing",
+      "settings": [
+        "SERVICE_URL",
+        "TIMEOUT_MS",
+        "API_TOKEN"
+      ],
+      "phase": "runtime",
+      "expected": {
+        "correct": true
+      },
+      "observed": {
+        "correct": true
+      },
+      "status": "PASSED"
+    },
+    {
+      "id": "empty",
+      "category": "empty",
+      "settings": [
+        "SERVICE_URL",
+        "TIMEOUT_MS",
+        "API_TOKEN"
+      ],
+      "phase": "runtime",
+      "expected": {
+        "correct": true
+      },
+      "observed": {
+        "correct": true
+      },
+      "status": "PASSED"
+    },
+    {
+      "id": "malformed",
+      "category": "malformed",
+      "settings": [
+        "SERVICE_URL",
+        "TIMEOUT_MS",
+        "API_TOKEN"
+      ],
+      "phase": "runtime",
+      "expected": {
+        "correct": true
+      },
+      "observed": {
+        "correct": true
+      },
+      "status": "PASSED"
+    },
+    {
+      "id": "boundary",
+      "category": "boundary",
+      "settings": [
+        "SERVICE_URL",
+        "TIMEOUT_MS",
+        "API_TOKEN"
+      ],
+      "phase": "runtime",
+      "expected": {
+        "correct": true
+      },
+      "observed": {
+        "correct": true
+      },
+      "status": "PASSED"
+    },
+    {
+      "id": "precedence",
+      "category": "precedence",
+      "settings": [
+        "SERVICE_URL",
+        "TIMEOUT_MS",
+        "API_TOKEN"
+      ],
+      "phase": "runtime",
+      "expected": {
+        "correct": true
+      },
+      "observed": {
+        "correct": true
+      },
+      "status": "PASSED"
+    },
+    {
+      "id": "isolation",
+      "category": "isolation",
+      "settings": [
+        "SERVICE_URL",
+        "TIMEOUT_MS",
+        "API_TOKEN"
+      ],
+      "phase": "runtime",
+      "expected": {
+        "correct": true
+      },
+      "observed": {
+        "correct": true
+      },
+      "status": "PASSED"
+    },
+    {
+      "id": "redaction",
+      "category": "redaction",
+      "settings": [
+        "SERVICE_URL",
+        "TIMEOUT_MS",
+        "API_TOKEN"
+      ],
+      "phase": "runtime",
+      "expected": {
+        "correct": true
+      },
+      "observed": {
+        "correct": true
+      },
+      "status": "PASSED"
+    }
+  ],
+  "browser_positive": {
+    "status": "PASSED",
+    "tests_passed": 2,
+    "reason": null
+  },
+  "browser_negative": "FAILED",
+  "missing_browser": "REJECTED",
+  "cancellation": {
+    "exit_code": 130,
+    "browser_closed": true,
+    "service_stopped": true,
+    "driver_exited": true
+  },
+  "limitations": [
+    "Synthetic deployments and reviewer identities; no production services or remote model evaluated."
+  ]
+}

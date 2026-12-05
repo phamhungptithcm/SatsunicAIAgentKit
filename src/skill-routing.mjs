@@ -1,3 +1,4 @@
+import { requestConstraints } from "./task-constraints.mjs";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -157,7 +158,7 @@ function matchRule(hint, rule, index) {
   };
 }
 
-export function routeSkill({ config, hint }) {
+export function routeSkill({ config, hint, constraints = requestConstraints(hint) }) {
   validateSkillRoutingConfig(config);
   assertString(hint, "hint");
   const priorityIndex = new Map(config.priority.map((routeId, index) => [routeId, index]));
@@ -169,6 +170,16 @@ export function routeSkill({ config, hint }) {
     if (score > 0) candidates.push({ route_id: routeId, label: route.label, skill: route.skill, score, evidence });
   }
   candidates.sort((left, right) => right.score - left.score || priorityIndex.get(left.route_id) - priorityIndex.get(right.route_id));
+  if (constraints.read_only && config.routes["code-review"]) {
+    // Specialist review routes remain available; implementation routes cannot
+    // win merely because the subject of a review contains "bug" or "fix".
+    const hadCandidate = candidates.length > 0;
+    const explicitCodeReview = /(?:review|audit|đánh giá).*(?:bug|fix|code|change|implementation|lỗi|sửa)/i.test(hint);
+    const reviewRoutes = new Set(["code-review", "security-review", "investigate-agent-runtime", "audit-plugin-trust", "review-product-outcome", "database-change", "seo-geo-website"]);
+    const safe = candidates.filter(item => reviewRoutes.has(item.route_id));
+    candidates.splice(0, candidates.length, ...safe);
+    if (!candidates.length && (hadCandidate || explicitCodeReview)) candidates.push({ route_id: "code-review", skill: config.routes["code-review"].skill, label: config.routes["code-review"].label, score: Number(config.thresholds?.minimum_score ?? 1), evidence: [{ constraint: "read_only" }] });
+  }
   const first = candidates[0] ?? null;
   const second = candidates[1] ?? null;
   const minimumScore = Number(config.thresholds?.minimum_score ?? 1);

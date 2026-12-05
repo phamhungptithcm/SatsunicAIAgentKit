@@ -1,0 +1,691 @@
+{
+  "status": "REAL_LINUX_FILE_FIX_QUALIFIED_RELEASE_ACCEPTANCE_PENDING",
+  "date": "2026-12-04",
+  "count": 64,
+  "cases": [
+    {
+      "id": "MX-001",
+      "group": "Opt-in and lifecycle",
+      "scenario": "Fresh normal install",
+      "expected": "No Mendix scans, downloads, files, MCP entries, or skill injection.",
+      "status": "PASSED",
+      "evidence": [
+        "assets/benchmarks/mendix-validation-2026-12-04.json"
+      ],
+      "evidence_class": "LOCAL_BEHAVIOR"
+    },
+    {
+      "id": "MX-002",
+      "group": "Opt-in and lifecycle",
+      "scenario": "Normal update without prior integration",
+      "expected": "Existing behavior and outputs remain unchanged; zero Mendix acquisition.",
+      "status": "PASSED",
+      "evidence": [
+        "assets/benchmarks/mendix-validation-2026-12-04.json"
+      ],
+      "evidence_class": "LOCAL_BEHAVIOR"
+    },
+    {
+      "id": "MX-003",
+      "group": "Opt-in and lifecycle",
+      "scenario": "Normal update with prior integration",
+      "expected": "Preserve extension/config/runtime binding; no Mendix refresh or uninstall.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "Some component tests exist; the entire scenario has not been demonstrated end to end."
+    },
+    {
+      "id": "MX-004",
+      "group": "Opt-in and lifecycle",
+      "scenario": "Codex install with --mendix",
+      "expected": "One command provisions the extension and registers only selected host configuration.",
+      "status": "PASSED",
+      "evidence": [
+        "assets/benchmarks/mendix-validation-2026-12-04.json"
+      ],
+      "evidence_class": "REAL_MODEL_AND_HOST"
+    },
+    {
+      "id": "MX-005",
+      "group": "Opt-in and lifecycle",
+      "scenario": "Claude install with --mendix",
+      "expected": "One command provisions the extension and preserves existing Claude hooks.",
+      "status": "PASSED",
+      "evidence": [
+        "assets/benchmarks/mendix-validation-2026-12-04.json"
+      ],
+      "evidence_class": "REAL_MODEL_AND_HOST"
+    },
+    {
+      "id": "MX-006",
+      "group": "Opt-in and lifecycle",
+      "scenario": "Both selected hosts",
+      "expected": "One shared tool cache; independent valid host entries.",
+      "status": "PASSED",
+      "evidence": [
+        "assets/benchmarks/mendix-validation-2026-12-04.json"
+      ],
+      "evidence_class": "REAL_MODEL_AND_HOST"
+    },
+    {
+      "id": "MX-007",
+      "group": "Opt-in and lifecycle",
+      "scenario": "Update with --mendix through latest acquisition",
+      "expected": "Requested option reaches the exact downloaded runtime; same project and hosts retained.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "Some component tests exist; the entire scenario has not been demonstrated end to end."
+    },
+    {
+      "id": "MX-008",
+      "group": "Opt-in and lifecycle",
+      "scenario": "Dry run, invalid flags, uninstall misuse",
+      "expected": "Dry run is side-effect free; invalid combinations fail before mutation.",
+      "status": "PASSED",
+      "evidence": [
+        "assets/benchmarks/mendix-validation-2026-12-04.json"
+      ],
+      "evidence_class": "LOCAL_BEHAVIOR"
+    },
+    {
+      "id": "MX-009",
+      "group": "Project discovery and identity",
+      "scenario": "Single project at root",
+      "expected": "Detect canonical path, name provenance, exact Mendix version, and MPR format.",
+      "status": "PASSED",
+      "evidence": [
+        "assets/benchmarks/mendix-validation-2026-12-04.json"
+      ],
+      "evidence_class": "REAL_MODEL_AND_HOST"
+    },
+    {
+      "id": "MX-010",
+      "group": "Project discovery and identity",
+      "scenario": "Project in nested folder; invocation in subfolder",
+      "expected": "Bind the correct repository/project without changing the target to the invocation folder.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "Some component tests exist; the entire scenario has not been demonstrated end to end."
+    },
+    {
+      "id": "MX-011",
+      "group": "Project discovery and identity",
+      "scenario": "Multiple .mpr files",
+      "expected": "Use valid saved binding or one explicit selection; never silently choose first.",
+      "status": "PASSED",
+      "evidence": [
+        "assets/benchmarks/mendix-validation-2026-12-04.json"
+      ],
+      "evidence_class": "LOCAL_BEHAVIOR"
+    },
+    {
+      "id": "MX-012",
+      "group": "Project discovery and identity",
+      "scenario": "No project or only ignored backup projects",
+      "expected": "Return a clear no-project result without scanning outside the target or creating an app.",
+      "status": "PASSED",
+      "evidence": [
+        "assets/benchmarks/mendix-validation-2026-12-04.json"
+      ],
+      "evidence_class": "LOCAL_BEHAVIOR"
+    },
+    {
+      "id": "MX-013",
+      "group": "Project discovery and identity",
+      "scenario": "Corrupt/unreadable metadata or missing mprcontents",
+      "expected": "No guessed version and no write readiness; base kit remains usable.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "Some component tests exist; the entire scenario has not been demonstrated end to end."
+    },
+    {
+      "id": "MX-014",
+      "group": "Project discovery and identity",
+      "scenario": "Spaces, Unicode, quotes, leading hyphen in paths",
+      "expected": "Argument-safe invocation; no shell interpretation or broken host config.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "Some component tests exist; the entire scenario has not been demonstrated end to end."
+    },
+    {
+      "id": "MX-015",
+      "group": "Project discovery and identity",
+      "scenario": "Symlink escape or forged project metadata",
+      "expected": "Reject out-of-root binding; no unintended reads, writes, or downloads.",
+      "status": "PASSED",
+      "evidence": [
+        "assets/benchmarks/mendix-validation-2026-12-04.json"
+      ],
+      "evidence_class": "LOCAL_BEHAVIOR"
+    },
+    {
+      "id": "MX-016",
+      "group": "Project discovery and identity",
+      "scenario": "Renamed app, moved checkout, branch/version switch",
+      "expected": "Revalidate identity and revision; refresh only with opt-in; never use a stale project binding.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "Some component tests exist; the entire scenario has not been demonstrated end to end."
+    },
+    {
+      "id": "MX-017",
+      "group": "Tools and downloads",
+      "scenario": "Compatible installed tools",
+      "expected": "Probe and reuse exact compatible artifacts; do not reinstall or mutate global PATH.",
+      "status": "PASSED",
+      "evidence": [
+        "assets/benchmarks/mendix-validation-2026-12-04.json"
+      ],
+      "evidence_class": "REAL_MODEL_AND_HOST"
+    },
+    {
+      "id": "MX-018",
+      "group": "Tools and downloads",
+      "scenario": "Clean machine, missing mxcli/validator/Java",
+      "expected": "Provision only required managed dependencies with clear progress and verified artifacts.",
+      "status": "BLOCKED",
+      "evidence": [
+        "assets/benchmarks/mendix/followup/report.json",
+        "assets/benchmarks/mendix-followup-validation-2026-12-04.json"
+      ],
+      "evidence_class": "PARTIAL_REAL_LINUX",
+      "note": "The isolated qualification environment provisions a pinned JDK and required Linux libraries. Product-installer Java/runtime provisioning and native platforms remain open."
+    },
+    {
+      "id": "MX-019",
+      "group": "Tools and downloads",
+      "scenario": "Warm valid cache offline",
+      "expected": "Setup succeeds using pinned complete artifacts; no repeated download.",
+      "status": "NOT_RUN",
+      "evidence": [
+        "assets/benchmarks/mendix-validation-2026-12-04.json"
+      ],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "Warm mxcli reuse passed, but the full cached validator/dependency scenario is not qualified."
+    },
+    {
+      "id": "MX-020",
+      "group": "Tools and downloads",
+      "scenario": "Cold cache offline, proxy rejection, timeout, or rate limit",
+      "expected": "Bounded retries and actionable failure; preserve prior installation.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "Some component tests exist; the entire scenario has not been demonstrated end to end."
+    },
+    {
+      "id": "MX-021",
+      "group": "Tools and downloads",
+      "scenario": "Wrong architecture, OS, corrupt binary, or checksum mismatch",
+      "expected": "Reject before execution; no fallback to an arbitrary executable.",
+      "status": "PASSED",
+      "evidence": [
+        "assets/benchmarks/mendix-validation-2026-12-04.json"
+      ],
+      "evidence_class": "LOCAL_BEHAVIOR"
+    },
+    {
+      "id": "MX-022",
+      "group": "Tools and downloads",
+      "scenario": "Missing release asset, unqualified version, or moving nightly",
+      "expected": "No guessed compatibility; report read-only/unsupported state from the qualified manifest.",
+      "status": "PASSED",
+      "evidence": [
+        "assets/benchmarks/mendix-validation-2026-12-04.json"
+      ],
+      "evidence_class": "LOCAL_BEHAVIOR"
+    },
+    {
+      "id": "MX-023",
+      "group": "Tools and downloads",
+      "scenario": "Disk full, unwritable directory, interrupted download",
+      "expected": "No active partial artifact; cleanup owned staging and permit retry.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "Some component tests exist; the entire scenario has not been demonstrated end to end."
+    },
+    {
+      "id": "MX-024",
+      "group": "Tools and downloads",
+      "scenario": "Two installers sharing a cache",
+      "expected": "Lock atomic publication; both resolve the same verified artifact without races.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "Some component tests exist; the entire scenario has not been demonstrated end to end."
+    },
+    {
+      "id": "MX-025",
+      "group": "MCP and host connection",
+      "scenario": "Local bridge in Codex and Claude actual sessions",
+      "expected": "Initialize, list tools, read project identity/modules/document; capture real host receipts.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "Some component tests exist; the entire scenario has not been demonstrated end to end."
+    },
+    {
+      "id": "MX-026",
+      "group": "MCP and host connection",
+      "scenario": "Existing JSON/TOML config and unrelated MCP servers",
+      "expected": "Merge only owned entry; preserve unrelated values/comments where supported.",
+      "status": "PASSED",
+      "evidence": [
+        "assets/benchmarks/mendix-validation-2026-12-04.json"
+      ],
+      "evidence_class": "LOCAL_BEHAVIOR"
+    },
+    {
+      "id": "MX-027",
+      "group": "MCP and host connection",
+      "scenario": "Existing custom or malformed Mendix entry",
+      "expected": "Preserve original, report exact conflict, and resume from reviewed resolution.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "Some component tests exist; the entire scenario has not been demonstrated end to end."
+    },
+    {
+      "id": "MX-028",
+      "group": "MCP and host connection",
+      "scenario": "Host reload needed or trust denied",
+      "expected": "Report configured/pending, never connected; preserve native permission decisions.",
+      "status": "PASSED",
+      "evidence": [
+        "assets/benchmarks/mendix-validation-2026-12-04.json"
+      ],
+      "evidence_class": "REAL_MODEL_AND_HOST"
+    },
+    {
+      "id": "MX-029",
+      "group": "MCP and host connection",
+      "scenario": "Studio Pro unavailable or native MCP disabled",
+      "expected": "File bridge remains usable when safe; do not require native server merely to read the project.",
+      "status": "PASSED",
+      "evidence": [
+        "assets/benchmarks/mendix-validation-2026-12-04.json"
+      ],
+      "evidence_class": "REAL_MODEL_AND_HOST"
+    },
+    {
+      "id": "MX-030",
+      "group": "MCP and host connection",
+      "scenario": "Native server on changed port, IPv6, or wrong project",
+      "expected": "Probe known endpoint/capabilities and identity; reject wrong project; no broad network scan.",
+      "status": "BLOCKED",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "No support claim: clean model write/behavior/reopen qualification, native backend, dependency provisioning or cross-platform environment is still required."
+    },
+    {
+      "id": "MX-031",
+      "group": "MCP and host connection",
+      "scenario": "Dropped connection, invalid protocol, huge output, timeout",
+      "expected": "Bounded failure/cancellation; no child leaks and no automatic mutation retry.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "Some component tests exist; the entire scenario has not been demonstrated end to end."
+    },
+    {
+      "id": "MX-032",
+      "group": "MCP and host connection",
+      "scenario": "Container host mapping or unsupported host transport",
+      "expected": "Use only qualified mappings/transports; clearly separate configured and live-tested states.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "Some component tests exist; the entire scenario has not been demonstrated end to end."
+    },
+    {
+      "id": "MX-033",
+      "group": "Safe reads and writes",
+      "scenario": "Read-only investigation",
+      "expected": "Hashes of .mpr, contents, and sources remain unchanged; bounded relevant output.",
+      "status": "PASSED",
+      "evidence": [
+        "assets/benchmarks/mendix-validation-2026-12-04.json"
+      ],
+      "evidence_class": "REAL_MODEL_AND_HOST"
+    },
+    {
+      "id": "MX-034",
+      "group": "Safe reads and writes",
+      "scenario": "Qualified file-backend bug fix",
+      "expected": "Snapshot, preview, guarded apply, semantic diff, validation, and behavioral regression pass.",
+      "status": "PASSED",
+      "evidence": [
+        "assets/benchmarks/mendix/followup/report.json",
+        "assets/benchmarks/mendix-followup-validation-2026-12-04.json"
+      ],
+      "evidence_class": "REAL_LINUX_X64",
+      "note": "Generated Mendix 11.13 MPRv2 app: snapshot, preview, actual task/session authority, apply, semantic diff, official validation and red/green runtime regression passed. Harness-only qualification override; no production write enablement or Studio Pro GUI claim."
+    },
+    {
+      "id": "MX-035",
+      "group": "Safe reads and writes",
+      "scenario": "Qualified native-backend change",
+      "expected": "Verify same open app and capabilities; change visible in Studio Pro; no direct file write.",
+      "status": "BLOCKED",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "No support claim: clean model write/behavior/reopen qualification, native backend, dependency provisioning or cross-platform environment is still required."
+    },
+    {
+      "id": "MX-036",
+      "group": "Safe reads and writes",
+      "scenario": "Studio Pro open, lock held, or editor state unknown",
+      "expected": "Reject file mutations; use safe reads/native route only when identity/state is established.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "Some component tests exist; the entire scenario has not been demonstrated end to end."
+    },
+    {
+      "id": "MX-037",
+      "group": "Safe reads and writes",
+      "scenario": "Unsaved native model or revision changes after preview",
+      "expected": "Reconcile/replan; never apply against a stale snapshot or overwrite user edits.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "Some component tests exist; the entire scenario has not been demonstrated end to end."
+    },
+    {
+      "id": "MX-038",
+      "group": "Safe reads and writes",
+      "scenario": "Shell metacharacters, path traversal, or mutation inside a read query",
+      "expected": "Strict schemas/read allowlist reject; no shell or unauthorized write.",
+      "status": "PASSED",
+      "evidence": [
+        "assets/benchmarks/mendix-validation-2026-12-04.json"
+      ],
+      "evidence_class": "LOCAL_BEHAVIOR"
+    },
+    {
+      "id": "MX-039",
+      "group": "Safe reads and writes",
+      "scenario": "Crash or partial application across MPRv2 files",
+      "expected": "Journal recovers owned changes; retains concurrent edits; reports unresolved partial state honestly.",
+      "status": "NOT_RUN",
+      "evidence": [
+        "assets/benchmarks/mendix/followup/report.json",
+        "assets/benchmarks/mendix-followup-validation-2026-12-04.json"
+      ],
+      "evidence_class": "COMPONENT_TESTS",
+      "note": "Synthetic multi-file application/recovery and concurrent-edit preservation pass; a killed real MPRv2 writer still needs qualification."
+    },
+    {
+      "id": "MX-040",
+      "group": "Safe reads and writes",
+      "scenario": "Unsupported construct, model conversion, or destructive data change",
+      "expected": "Reject unsupported operation; never convert or migrate as an install side effect.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "Some component tests exist; the entire scenario has not been demonstrated end to end."
+    },
+    {
+      "id": "MX-041",
+      "group": "Update, preservation, and recovery",
+      "scenario": "Previously installed Mendix extension update",
+      "expected": "Upgrade compatible tools/owned assets; preserve app content, selected hosts, and local rules.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "Some component tests exist; the entire scenario has not been demonstrated end to end."
+    },
+    {
+      "id": "MX-042",
+      "group": "Update, preservation, and recovery",
+      "scenario": "Repeated identical --mendix setup",
+      "expected": "Idempotent configuration; no duplicate hooks/servers/skills or unnecessary downloads.",
+      "status": "PASSED",
+      "evidence": [
+        "assets/benchmarks/mendix-validation-2026-12-04.json"
+      ],
+      "evidence_class": "LOCAL_BEHAVIOR"
+    },
+    {
+      "id": "MX-043",
+      "group": "Update, preservation, and recovery",
+      "scenario": "Local skill/rule/MCP edits and genuine conflicts",
+      "expected": "Three-way merge safe changes; retain review inputs for remaining conflicts.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "Some component tests exist; the entire scenario has not been demonstrated end to end."
+    },
+    {
+      "id": "MX-044",
+      "group": "Update, preservation, and recovery",
+      "scenario": "npm restores old dependency after failed activation",
+      "expected": "Resolve using exact incoming runtime; verify kit and extension dependency/activation identities.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "Some component tests exist; the entire scenario has not been demonstrated end to end."
+    },
+    {
+      "id": "MX-045",
+      "group": "Update, preservation, and recovery",
+      "scenario": "npm scripts disabled or update is a semver no-op",
+      "expected": "No false activation claim; documented explicit kit command completes opt-in setup.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "Some component tests exist; the entire scenario has not been demonstrated end to end."
+    },
+    {
+      "id": "MX-046",
+      "group": "Update, preservation, and recovery",
+      "scenario": "Failure after tool acquisition or host config write",
+      "expected": "Rollback extension-owned changes; preserve working base kit and preexisting tools.",
+      "status": "PASSED",
+      "evidence": [
+        "assets/benchmarks/mendix/followup/report.json",
+        "assets/benchmarks/mendix-followup-validation-2026-12-04.json"
+      ],
+      "evidence_class": "LOCAL_BEHAVIOR",
+      "note": "Failed bridge probe rolls back owned host/runtime files. Durable setup transaction recovery and refusal to overwrite concurrent changes are covered by component tests."
+    },
+    {
+      "id": "MX-047",
+      "group": "Update, preservation, and recovery",
+      "scenario": "Retry after interruption, stale resolution, or external edit",
+      "expected": "Resume verified completed stages; reject stale resolution hashes.",
+      "status": "NOT_RUN",
+      "evidence": [
+        "assets/benchmarks/mendix/followup/report.json",
+        "assets/benchmarks/mendix-followup-validation-2026-12-04.json"
+      ],
+      "evidence_class": "COMPONENT_TESTS",
+      "note": "Interrupted setup rollback/retry, live/stale lock handling and preservation of external edits pass. The full latest-package stale-resolution journey is not covered by this Mendix follow-up."
+    },
+    {
+      "id": "MX-048",
+      "group": "Update, preservation, and recovery",
+      "scenario": "Future unsupported extension schema or incompatible base kit",
+      "expected": "Preserve extension, refuse unsafe migration, and report incompatibility without deletion.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "Some component tests exist; the entire scenario has not been demonstrated end to end."
+    },
+    {
+      "id": "MX-049",
+      "group": "Skill routing and verification",
+      "scenario": "Non-Mendix task or integration disabled",
+      "expected": "No Mendix context overhead or tool activation.",
+      "status": "PASSED",
+      "evidence": [
+        "assets/benchmarks/mendix-validation-2026-12-04.json"
+      ],
+      "evidence_class": "LOCAL_BEHAVIOR"
+    },
+    {
+      "id": "MX-050",
+      "group": "Skill routing and verification",
+      "scenario": "Mendix investigation/fix task",
+      "expected": "Load relevant skill/rule, inspect callers, and stay inside the existing agent workflow.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "Some component tests exist; the entire scenario has not been demonstrated end to end."
+    },
+    {
+      "id": "MX-051",
+      "group": "Skill routing and verification",
+      "scenario": "Domain model, microflow, nanoflow, and page edits",
+      "expected": "Each fixture has feature-aware checks and a meaningful before/after regression.",
+      "status": "BLOCKED",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "No support claim: clean model write/behavior/reopen qualification, native backend, dependency provisioning or cross-platform environment is still required."
+    },
+    {
+      "id": "MX-052",
+      "group": "Skill routing and verification",
+      "scenario": "Java action, JS action, or custom widget edit",
+      "expected": "Run applicable source checks plus model consistency; avoid generated-output-only fixes.",
+      "status": "BLOCKED",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "No support claim: clean model write/behavior/reopen qualification, native backend, dependency provisioning or cross-platform environment is still required."
+    },
+    {
+      "id": "MX-053",
+      "group": "Skill routing and verification",
+      "scenario": "Wrong validator version or baseline consistency errors",
+      "expected": "Reject version mismatch; distinguish preexisting issues from newly introduced failures.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "Some component tests exist; the entire scenario has not been demonstrated end to end."
+    },
+    {
+      "id": "MX-054",
+      "group": "Skill routing and verification",
+      "scenario": "Permissions, error handling, transaction, and schema regression",
+      "expected": "Tests detect unintended behavior/access changes before successful handoff.",
+      "status": "BLOCKED",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "No support claim: clean model write/behavior/reopen qualification, native backend, dependency provisioning or cross-platform environment is still required."
+    },
+    {
+      "id": "MX-055",
+      "group": "Skill routing and verification",
+      "scenario": "Lint passes but behavior fails or required review missing",
+      "expected": "Do not report verified completion; repair within bounded attempts or state exact pending action.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "Some component tests exist; the entire scenario has not been demonstrated end to end."
+    },
+    {
+      "id": "MX-056",
+      "group": "Skill routing and verification",
+      "scenario": "Final report, plan, and recovery message",
+      "expected": "English text review; overview before detail; clear evidence and one actionable next step.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "Some component tests exist; the entire scenario has not been demonstrated end to end."
+    },
+    {
+      "id": "MX-057",
+      "group": "Packaging and acceptance",
+      "scenario": "Packed archive clean install",
+      "expected": "Test published-layout artifacts, not source imports; extension acquisition only when opted in.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "Some component tests exist; the entire scenario has not been demonstrated end to end."
+    },
+    {
+      "id": "MX-058",
+      "group": "Packaging and acceptance",
+      "scenario": "Actual npm package upgrade and npx-only installation",
+      "expected": "Both supported kit entry paths work; no reliance on npm forwarding unknown custom flags.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "Some component tests exist; the entire scenario has not been demonstrated end to end."
+    },
+    {
+      "id": "MX-059",
+      "group": "Packaging and acceptance",
+      "scenario": "Windows/macOS Codex and Claude host matrix",
+      "expected": "Real host calls and fixture fixes pass for each advertised supported combination.",
+      "status": "BLOCKED",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "No support claim: clean model write/behavior/reopen qualification, native backend, dependency provisioning or cross-platform environment is still required."
+    },
+    {
+      "id": "MX-060",
+      "group": "Packaging and acceptance",
+      "scenario": "Linux headless bridge and CLI hosts",
+      "expected": "Real toolchain and MCP interaction pass; no claim of native Studio Pro support where unavailable.",
+      "status": "BLOCKED",
+      "evidence": [
+        "assets/benchmarks/mendix/followup/report.json",
+        "assets/benchmarks/mendix-followup-validation-2026-12-04.json"
+      ],
+      "evidence_class": "PARTIAL_REAL_LINUX",
+      "note": "Linux x64 headless file-write harness and behavior regression pass. Actual Linux Codex/Claude host sessions are not yet qualified."
+    },
+    {
+      "id": "MX-061",
+      "group": "Packaging and acceptance",
+      "scenario": "MPRv1/MPRv2 and exact qualified Mendix releases",
+      "expected": "Compatibility manifest matches real read/write/validator/reopen evidence.",
+      "status": "BLOCKED",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "No support claim: clean model write/behavior/reopen qualification, native backend, dependency provisioning or cross-platform environment is still required."
+    },
+    {
+      "id": "MX-062",
+      "group": "Packaging and acceptance",
+      "scenario": "Clean-clone relocation and cache absence",
+      "expected": "Project wrapper resolves current root and gives a truthful repair state; no stale absolute paths.",
+      "status": "NOT_RUN",
+      "evidence": [
+        "assets/benchmarks/mendix/followup/report.json",
+        "assets/benchmarks/mendix-followup-validation-2026-12-04.json"
+      ],
+      "evidence_class": "COMPONENT_TESTS",
+      "note": "Relocated persistent runtime loads authority modules and native SQLite without npm cache resolution. Full clean-clone host/task migration remains unexecuted."
+    },
+    {
+      "id": "MX-063",
+      "group": "Packaging and acceptance",
+      "scenario": "No production side effects or leaked secrets",
+      "expected": "No deployment, runtime database, public tunnel, auto-approval, secret logging, or app-version conversion.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "Some component tests exist; the entire scenario has not been demonstrated end to end."
+    },
+    {
+      "id": "MX-064",
+      "group": "Packaging and acceptance",
+      "scenario": "Cold/warm efficiency and readiness claims",
+      "expected": "Record measured bytes/time/cache/context; required NOT_RUN/BLOCKED scenarios prevent support claims.",
+      "status": "NOT_RUN",
+      "evidence": [],
+      "evidence_class": "ACCEPTANCE_PENDING",
+      "note": "Some component tests exist; the entire scenario has not been demonstrated end to end."
+    }
+  ],
+  "scope": "Local synthetic tests and real macOS read/host checks; full release acceptance remains incomplete."
+}

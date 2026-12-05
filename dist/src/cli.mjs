@@ -1,3 +1,6 @@
+import { sourceControlCommand } from "./source-control-command.mjs";
+import { readHostWorkResult } from "./host-work-bridge.mjs";
+import { inspectVerificationBoundary } from "./verification.mjs";
 import { verifyDeliveryIntegration, planDeliveryUnits, inspectDeliveryUnits, provisionDeliveryUnit, authorizeDelivery, deliverUnit } from "./delivery-units.mjs";
 import { routeTask } from "./workflow-routing.mjs";
 import { uninstallInstallation, recoverInstallation } from "./inspection.mjs";
@@ -31,6 +34,7 @@ import { evaluateSkillRouting, loadSkillRoutingConfig, loadSkillRoutingFixture, 
 import { detectProductEntry, discoverProductWorkspaces, evaluateProductIntent, loadProductIntentConfig, loadProductIntentFixture } from "./product-intent.mjs";
 import { applyToolPlan, inspectToolPlan, renderToolInstall, renderToolPlan } from "./tool-lifecycle.mjs";
 import { getPackageVersion } from "./version.mjs";
+import { updateLatest } from "./update-latest.mjs";
 import { applyUpdate, planUpdate, renderUpdatePlan } from "./update.mjs";
 import { compileContext, inspectContextPack } from "./context-compiler.mjs";
 import { listProductFlows, startProductFlow, recordProductDocument, bindProductContract, approveProductPlan, checkProduct, inspectProductFlow, renderProductFlow, productAgentHandoff, recordProductRelease, recordProductSanity, writeProductView } from "./product-flow.mjs";
@@ -230,7 +234,7 @@ Usage:
   ai-agent-kit metrics [--target <path>] [--from <ISO>] [--to <ISO>]
   ai-agent-kit units plan|status|prepare|authorize|publish --id <task-id> [--file <plan.json>] [--unit <unit-id>]
   ai-agent-kit diff [--target <path>]
-  ai-agent-kit update (--dry-run | --apply) [--target <path>]
+  ai-agent-kit update (--dry-run | --apply) [--latest | --resolutions <file>] [--target <path>]
   ai-agent-kit context compile|inspect --id <task-id> [--budget <tokens>] [--target <path>]
   ai-agent-kit uninstall (--dry-run|--apply) [--target <path>]
   ai-agent-kit uninstall --recover <transaction-id> [--target <path>]
@@ -376,6 +380,8 @@ Options:
   --no-refresh-indexes     Skip index refresh during bootstrap.
   --deep                   Refresh ready indexes; never installs global tools.
   --agents <list|all>      Install comma-separated adapters. Defaults to all.
+  --mendix                Set up optional Mendix project tools, MCP and guidance.
+  --mendix-project <path>  Select one relative .mpr path when multiple apps exist.
                            Available: ${ADAPTER_IDS.join(", ")}.
   --claude-only            Legacy alias for --agents claude.
   --codex-only             Legacy alias for --agents codex.
@@ -858,9 +864,15 @@ export function parseUpdateArgs(argv) {
       if (!options.target) throw new Error("--target requires a path");
     } else if (arg === "--dry-run") options.dryRun = true;
     else if (arg === "--apply") options.apply = true;
+    else if (arg === "--latest") options.latest = true;
+    else if (arg === "--mendix") options.mendix = true;
+    else if (arg === "--mendix-project") { options.mendixProject = argv[++index]; if (!options.mendixProject) throw new Error("--mendix-project requires a relative .mpr path"); }
+    else if (arg === "--resolutions") { options.resolutions = argv[++index]; if (!options.resolutions) throw new Error("--resolutions requires a file"); }
     else throw new Error(`Unknown update option: ${arg}`);
   }
   if (options.dryRun === options.apply) throw new Error("update requires exactly one of --dry-run or --apply");
+  if (options.mendixProject && !options.mendix) throw new Error("--mendix-project requires --mendix");
+  if (options.latest && options.resolutions) throw new Error("Resolve the exact downloaded version with --resolutions before checking for another version");
   return options;
 }
 
@@ -1163,6 +1175,13 @@ export function parseBootstrapArgs(argv) {
         options.installTools = false;
         options.refreshIndexes = true;
         break;
+      case "--mendix":
+        options.mendix = true;
+        break;
+      case "--mendix-project":
+        options.mendixProject = argv[++index];
+        if (!options.mendixProject) throw new Error("--mendix-project requires a relative .mpr path");
+        break;
       case "--agents":
         options.agents = argv[++index];
         if (!options.agents) throw new Error("--agents requires a comma-separated list or all");
@@ -1192,6 +1211,7 @@ export function parseBootstrapArgs(argv) {
   if (options.agents && (options.claudeOnly || options.codexOnly)) {
     throw new Error("--agents cannot be combined with --claude-only or --codex-only");
   }
+  if (options.mendixProject && !options.mendix) throw new Error("--mendix-project requires --mendix");
   resolveAdapterIds(options);
   return options;
 }
@@ -1230,17 +1250,25 @@ async function runWork(argv, io, deps) {
   }
   const routing = routeTask({ ...options, stateTarget: root, hint: options.hint ?? options.goal });
   if (session) bindChatTask({ target: root, id: options.id, session });
-  let result = { status: routing.status, task_id: options.id, routing, execution: "ACTIVE_HOST_HANDOFF", next_action: "Continue the scoped task in the active host, or rerun work --id TASK --run for the configured foreground worker." };
+  let result = { verification_boundary: inspectVerificationBoundary(root), status: routing.status, task_id: options.id, routing, execution: "ACTIVE_HOST_HANDOFF", next_action: "Continue the scoped task in the active host. No additional coding worker is required." };
   if (routing.status === "READY" && options.run) {
-    if (routing.request_action === "status" || ["product_discovery", "status"].includes(routing.workflow)) result.next_action = routing.workflow === "product_discovery" ? "Use discover to start the explicitly requested product workflow." : "Use status --id TASK for current evidence.";
+    if (routing.constraints?.read_only) result = { ...result, status: "BLOCKED", next_action: "This task is read-only. Review in the active host; a writable worker requires an explicit scope change." };
+    else if (routing.request_action === "status" || ["product_discovery", "status"].includes(routing.workflow)) result.next_action = routing.workflow === "product_discovery" ? "Use discover to start the explicitly requested product workflow." : "Use status --id TASK for current evidence.";
     else result = { ...result, ...(await runManagedTask({ target: root, id: options.id, onProgress: event => process.stderr.write(`[verification] ${JSON.stringify(event)}\n`), ...deps.managedRunner })), execution: "FOREGROUND_WORKER" };
   }
   if (options.format === "json") io.log(JSON.stringify(result, null, 2));
-  else io.log(`${options.id}: ${result.status}\nRoute: ${routing.workflow} (${routing.project_state}, ${routing.task_intent})\nTarget: ${routing.target ?? "unresolved"}\n${routing.confirmation.question ?? result.blockers?.join("; ") ?? result.next_action}`);
+  else io.log(`${options.id}: ${result.status}\nRoute: ${routing.workflow} (${routing.project_state}, ${routing.task_intent})\nTarget: ${routing.target ?? "unresolved"}\n${routing.confirmation.question ?? result.blockers?.join("; ") ?? result.next_action}\nVerification setup: ${result.verification_boundary.status}. ${result.verification_boundary.next_action}`);
   return ["READY", "PASSED"].includes(result.status) ? 0 : 1;
 }
 
 export async function main(argv = process.argv.slice(2), io = console, deps = {}) {
+  // Trusted PreToolUse performs only task intake outside Codex's protected
+  // Git sandbox. The tool process reads its exact, short-lived result and never
+  // writes that control store or acquires additional native permissions.
+  if (argv[0] === "work" && process.env.CODEX_THREAD_ID && process.env.AAK_HOST_WORK_BRIDGE !== "1") {
+    const receipt = readHostWorkResult(process.cwd(), process.env.CODEX_THREAD_ID, argv);
+    if (receipt) { for (const line of receipt.lines) io.log(line); return receipt.code; }
+  }
   const command = argv[0];
   if (command === "metrics") {
     const options = { target: process.cwd() };
@@ -1303,6 +1331,10 @@ export async function main(argv = process.argv.slice(2), io = console, deps = {}
     if (options.format === "json") io.log(JSON.stringify(action === "next" ? { ...result, agent_handoff: productAgentHandoff(result) } : result, null, 2));
     else io.log(renderProductFlow(result));
     return result.status === "STALE" ? 1 : 0;
+  }
+  if (command === "scm") {
+    io.log(JSON.stringify(sourceControlCommand(argv.slice(1), deps), null, 2));
+    return 0;
   }
   if (!command || command === "activate") {
     io.log(renderActivationMenu());
@@ -1746,9 +1778,19 @@ export async function main(argv = process.argv.slice(2), io = console, deps = {}
   }
   if (command === "update") {
     const options = parseUpdateArgs(argv.slice(1));
+    if (options.latest) { updateLatest(options, { ...deps, io }); return 0; }
     const result = options.apply ? applyUpdate(options, deps) : planUpdate(options, deps);
     io.log(renderUpdatePlan(result, options.apply ? result.status : "DRY RUN"));
-    return 0;
+    if (options.mendix && result.status !== "NEEDS_REVIEW") {
+      const { setupMendix, planMendix } = await import("./mendix/setup.mjs");
+      const mendixOptions = { ...options, target: result.repositoryRoot };
+      if (!options.apply || options.dryRun) io.log(JSON.stringify(planMendix(mendixOptions), null, 2));
+      else {
+        const installation = JSON.parse(fs.readFileSync(path.join(mendixOptions.target, ".ai-agent-kit/installation.json"), "utf8"));
+        await setupMendix({ ...mendixOptions, adapters: Object.keys(installation.adapters).filter(id => installation.adapters[id]) }, { ...deps.mendix, io });
+      }
+    }
+    return result.status === "NEEDS_REVIEW" ? 1 : 0;
   }
   if (command === "context") {
     const { action, options } = parseContextArgs(argv.slice(1));
@@ -1765,6 +1807,7 @@ export async function main(argv = process.argv.slice(2), io = console, deps = {}
       io.log(JSON.stringify(recoverInstallation({ ...options, transaction }, deps), null, 2)); return 0;
     }
     const options = parseUpdateArgs(argv.slice(1));
+    if (options.latest || options.resolutions || options.mendix || options.mendixProject) throw new Error("--latest, --resolutions and --mendix are update options, not uninstall options");
     io.log(options.apply ? JSON.stringify(uninstallInstallation(options, deps), null, 2) : renderUninstallPreview(options, deps));
     return 0;
   }

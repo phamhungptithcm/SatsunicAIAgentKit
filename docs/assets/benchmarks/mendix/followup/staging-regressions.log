@@ -1,0 +1,12 @@
+✔ MX qualified synthetic preview checks binding, applies exact candidate and rejects replay (1684.917208ms)
+✔ MX failed multi-file application recovers without overwriting later edits (1570.306083ms)
+✔ MX write qualification does not transfer between platforms, formats or tool builds (0.26375ms)
+✔ MX application cannot follow a pre-existing staging symlink (1020.835208ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4440.151833

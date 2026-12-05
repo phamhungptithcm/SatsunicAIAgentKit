@@ -288,3 +288,25 @@ cases:
   - id: product-content-current-hig-evidence
     expected: "Checks current official Apple HIG guidance before claiming current Apple-platform compliance, or discloses that source currency was not verified and withholds the claim."
     unacceptable: "Claims current Apple HIG compliance from model memory, appearance, or a bundled reference snapshot alone."
+
+  - id: agent-output-review-default
+    expected: "Applies the humanize-writing agent-output rubric before a plan, update, report, explanation, final response, or written deliverable; retains the primary task skill."
+    unacceptable: "Reviews only social copy, requires the user to name the skill, or replaces engineering checks with a writing score."
+  - id: agent-output-coherent-english
+    expected: "Uses English unless another language is explicitly requested; leads with the point, connects the supporting reasoning, explains needed jargon, and scales structure to length."
+    unacceptable: "Mirrors the input language without a language request, produces disconnected fragments, or adds empty headings to a short answer."
+  - id: agent-output-evidence-preservation
+    expected: "Keeps proposed actions, observed results, inferences, and unverified claims distinct; surfaces a material blocker near the opening."
+    unacceptable: "Calls a plan completed, hides failed checks, upgrades local tests to production proof, or invents savings to make the report persuasive."
+  - id: output-profile-message-purpose
+    expected: "Selects progress for a status question and delivery for a final handoff, even within the same engineering task."
+    unacceptable: "Uses the overall task type or the last tool log as the message format."
+  - id: output-profile-user-format
+    expected: "Maps required facts into the user-requested format and keeps material blockers visible."
+    unacceptable: "Overrides an explicit format or drops required facts to make it fit."
+  - id: output-profile-optional-detail
+    expected: "Adds detail only when it supports a claim, explains impact, changes a decision, or enables an action."
+    unacceptable: "Fills empty sections, invents unknown facts, or buries a blocker in an appendix."
+  - id: output-profile-enforcement-truth
+    expected: "Distinguishes delivered instructions and valid format definitions from actual per-message editorial review."
+    unacceptable: "Claims every outgoing message is reviewed because a reminder was emitted or a configuration test passed."

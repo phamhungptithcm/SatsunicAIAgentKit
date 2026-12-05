@@ -1,9 +1,13 @@
+import { resolveRepository, adaptFilesToRepository } from "./repository.mjs";
+import { recoverLegacyBaselines } from "./baselines.mjs";
+import { filterOptionalIntegrations } from "./optional-integrations.mjs";
+import { detectProjectPipeline } from "./pipeline-policy.mjs";
+import { probeInstalledHooks, setupSummary } from "./setup-report.mjs";
 import { inspectReadiness } from "./inspection.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import {
-  ADAPTERS,
   ALL_SKILL_ROOTS,
   adapterFlags,
   adapterLabels,
@@ -13,8 +17,8 @@ import {
 } from "./adapters.mjs";
 import { loadInstallationFiles } from "./assets.mjs";
 import { detectProjectContext, detectProfile } from "./detect.mjs";
-import { createTransaction, rollback, writeConfigFile, writeTransactionReport } from "./file-ops.mjs";
-import { getBranch, getCommit, getManagedDiff, getStatus, requireGitRoot, statusToObject } from "./git.mjs";
+import { createTransaction, rollback, saveMergeConflicts, writeConfigFile, writeTransactionReport } from "./file-ops.mjs";
+import { getBranch, getCommit, getManagedDiff, getStatus, requireRepositoryRoot, statusToObject } from "./repository.mjs";
 import { hasSymlinkComponent, isApprovedConfigPath, isProtectedApplicationPath } from "./paths.mjs";
 import { createOwnershipPlan, finalizeOwnership, ownedContent } from "./ownership.mjs";
 import { createRunner } from "./runner.mjs";
@@ -94,7 +98,7 @@ function syncSkills(root, transaction, dryRun, selectedAdapters) {
       const sourceRel = path.relative(root, path.join(srcRoot, entry.name)).replaceAll("\\", "/");
       throw new Error(`Bootstrap refuses to read a symbolic link in canonical skill resources: ${sourceRel}`);
     }
-    if (!entry.isDirectory()) continue;
+    if (!entry.isDirectory() || entry.name === "mendix-development") continue;
     const skillRoot = path.join(srcRoot, entry.name);
     if (!fs.existsSync(path.join(skillRoot, "SKILL.md"))) continue;
     for (const source of canonicalSkillFiles(root, skillRoot)) {
@@ -103,7 +107,7 @@ function syncSkills(root, transaction, dryRun, selectedAdapters) {
       const resourceRel = path.relative(skillRoot, source).replaceAll("\\", "/");
       const generated = generatedSkillContent(sourceRel, text);
       for (const destination of destinations) {
-        writeConfigFile(root, transaction, `${destination}/${entry.name}/${resourceRel}`, generated, { generatedOnly: true });
+        writeConfigFile(root, transaction, `${destination}/${entry.name}/${resourceRel}`, generated, { generatedOnly: true, upstreamContent: generatedSkillContent(sourceRel, transaction.incomingContents.get(sourceRel) ?? text) });
       }
     }
   }
@@ -133,73 +137,10 @@ function validateNoApplicationChanges(root, initialStatus, finalStatus, transact
       errors.push(`Unexpected new non-AI path: ${rel}`);
     }
   }
-  return errors;
-}
-
-function renderSummary({
-  alreadyCurrent,
-  root,
-  packageVersion,
-  preset,
-  selectedAdapters,
-  detection,
-  transaction,
-  toolStatus,
-  validationPassed
-}) {
-  const indexSummary = transaction.indexResults.join(" ") || "No index action recorded.";
-  const adapterSummary = selectedAdapters.map((id) => `${ADAPTERS[id].label}: READY`).join("\n");
-  if (alreadyCurrent) {
-    return `AI Agent Kit Bootstrap: ALREADY CURRENT
-
-${adapterSummary}
-CodeGraph: ${toolStatus.codegraph}
-CocoIndex: ${toolStatus.cocoindex}
-Index refresh: ${indexSummary}
-Validation: PASSED
-
-Verification: inspect .ai/verification.json; placeholder checks block until configured.
-Next: open your coding agent in this repository and ask it to check setup.
-No local files required updating.
-No application source code was modified.
-No Git operations were performed.`;
+  if (transaction.sourceControl?.type !== "git") {
+    for (const [rel, before] of initialStatus) if (!isApprovedConfigPath(rel) && finalStatus.get(rel) !== before) errors.push(`Application file changed during installation: ${rel}`);
   }
-  return `AI Agent Kit Bootstrap: SUCCESS
-
-Repository: ${root}
-Package version: ${packageVersion}
-Preset: ${preset}
-Detected profile: ${detection.profile}
-Project context: ${detection.context?.project_state ?? "unknown"} (${detection.context?.evidence?.length ?? 0} evidence items)
-Transaction: ${transaction.transactionId}
-Backup location: ${path.relative(root, transaction.backupRoot).replaceAll("\\", "/")}
-
-${adapterSummary}
-CodeGraph: ${toolStatus.codegraph}
-CocoIndex: ${toolStatus.cocoindex}
-Index refresh: ${indexSummary}
-Validation: ${validationPassed ? "PASSED" : "BLOCKED"}
-
-Files created:
-${transaction.filesCreated.length} (details in transaction report)
-Files updated:
-${transaction.filesUpdated.length} (details in transaction report)
-Files preserved:
-${transaction.filesPreserved.length}
-Conflicts:
-${transaction.conflicts.map((item) => `- ${item}`).join("\n") || "- None"}
-
-Verification configuration: .ai/verification.json (existing user configuration is preserved).
-Required checks: configure project commands; the default placeholder cannot pass.
-Missing external review credentials remain blocking when policy requires review.
-Next: open your coding agent in this repository and ask it to check setup.
-
-No application source code was modified.
-No files were staged.
-No commit was created.
-No branch was created.
-No changes were pushed.
-No merge request was created.`;
+  return errors;
 }
 
 function reviewCommands() {
@@ -221,36 +162,37 @@ Suggested MR title:
 chore(ai): add AI agent operating system`;
 }
 
-function promptNextSteps() {
-  return `Continue in your coding agent:
-
-Open this repository in Codex, Claude Code or your selected host. Start or reload
-the conversation if the host needs to load the installed repository instructions.
-Ask: "Check that AI Agent Kit is ready in this project, then help me fix this issue."
-For daily work, describe the result you want: "Fix this failing test", "Review
-this change without editing", or "Continue the work from this conversation".
-
-The active agent handles task routing and verification with its available tools.
-You do not need kit commands or task IDs. Missing checks, host task binding or
-independent review still need resolution; installed files do not prove live readiness.
-Installation does not launch another model, start discovery or edit application code.`;
-}
-
 export async function bootstrap(options, deps = {}) {
   const startedAt = new Date().toISOString();
   const io = deps.io ?? console;
   const runner = deps.runner ?? createRunner();
   const packageVersion = deps.packageVersion ?? getPackageVersion();
   const preset = options.preset ?? "governed";
-  const root = requireGitRoot(runner, path.resolve(options.target));
+  let step = 1;
+  const progress = (number, message) => { step = number; if (!options.dryRun) io.log(`[${number}/7] ${message}`); };
+  progress(1, "Checking Node and the target working copy...");
+  if (Number(process.versions.node.split(".")[0]) < 20) throw new Error("Node 20+ is required. Install a supported Node LTS version, then rerun this command.");
+  let root;
+  try { root = requireRepositoryRoot(runner, path.resolve(options.target)); }
+  catch (error) { io.log("[1/7] FAILED — Working copy unavailable. Open an existing project folder, then rerun the same install command. No installation files were written."); throw error; }
+  const repository = resolveRepository(runner, root);
   const gitInfo = { branch: getBranch(runner, root), commit: getCommit(runner, root) };
   const initialStatus = getStatus(runner, root);
   const detection = detectProfile(root, options.profile);
   detection.context = detectProjectContext(root);
-  const selectedAdapters = resolveAdapterIds(options);
+  let selectedAdapters = resolveAdapterIds(options);
   const metadataPath = path.join(root, ".ai-agent-kit/installation.json");
   if (hasSymlinkComponent(root, ".ai-agent-kit/installation.json")) throw new Error("Unsafe installation metadata path");
-  const priorSetup = fs.existsSync(metadataPath) ? JSON.parse(fs.readFileSync(metadataPath, "utf8")).setup_observation : null;
+  let priorInstallation = null;
+  if (fs.existsSync(metadataPath)) {
+    try { priorInstallation = JSON.parse(fs.readFileSync(metadataPath, "utf8")); if (!priorInstallation || typeof priorInstallation !== "object" || Array.isArray(priorInstallation)) throw new Error("Invalid metadata object"); }
+    catch { throw new Error(`Invalid .ai-agent-kit/installation.json. Restore this file from a known-good backup, then rerun installation. Existing files were preserved.`); }
+  }
+  if (priorInstallation && options.agents == null && !options.claudeOnly && !options.codexOnly) {
+    const previousAdapters = Object.entries(priorInstallation.adapters ?? {}).filter(([, enabled]) => enabled).map(([id]) => id);
+    if (previousAdapters.length) selectedAdapters = resolveAdapterIds({ agents: previousAdapters });
+  }
+  const priorSetup = priorInstallation?.setup_observation ?? null;
   const txId = deps.transactionId ?? transactionId(deps.now ?? new Date());
   const transaction = createTransaction(
     root,
@@ -261,11 +203,15 @@ export async function bootstrap(options, deps = {}) {
     gitInfo,
     { createDirectories: !options.dryRun }
   );
+  transaction.sourceControl = repository;
+  transaction.legacyBaselines = recoverLegacyBaselines(root, priorInstallation?.managedFiles ?? []);
+  transaction.priorManaged = new Map((priorInstallation?.managedFiles ?? []).map(entry => [entry.path, entry]));
   let finalToolStatus = { codegraph: "BLOCKED", cocoindex: "BLOCKED" };
 
   try {
     if (options.dryRun) {
-      const planned = installationFiles(selectedAdapters);
+      if (options.mendix) { const { planMendix } = await import("./mendix/setup.mjs"); io.log(JSON.stringify(planMendix({ ...options, target: root }), null, 2)); }
+      const planned = adaptFilesToRepository(installationFiles(selectedAdapters), repository);
       io.log(`AI Agent Kit Bootstrap: DRY RUN
 
 Repository: ${root}
@@ -277,17 +223,23 @@ Planned file operations:
 ${[...planned.keys()].map((file) => `- ${file}`).join("\n")}
 - Selected root instruction files use managed sections
 - AI_AGENT_TEAM_GUIDE.md
-- .gitignore managed section
+${repository.type === "git" ? "- .gitignore managed section" : "- Guidance mode; no Git-dependent hook activation"}
 
 No files were modified.
 No tools were installed.
 No indexes were built.
-No Git operations were performed.`);
+No source-control history or branches were changed.`);
       return { status: "dry-run", root, detection, transaction };
     }
 
-    const scaffoldFiles = installationFiles(selectedAdapters);
-    const ownershipPlan = createOwnershipPlan(scaffoldFiles, { selectedAdapters });
+    progress(2, `Preparing ${adapterLabels(selectedAdapters).join(", ")} configuration and checking optional integrations...`);
+    const optionalRunner = { run: (command, args, runOptions) => runner.run(command, args, { ...runOptions, timeout: Math.min(runOptions?.timeout ?? 5000, 5000) }) };
+    const toolStatus = { codegraph: checkCodeGraph(optionalRunner, root), cocoindex: checkCocoIndex(optionalRunner, root) };
+    const scaffoldFiles = adaptFilesToRepository(installationFiles(selectedAdapters), repository);
+    // Do not configure hosts to spawn executables that do not exist. A later
+    // reinstall discovers newly installed tools; user-supplied servers are merged.
+    filterOptionalIntegrations(scaffoldFiles, toolStatus);
+    const ownershipPlan = createOwnershipPlan(scaffoldFiles, { selectedAdapters }).filter(entry => repository.type === "git" || entry.path !== ".gitignore");
     for (const [rel, content] of scaffoldFiles) {
       if (["AGENTS.md", "CLAUDE.md", "GEMINI.md", "CONVENTIONS.md"].includes(rel)) continue;
       if (rel === ".ai/verification.json" && fs.existsSync(path.join(root, rel))) {
@@ -295,22 +247,31 @@ No Git operations were performed.`);
         transaction.filesPreserved.push(rel);
         continue;
       }
-      writeConfigFile(root, transaction, rel, content, { generatedOnly: true });
+      let incoming = content;
+      if (rel === ".ai/verification.json") {
+        try {
+          const detected = detectProjectPipeline(root, { allowUnpinnedDetection: true });
+          delete detected.runner; // active chat is the executor; no recursive worker.
+          incoming = `${JSON.stringify(detected, null, 2)}\n`;
+          transaction.pipelineDetection = { status: "DETECTED_NOT_PINNED", checks: detected.checks.map(check => check.id) };
+        } catch (error) { transaction.pipelineDetection = { status: "MANUAL_CONFIGURATION", reason: error.message }; }
+      }
+      writeConfigFile(root, transaction, rel, incoming, { generatedOnly: true });
     }
     for (const rel of ["AGENTS.md", "CLAUDE.md", "GEMINI.md", "CONVENTIONS.md"]) {
       if (scaffoldFiles.has(rel)) {
         writeConfigFile(root, transaction, rel, managedSection(scaffoldFiles.get(rel)), { mode: "managed-section" });
       }
     }
-    writeConfigFile(root, transaction, ".gitignore", gitignoreSection(), { mode: "managed-section" });
+    if (repository.type === "git") writeConfigFile(root, transaction, ".gitignore", gitignoreSection(), { mode: "managed-section" });
+    progress(3, "Installing skills, rules and the version-bound agent runtime...");
     syncSkills(root, transaction, options.dryRun, selectedAdapters);
 
     writeConfigFile(root, transaction, ".ai-agent-kit/project.yaml", renderProjectYaml({ detection }));
 
-    let toolStatus = {
-      codegraph: checkCodeGraph(runner, root),
-      cocoindex: checkCocoIndex(runner, root)
-    };
+    progress(4, "Checking optional repository search tools (native search is available as fallback)...");
+    io.log(`      CodeGraph: ${toolStatus.codegraph.status}`);
+    io.log(`      CocoIndex: ${toolStatus.cocoindex.status}`);
     transaction.toolInstallationResults.push(`CodeGraph initial: ${toolStatus.codegraph.status}`);
     transaction.toolInstallationResults.push(`CocoIndex initial: ${toolStatus.cocoindex.status}`);
     transaction.toolInstallationResults.push("Bootstrap never installs global tools. Use tools plan and tools install --apply.");
@@ -333,16 +294,21 @@ No Git operations were performed.`);
     }));
     writeConfigFile(root, transaction, ".ai-agent-kit/output/jira-update.md", renderJiraTemplate({ result: resultForTemplates }));
 
+    progress(5, "Checking installed hook commands and offline runtime resolution...");
+    transaction.hookPreflight = probeInstalledHooks(root, selectedAdapters, repository);
+    if (transaction.hookPreflight.status === "FAILED") throw new Error(`Installed hook preflight failed: ${transaction.hookPreflight.checks.filter(check => check.status === "FAILED").map(check => `${check.label}: ${check.detail}`).join("; ")}`);
     const managedFiles = finalizeOwnership(root, ownershipPlan, packageVersion).map((entry) => {
       const baseSnapshot = `.ai-agent-kit/baselines/${packageVersion}/${entry.path}`;
-      const content = ownedContent(root, entry);
+      const content = transaction.incomingContents.get(entry.path) ?? ownedContent(root, entry);
       writeConfigFile(root, transaction, baseSnapshot, content);
-      return { ...entry, baseSnapshot, baseSha256: crypto.createHash("sha256").update(content, "utf8").digest("hex") };
+      return { ...entry, baseKind: "upstream", installedSha256: crypto.createHash("sha256").update(content, "utf8").digest("hex"), baseSnapshot, baseSha256: crypto.createHash("sha256").update(content, "utf8").digest("hex") };
     });
     const installation = {
       package: "@hunpeolabs/ai-agent-kit",
       version: packageVersion,
       contractVersion: 3,
+      sourceControl: repository,
+      runtimeMode: repository.type === "git" ? "governed" : "guidance",
       preset,
       repositoryRoot: root,
       repositoryCommit: gitInfo.commit,
@@ -361,6 +327,7 @@ No Git operations were performed.`);
       throw new Error("Injected bootstrap failure after write");
     }
 
+    progress(6, "Validating the installation, preserved files and verification setup...");
     const finalStatus = getStatus(runner, root);
     const validationErrors = validateNoApplicationChanges(root, initialStatus, finalStatus, transaction, detection);
     if (transaction.conflicts.length) validationErrors.push(...transaction.conflicts);
@@ -374,31 +341,30 @@ No Git operations were performed.`);
 
     const diff = getManagedDiff(runner, root);
     const alreadyCurrent = transaction.filesCreated.length === 0 && transaction.filesUpdated.length === 0;
-    io.log(renderSummary({
-      alreadyCurrent,
-      root,
-      packageVersion,
-      preset,
-      selectedAdapters,
-      detection,
-      transaction,
-      toolStatus: finalToolStatus,
-      validationPassed: true
-    }));
+    const readiness = inspectReadiness(root);
+    progress(7, "Saving the installation report and next steps...");
+    if (options.mendix) {
+      const { setupMendix } = await import("./mendix/setup.mjs");
+      transaction.mendix = await setupMendix({ ...options, target: root, adapters: selectedAdapters }, { ...deps.mendix, io });
+    }
+    const summary = setupSummary({ root, transaction, selectedAdapters, packageVersion, toolStatus: finalToolStatus, readiness });
+    writeTransactionReport(transaction);
+    io.log(summary);
     if (options.verbose && diff.stdout.trim()) {
       io.log("\nLocal Git diff:\n");
       io.log(diff.stdout);
     }
-    const readiness = inspectReadiness(root);
-    io.log(`\nVerification readiness: ${readiness.status}\n${readiness.blockers.join("\n")}`);
-    io.log(`\n${promptNextSteps()}`);
-    if (options.verbose) io.log(`\n${reviewCommands()}`);
+
+    if (options.verbose && repository.type === "git") io.log(`\n${reviewCommands()}`);
     return { status: alreadyCurrent ? "already-current" : "success", root, detection, transaction, toolStatus: finalToolStatus };
   } catch (error) {
     if (!options.dryRun) {
+      transaction.failure = { step, message: error.message };
       rollback(root, transaction);
+      saveMergeConflicts(root, transaction);
       writeTransactionReport(transaction);
     }
+    io.log(`[${step}/7] FAILED — ${error.message}\nInstallation file changes rolled back. Keep the existing kit; do not delete it. Ask your agent to resolve the saved conflict evidence and retry the upgrade.${transaction.resolutionFile ? `\nResolution file: ${transaction.resolutionFile}` : ""}\nReport: ${path.join(transaction.txRoot, "report.json")}`);
     throw error;
   }
 }

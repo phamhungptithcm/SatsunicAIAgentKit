@@ -1,0 +1,10 @@
+✔ CI preserves canonical obligations and accepts only unconditional required release extensions (32.170167ms)
+✔ CI requires v2 handoff checks independently of the unchanged baseline command (33.884875ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 174.68

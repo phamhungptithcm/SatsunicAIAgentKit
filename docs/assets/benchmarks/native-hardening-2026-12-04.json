@@ -1,0 +1,133 @@
+{
+  "scope": "Native macOS CLI dispatch with full default hook configuration and loopback scripted providers; not model quality, billing or Windows/Linux/Desktop qualification",
+  "results": [
+    {
+      "host": "claude",
+      "mode": "guards",
+      "version": "2.1.81 (Claude Code)",
+      "status": "PASSED",
+      "requests": 3,
+      "turns": 1,
+      "completed": 1,
+      "stop_statuses": [
+        "PASSED"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 7089,
+      "failure": null,
+      "provider": "LOOPBACK_SCRIPTED_NO_BILLING",
+      "hook_configuration": "FULL_DEFAULT",
+      "model_behavior": "NOT_EVALUATED"
+    },
+    {
+      "host": "codex",
+      "mode": "pass",
+      "version": "codex-cli 0.155.0",
+      "status": "PASSED",
+      "requests": 1,
+      "turns": 1,
+      "completed": 1,
+      "stop_statuses": [
+        "PASSED"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 21908,
+      "failure": null,
+      "provider": "LOOPBACK_SCRIPTED_NO_BILLING",
+      "hook_configuration": "FULL_DEFAULT",
+      "model_behavior": "NOT_EVALUATED"
+    },
+    {
+      "host": "codex",
+      "mode": "help",
+      "version": "codex-cli 0.155.0",
+      "status": "PASSED",
+      "requests": 1,
+      "turns": 0,
+      "completed": 0,
+      "stop_statuses": [
+        "NO_TASK"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 11893,
+      "failure": null,
+      "provider": "LOOPBACK_SCRIPTED_NO_BILLING",
+      "hook_configuration": "FULL_DEFAULT",
+      "model_behavior": "NOT_EVALUATED"
+    },
+    {
+      "host": "claude",
+      "mode": "review",
+      "version": "2.1.81 (Claude Code)",
+      "status": "PASSED",
+      "requests": 1,
+      "turns": 1,
+      "completed": 0,
+      "stop_statuses": [
+        "BLOCKED"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 7096,
+      "failure": null,
+      "provider": "LOOPBACK_SCRIPTED_NO_BILLING",
+      "hook_configuration": "FULL_DEFAULT",
+      "model_behavior": "NOT_EVALUATED"
+    },
+    {
+      "host": "claude",
+      "mode": "fail",
+      "version": "2.1.81 (Claude Code)",
+      "status": "PASSED",
+      "requests": 2,
+      "turns": 1,
+      "completed": 0,
+      "stop_statuses": [
+        "BLOCKED",
+        "BLOCKED"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 8354,
+      "failure": null,
+      "provider": "LOOPBACK_SCRIPTED_NO_BILLING",
+      "hook_configuration": "FULL_DEFAULT",
+      "model_behavior": "NOT_EVALUATED"
+    },
+    {
+      "host": "codex",
+      "mode": "guards",
+      "version": "codex-cli 0.155.0",
+      "status": "PASSED",
+      "requests": 3,
+      "turns": 1,
+      "completed": 1,
+      "stop_statuses": [
+        "PASSED"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 17612,
+      "failure": null,
+      "provider": "LOOPBACK_SCRIPTED_NO_BILLING",
+      "hook_configuration": "FULL_DEFAULT",
+      "model_behavior": "NOT_EVALUATED"
+    },
+    {
+      "host": "codex",
+      "mode": "fail",
+      "version": "codex-cli 0.155.0",
+      "status": "PASSED",
+      "requests": 2,
+      "turns": 1,
+      "completed": 0,
+      "stop_statuses": [
+        "BLOCKED",
+        "BLOCKED"
+      ],
+      "exit_code": 0,
+      "elapsed_ms": 18361,
+      "failure": null,
+      "provider": "LOOPBACK_SCRIPTED_NO_BILLING",
+      "hook_configuration": "FULL_DEFAULT",
+      "model_behavior": "NOT_EVALUATED"
+    }
+  ]
+}

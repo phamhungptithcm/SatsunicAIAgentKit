@@ -1,8 +1,9 @@
+import { findNonGitWorkingCopy } from "./repository.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { ADAPTERS, ADAPTER_IDS, adapterOwnsPath } from "./adapters.mjs";
 import { verifyContract } from "./contract.mjs";
-import { getManagedDiff, getStatus, requireGitRoot } from "./git.mjs";
+import { getManagedDiff, getStatus, requireRepositoryRoot } from "./repository.mjs";
 import { hasSymlinkComponent, isApprovedConfigPath } from "./paths.mjs";
 import { verifyOwnership } from "./ownership.mjs";
 import { createRunner } from "./runner.mjs";
@@ -29,6 +30,7 @@ export function inspectReadiness(root) {
   const checks = (policy?.checks ?? []).map(check => ({ id: check.id, command: check.command, args: check.args, required: check.required, tool_available: Boolean(executableIdentity(check.command, root)), declared_version: check.tool_version }));
   for (const check of checks) if (check.required && !check.tool_available) blockers.push(`Required executable unavailable: ${check.command}`);
   if (context.project_state === "unknown") blockers.push("Target context is unknown; inspect evidence and resolve the actual target.");
+  if (findNonGitWorkingCopy(root)) return { status: "GUIDANCE_READY", project_state: context.project_state, checks, blockers, next_action: "Use the installed skills and rules in the agent chat; run project checks with host tools. Git-backed task verification is unavailable.", read_only: true };
   return { status: blockers.length ? "CONFIGURATION_REQUIRED" : "CONFIGURED_NOT_VERIFIED", project_state: context.project_state, evidence: context.evidence, build_test_scripts: scripts, checks, blockers,
     host: process.env.CODEX_THREAD_ID ? "codex-active-host" : process.env.CLAUDE_CODE ? "claude-active-host" : "unknown",
     capabilities: { worker: policy?.runner ? { command: policy.runner.command, executable_available: Boolean(executableIdentity(policy.runner.command, root)), model_session: "NOT_TESTED" } : null, browser: { configured: (policy?.checks ?? []).some(check => /playwright|browser|visual/.test(check.id)), execution: "NOT_TESTED" }, independent_review: policy?.review_required ? "REQUIRED_VALIDATE_TRUST_AT_HANDOFF" : "PROJECT_POLICY" },
@@ -131,7 +133,7 @@ function ownershipConflicts(ownership) {
 
 export function inspectInstallation(options, deps = {}) {
   const runner = deps.runner ?? createRunner();
-  const root = requireGitRoot(runner, path.resolve(options.target));
+  const root = requireRepositoryRoot(runner, path.resolve(options.target));
   const installation = readInstallation(root);
   const ownership = verifyOwnership(root, installation?.managedFiles ?? []);
   const contract = installation
@@ -144,8 +146,8 @@ export function inspectInstallation(options, deps = {}) {
   const repositoryIntelligence = intelligenceStatus(codegraph, cocoindex);
   const installedAdapters = Object.values(adapters).filter((state) => state !== "NOT_INSTALLED");
   const adaptersReady = installedAdapters.length > 0 && installedAdapters.every((state) => state === "READY");
-  const governedImplementation = core === "CORE_READY" && adaptersReady && repositoryIntelligence === "READY"
-    ? "READY"
+  const governedImplementation = findNonGitWorkingCopy(root) ? "UNAVAILABLE_SOURCE_CONTROL" : core === "CORE_READY" && adaptersReady
+    ? (repositoryIntelligence === "READY" ? "READY" : "DEGRADED")
     : "BLOCKED";
 
   return {
@@ -174,7 +176,7 @@ export function inspectInstallation(options, deps = {}) {
 // Runtime history, policy, approvals, baselines and backups remain available for recovery.
 export function uninstallInstallation(options, deps = {}) {
   const runner = deps.runner ?? createRunner();
-  const root = requireGitRoot(runner, path.resolve(options.target));
+  const root = requireRepositoryRoot(runner, path.resolve(options.target));
   if (hasSymlinkComponent(root, ".ai-agent-kit/transactions")) throw new Error("Unsafe lifecycle directory");
   const installation = readInstallation(root);
   if (!installation?.managedFiles?.length) throw new Error("Uninstall requires an ownership manifest; inspect/update legacy installation first.");
@@ -230,7 +232,7 @@ export function uninstallInstallation(options, deps = {}) {
 }
 
 export function recoverInstallation(options, deps = {}) {
-  const root = requireGitRoot(deps.runner ?? createRunner(), path.resolve(options.target));
+  const root = requireRepositoryRoot(deps.runner ?? createRunner(), path.resolve(options.target));
   if (!/^uninstall-[a-f0-9-]+$/.test(options.transaction ?? "")) throw new Error("Invalid uninstall transaction");
   const relative = `.ai-agent-kit/transactions/${options.transaction}`;
   if (hasSymlinkComponent(root, relative)) throw new Error("Unsafe transaction directory");
@@ -306,7 +308,7 @@ export function renderDoctor(status) {
 
 Diagnosis:
 - Installation and operational readiness are reported separately.
-- CORE_READY does not permit governed implementation while Repository Intelligence is not READY.
+- Optional indexes may be DEGRADED; use native source evidence. Task authorization and required verification remain separate gates.
 - Doctor is read-only and did not modify repository files.
 
 Next actions:
@@ -315,7 +317,18 @@ ${actions.map((action) => `- ${action}`).join("\n")}${missing}${drifted}`;
 
 export function renderManagedDiff(options, deps = {}) {
   const runner = deps.runner ?? createRunner();
-  const root = requireGitRoot(runner, path.resolve(options.target));
+  const root = requireRepositoryRoot(runner, path.resolve(options.target));
+  if (findNonGitWorkingCopy(root)) {
+    const installation = readInstallation(root);
+    const ownership = verifyOwnership(root, installation?.managedFiles ?? []);
+    return `AI Agent Kit Managed Files
+
+Repository: ${root}
+Comparison: installed kit file baselines. Native SVN changes are available through scm inspect.
+${ownership.entries.filter(entry => entry.state !== "UNCHANGED").map(entry => `- ${entry.state}: ${entry.path}`).join("\n") || "No managed file changes detected."}
+
+No files were modified.`;
+  }
   const managedStatus = [...getStatus(runner, root)]
     .filter(([relPath]) => isApprovedConfigPath(relPath))
     .map(([relPath, state]) => `${state} ${relPath}`);
@@ -337,7 +350,7 @@ No files were modified.`;
 
 export function renderUpdatePreview(options, deps = {}) {
   const runner = deps.runner ?? createRunner();
-  const root = requireGitRoot(runner, path.resolve(options.target));
+  const root = requireRepositoryRoot(runner, path.resolve(options.target));
   const installation = readInstallation(root);
   if (!installation) {
     throw new Error("AI Agent Kit is not installed in this repository. Run bootstrap --dry-run first.");
@@ -367,7 +380,7 @@ No Git operations were performed.`;
 
 export function renderUninstallPreview(options, deps = {}) {
   const runner = deps.runner ?? createRunner();
-  const root = requireGitRoot(runner, path.resolve(options.target));
+  const root = requireRepositoryRoot(runner, path.resolve(options.target));
   const installation = readInstallation(root);
   if (!installation) {
     throw new Error("AI Agent Kit is not installed in this repository.");

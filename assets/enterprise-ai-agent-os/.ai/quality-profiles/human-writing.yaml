@@ -10,6 +10,7 @@ description:
   voice without relying on detector claims or mechanical style quotas.
 
 applies_when:
+  - "an agent prepares a plan, update, explanation, report, final response, or written deliverable"
   - "a user asks to humanize prose or make it sound less robotic, AI-generated, or ChatGPT-like"
   - "a LinkedIn post, blog draft, email, personal note, or marketing draft is rewritten for a more authentic voice"
   - "a supplied writing sample is used to mirror observable style"
@@ -20,7 +21,7 @@ compose_with:
   - ".ai/rules/human-writing-integrity.md"
 
 required_inputs:
-  - "source text"
+  - "draft text and its supporting task evidence"
   - "audience and channel when known"
   - "explicit tone, length, formality, and voice constraints when supplied"
   - "representative writing samples only when voice mirroring is requested"
@@ -48,6 +49,9 @@ required_review:
     - "sentence and paragraph rhythm varies naturally rather than satisfying a quota"
     - "purposeful imperfections remain when polishing would erase the writer's voice"
   language_and_structure:
+    - "agent outputs use English unless another language is explicitly requested"
+    - "the main point precedes detail, paragraphs connect, and necessary jargon is explained"
+    - "plans distinguish proposed work from completed work and define observable checks"
     - "inflated, generic, or performative language is removed where it adds no meaning"
     - "repeated contrast, tricolon, rhetorical-question, symmetry, reveal, and summary structures are reviewed"
     - "punctuation is chosen for meaning and conspicuous em-dash dependence is removed"
@@ -63,7 +67,8 @@ required_review:
     - "required redaction does not silently change meaning"
   output:
     - "the requested format and approximate length are preserved unless change was requested"
-    - "no unrequested emojis, hashtags, headings, engagement bait, or calls to action are added"
+    - "headings help readers navigate longer reports; brief replies have no forced sections"
+    - "no unrequested emojis, hashtags, or engagement bait are added"
     - "the direct rewrite is returned unless rationale or alternatives were requested"
 
 preferred_checks:

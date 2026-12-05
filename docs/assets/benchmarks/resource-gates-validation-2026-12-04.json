@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-04",
+  "status": "PASSED",
+  "scope": "Local consumer-project kit runtime gate, package installation and host-hook harness; not repository CI/CD implementation.",
+  "source_checkout": "/private/tmp/ai-agent-kit-npm-update-20261204",
+  "base_commit": "362343eca94189fc3de281fb289be88649df3e04",
+  "worktree": "dirty cumulative WIP; includes unrelated changes; file hashes identify the resource implementation",
+  "published": false,
+  "checks": {
+    "full_tests": {
+      "status": "PASSED",
+      "log": "resource-gates-full-tests-2026-12-04.log",
+      "sha256": "214ab9fe9533c67eb0459637d732895ae4ec1c00fa2beb53cf21d7517a09b0d1",
+      "tests": 570,
+      "scope_note": "570 tests passed before removing the out-of-scope CI-policy extension and its test. Targeted runtime/supervisor checks were rerun after that removal; no CI-policy change remains."
+    },
+    "targeted_runtime_tests": {
+      "status": "PASSED",
+      "log": "resource-gates-targeted-runtime-tests-2026-12-04.log",
+      "sha256": "b1180c903e6a65526421882fda506125bf1fddd8ef90b68c9086a71aeda5cbc7",
+      "tests": 22
+    },
+    "supervisor_retry": {
+      "status": "PASSED",
+      "log": "resource-gates-supervisor-retry-2026-12-04.log",
+      "sha256": "f293285eb896e29d392d2d9e076bd80f47dd8c7f350e9cb9acbcac639e212c3a"
+    },
+    "combined_rerun": {
+      "status": "FAILED_WITH_FOCUSED_RETRY_PASS",
+      "log": "resource-gates-combined-rerun-2026-12-04.log",
+      "sha256": "357ebbb2e1315d9d5c313f8e3d5ca3e67b3d35c35a1317d7bb932cb33bf8f9c0"
+    },
+    "static": {
+      "status": "PASSED",
+      "log": "resource-gates-static-2026-12-04.log",
+      "sha256": "22687f02bc789af1be1bd5086ce9e1fb3c1304e5cba722698707896941684b74"
+    },
+    "build": {
+      "status": "PASSED",
+      "log": "resource-gates-build-2026-12-04.log",
+      "sha256": "993ed03f6a69c4567cddb0fa2f7e0d90bad3c6c857c12df4184e3a49bb4241d9"
+    },
+    "packed_install": {
+      "status": "PASSED",
+      "log": "resource-gates-packed-install-2026-12-04.log",
+      "sha256": "6e24de168106c3ca8d1fe29aecc310188f74022dba6e173172a3a9e8670d1c8c"
+    },
+    "inventory": {
+      "status": "PASSED",
+      "log": "resource-gates-inventory-2026-12-04.log",
+      "sha256": "4573cbbaa48d1effa87d1bae86250ab5422abd693531f20802d51aa3f00c1d37"
+    },
+    "adapter_conformance": {
+      "status": "PASSED",
+      "log": "resource-gates-adapter-conformance-2026-12-04.log",
+      "sha256": "ca11180e4e221dddd240a4e724bfd311201f67d2a9d6718fe60002d23c913361"
+    },
+    "first_install_regression": {
+      "status": "PASSED",
+      "log": "resource-gates-first-install-regression-2026-12-04.log",
+      "sha256": "bca8179402a767b968d1e4c351046babe68d822f9a3242bbeeb9f5e835c8394e"
+    }
+  },
+  "packed_payload": {
+    "status": "PASSED",
+    "archive_sha256": "fd3bff92ecf225559ecb52ad9f95c4d1ffc51df222b5afd9d4102842c8e90f72",
+    "resource_module_sha256": "abf0f8df4d32bd7b56f41ff23121a637b93f9b913f03ecac9e62d3ed3167f3df",
+    "guide_bytes": 9609,
+    "starter_resource_gate_version": 1
+  },
+  "implementation_sha256": {
+    "src/resource-gates.mjs": "abf0f8df4d32bd7b56f41ff23121a637b93f9b913f03ecac9e62d3ed3167f3df",
+    "src/verification.mjs": "63163b6138d5941a0ae32cfc7b1a2761d6da396b40bab1729c1d8374cb2634a2",
+    "src/verification-selection.mjs": "355ff8e47a31928545c6b98556e4022d5c2f5077774eeb0f14d0b27d909b4878",
+    "src/pipeline-policy.mjs": "cf964d6ad4360ae856e634cd511dadabbfa1e40002ff5216d794c1c9185e2173",
+    "src/pulse-scanner.mjs": "d00fa7602ce3f299e33626eaa7f41d128bafcc4e680b67a70efff76c750bc9b9",
+    "src/operator-view.mjs": "537b5c35178fc34137c58977de33c81e21751c91352204dc6b6712665dd63664",
+    "src/task-report.mjs": "e95ee8f481f557a719a175c003cfcc228cdd6866978cad276581ac4018895f6f",
+    "test/resource-gates.test.mjs": "b95173bf6d59e850195c152d9c6fc777fb7a80cb183186d4d28189ae0612338e",
+    "assets/enterprise-ai-agent-os/.ai/guides/resource-checks.md": "0b146b4e0d60f426ebf60ed43d913e7b425556e5e622ed2dab84ea21abe4b3c1",
+    "assets/enterprise-ai-agent-os/.ai/verification.json": "669da0112cd232e712a87c2d82b2892d0d774bb2dbd580fe1735a83a9eaeca8e"
+  },
+  "scenario_matrix": [
+    {
+      "id": "profile_contracts",
+      "status": "PASSED",
+      "evidence": "All nine profiles validate required metrics and scenario categories; mismatched observations fail."
+    },
+    {
+      "id": "real_execution",
+      "status": "PASSED",
+      "evidence": "A pinned subprocess produces candidate-bound receipts; changing source invalidates proof."
+    },
+    {
+      "id": "missing_coverage",
+      "status": "PASSED",
+      "evidence": "Ordinary green checks and release-only checks cannot satisfy missing handoff resource obligations."
+    },
+    {
+      "id": "measurement_integrity",
+      "status": "PASSED",
+      "evidence": "Forged PASS, malformed output, missing executable, bad units, missing samples, invalid baselines and failed budgets cannot complete."
+    },
+    {
+      "id": "selection_integrity",
+      "status": "PASSED",
+      "evidence": "Narrow triggers cannot erase required profiles; pinned scope cannot remove known DB risks."
+    },
+    {
+      "id": "resource_cleanup",
+      "status": "PASSED",
+      "evidence": "Controlled lifecycle probe retains ownership in the broken version and releases it in the fixed version across five scenarios."
+    },
+    {
+      "id": "fresh_install",
+      "status": "PASSED",
+      "evidence": "Unborn Git repositories retain staged and untracked impact without requiring a dummy first commit."
+    },
+    {
+      "id": "host_completion",
+      "status": "PASSED",
+      "evidence": "Supervisor and Stop reject unverified done claims, missing session/task binding and forged skip tokens."
+    },
+    {
+      "id": "operator_report",
+      "status": "PASSED",
+      "evidence": "Missing profile coverage produces setup guidance before independent review; reports retain observed/expected values and receipt paths."
+    },
+    {
+      "id": "legacy_policy",
+      "status": "PASSED",
+      "evidence": "Existing pinned policies remain unchanged and explicitly LEGACY_UNENFORCED pending reviewed migration."
+    },
+    {
+      "id": "docs_selection",
+      "status": "PASSED",
+      "evidence": "Known documentation-only changes avoid irrelevant production resource probes."
+    }
+  ],
+  "initial_findings": [
+    {
+      "issue": "Valid unborn repository was classified unavailable and could spuriously require all profiles.",
+      "resolution": "Fixed Git evidence and staged/unstaged impact handling; fresh-install regression passes."
+    },
+    {
+      "issue": "Initial full run had a duplicate harness mapping failure.",
+      "resolution": "Current matrix contains one resource mapping; inventory and full rerun pass."
+    }
+  ],
+  "rerun_note": "Combined 35-test rerun had 34 passes and one supervisor subprocess timeout at its existing 90-second limit. The unchanged case passed in isolation; no timeout was raised. Resource-only suite passed separately. Timing sensitivity is retained in the evidence.",
+  "limits": [
+    "No production application performance or actual database load/leak claim.",
+    "Controlled ownership probe is not a real database pool.",
+    "Adapter conformance and hook subprocess tests do not prove every host/model follows prose guidance.",
+    "Legacy policies do not gain enforcement until reviewed migration.",
+    "Project instrumentation, workloads and budgets still need independent review.",
+    "Code coverage percentage was not measured."
+  ]
+}

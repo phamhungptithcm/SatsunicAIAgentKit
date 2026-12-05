@@ -1,203 +1,89 @@
 name: Validate and publish npm package
 
+# Sole automatic main-push owner. Tags/releases do not start another workflow.
+# Recover an interrupted release with "Re-run failed jobs" in its original run.
 on:
-  pull_request:
-    branches:
-      - main
-  merge_group:
-    types:
-      - checks_requested
   push:
-    branches:
-      - main
-  workflow_dispatch:
-    inputs:
-      publish:
-        description: Publish the current package version to npm
-        required: true
-        default: false
-        type: boolean
+    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
-  validate:
-    name: Validate on Node.js ${{ matrix.node-version }}
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        node-version:
-          - 20
-          - 22
-          - 24
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v6
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version: ${{ matrix.node-version }}
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Preserve baseline verification commands
-        if: github.event_name == 'pull_request' && matrix.node-version == 24
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          git fetch --no-tags --depth=1 origin "$BASE_SHA"
-          git show "$BASE_SHA:package.json" > "$RUNNER_TEMP/baseline-package.json"
-          node --input-type=module -e 'import fs from "node:fs"; const base=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+"/baseline-package.json")); const candidate=JSON.parse(fs.readFileSync("package.json")); for (const [key,value] of Object.entries(base.scripts)) { if (candidate.scripts[key] !== value) throw new Error("Baseline verification script changed: "+key); }'
-
-      - name: Run package checks
-        run: node scripts/ci-verification.mjs
-
-      - name: Verify package contents
-        run: npm run release:dry-run
-
-  cross-platform-smoke:
-    name: Smoke on ${{ matrix.os }} / Node ${{ matrix.node-version }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        node-version: [20, 22, 24]
-        os:
-          - macos-latest
-          # Node 20 bundles node-gyp 10, which cannot discover VS 2026.
-          # Keep native builds on the supported VS 2022 toolchain.
-          - windows-2022
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v6
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version: ${{ matrix.node-version }}
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Run tests and packed npx smoke test
-        run: npm test && npm run build && npm run smoke:packed
-
-      - name: Exercise transactional team control-plane recovery
-        run: node --test test/team-control-hardening.test.mjs test/v150-team-control-plane.test.mjs
-
-  release-references:
-    name: Release reference workloads
-    # The locked Playwright 1.58.2 browser supports Ubuntu 24.04, not 26.04.
+  intent:
+    name: Decide release intent before expensive checks
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 5
+    outputs:
+      publish: ${{ steps.intent.outputs.publish }}
+      tier: ${{ steps.intent.outputs.tier }}
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 24
-          cache: npm
-      - run: npm ci
-      - name: Prepare release reference environment
-        uses: ./.github/actions/setup-release-references
-      - name: Execute browser, database and security workloads
-        run: npm run check:release
-      - name: Upload reference evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: release-reference-evidence
-          path: .ai-agent-kit/reference/
-          include-hidden-files: true
+          package-manager-cache: false
+      - id: intent
+        run: node scripts/ci/release-intent.mjs
 
-  offline-evidence-regression:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 20
-          cache: npm
-      - run: npm ci
-      - run: npm run eval:gate
-      - run: npm run eval:routing
-      - run: npm run evidence:verify
-      - run: node --test test/v070-evidence.test.mjs
-
-  package:
-    name: Prepare tested npm artifact
-    needs: [validate, cross-platform-smoke, release-references]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - name: Build and freeze once
-        run: node scripts/freeze-release-candidate.mjs
-      - name: Verify reproducible source and archive identity
-        run: |
-          node --input-type=module -e 'import { assertFrozenArchive } from "./scripts/harness/frozen-archive.mjs"; console.log(assertFrozenArchive(process.cwd()))'
-          node scripts/publish-package.mjs --check
-      - name: Test installation from this exact archive
-        run: node scripts/publish-package.mjs --smoke
-      - uses: actions/upload-artifact@v4
-        with:
-          name: npm-release-candidate
-          path: |
-            .ai-agent-kit/release-candidate/package.tgz
-            .ai-agent-kit/release-candidate/manifest.json
-          include-hidden-files: true
-          if-no-files-found: error
+  verify:
+    needs: [intent]
+    concurrency:
+      group: main-verify-${{ needs.intent.outputs.publish == 'true' && github.run_id || 'unreleased' }}
+      cancel-in-progress: ${{ needs.intent.outputs.publish != 'true' }}
+    uses: ./.github/workflows/verify.yml
+    with:
+      tier: ${{ needs.intent.outputs.tier }}
+      base-sha: ${{ github.event.before }}
 
   required-suite:
     name: required-suite
-    needs: [validate, cross-platform-smoke, release-references, offline-evidence-regression, package]
+    needs: [intent, verify]
     if: always()
     runs-on: ubuntu-24.04
+    timeout-minutes: 2
     steps:
-      - name: Require every validation and artifact job to pass
+      - name: Require main verification and release planning
         env:
           JOB_RESULTS: ${{ toJSON(needs) }}
+          PASSED: ${{ needs.verify.outputs.passed }}
         run: |
-          node -e 'const jobs=JSON.parse(process.env.JOB_RESULTS); for(const [name,job] of Object.entries(jobs)) if(job.result!=="success") throw Error(name+" did not pass: "+job.result); console.log("All package validation and artifact checks passed.")'
+          node -e 'const jobs=JSON.parse(process.env.JOB_RESULTS); for(const job of Object.values(jobs)) if(job.result!=="success") throw Error("Main verification failed"); if(process.env.PASSED!=="true") throw Error("Verification gate did not pass")'
 
   publish:
     name: Publish verified artifact
-    needs: [required-suite, package]
+    needs: [intent, verify, required-suite]
     if: >-
       github.ref == 'refs/heads/main' &&
-      (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish))
+      github.event_name == 'push' &&
+      needs.intent.outputs.publish == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     concurrency:
       group: npm-publish
       cancel-in-progress: false
+      queue: max
     permissions:
       contents: write
       id-token: write
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org/
           package-manager-cache: false
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: npm-release-candidate
+          artifact-ids: ${{ needs.verify.outputs.artifact-id }}
+          merge-multiple: true
           path: .ai-agent-kit/release-candidate
-      - name: Publish new version or recognize completed upload
+      - name: Publish new version or recognize the identical upload
         id: npm
         run: node scripts/publish-package.mjs --publish
       - name: Read back registry bytes and check installed CLI
@@ -210,8 +96,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       - name: Upload publication receipt
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: npm-publication-receipt
+          name: npm-publication-receipt-${{ github.run_attempt }}
           path: .ai-agent-kit/release-candidate/*.json
           include-hidden-files: true
+          retention-days: 90

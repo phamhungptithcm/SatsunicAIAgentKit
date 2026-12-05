@@ -247,14 +247,16 @@ test("decision policy rejects substring approvers and Slack rejects wrong worksp
   writeDeliveryJson(root, ".ai-agent-kit/decision.json", packet);
   const request = requestDecision({ target: root, id, file: ".ai-agent-kit/decision.json" });
   const options = { target: root, id, requestId: "scope", apply: true };
-  let sends = 0; const ts = String(Date.now()/1000); const replyTs = String((Date.now()+1)/1000);
+  // Slack timestamps retain a fractional part even at an exact second.
+  let sends = 0; const ts = (Date.now()/1000).toFixed(6); const replyTs = ((Date.now()+1)/1000).toFixed(6);
   const fake = { authenticate: async () => ({ team_id: "TWRONG" }), send: async () => { sends++; return { channel: "CCHANNEL", ts }; }, replies: async () => ({ messages: [] }) };
   assert.equal((await exchangeSlackDecision(options, fake)).status, "WAITING"); assert.equal(sends, 0);
   fake.authenticate = async () => ({ team_id: "TTEAM" });
   fake.replies = async () => ({ messages: [{ user: "UAPPROVER", thread_ts: ts, ts: "1.000001", text: `DECIDE ${request.nonce} keep` }] });
   assert.equal((await exchangeSlackDecision(options, fake)).status, "WAITING");
   fake.replies = async () => ({ messages: [{ user: "UAPPROVER", thread_ts: ts, ts: replyTs, text: `DECIDE ${request.nonce} keep` }] });
-  assert.equal((await exchangeSlackDecision(options, fake)).status, "RESOLVED");
+  const accepted = await exchangeSlackDecision(options, fake);
+  assert.equal(accepted.status, "RESOLVED", JSON.stringify(accepted));
   assert.equal((await exchangeSlackDecision(options, fake)).status, "RESOLVED"); assert.equal(sends, 1);
   fs.writeFileSync(path.join(root, "unrelated.md"), "Independent edit");
   assert.equal((await exchangeSlackDecision(options, fake)).status, "RESOLVED");

@@ -1,0 +1,10 @@
+
+> @hunpeolabs/ai-agent-kit@2.1.0 lint
+> node scripts/lint.mjs
+
+lint passed (209 files)
+
+> @hunpeolabs/ai-agent-kit@2.1.0 typecheck
+> node scripts/typecheck.mjs
+
+syntax validation passed (195 files)

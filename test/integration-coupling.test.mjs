@@ -24,7 +24,7 @@ import { withTeamControlStore } from "../src/team-control-store.mjs";
 import { resolveRepositoryIdentity } from "../src/memory-contract.mjs";
 
 const HOST_CAPABILITIES = { bridge_kind: "HOST_NATIVE", native_spawn: true, parallel_dispatch: true, cancellation: true, structured_result: true, max_concurrency: 3 };
-const CORE_FILES = ["instruction-precedence.md", "mission.md", "engineering-principles.md", "required-workflow.md", "risk-model.md", "quality-gates.md", "output-contract.md", "memory-policy.md"];
+const CORE_FILES = ["instruction-precedence.md", "mission.md", "engineering-principles.md", "required-workflow.md", "product-delivery.md", "risk-model.md", "quality-gates.md", "output-contract.md", "memory-policy.md"];
 
 function git(root, ...args) { return execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim(); }
 
@@ -79,6 +79,8 @@ function teamResult(root, id, assignment) {
 test("skill routing and compiled context are bound into team dispatch provenance", async () => {
   const root = repository("routing");
   for (const file of CORE_FILES) { const target = path.join(root, ".ai", "core", file); fs.mkdirSync(path.dirname(target), { recursive: true }); fs.writeFileSync(target, `${file}\n`); }
+  const writingRoot = path.join(root, ".ai/skills-src/humanize-writing");
+  fs.cpSync(path.resolve("assets/enterprise-ai-agent-os/.ai/skills-src/humanize-writing"), writingRoot, { recursive: true });
   const skill = path.join(root, ".ai", "skills-src", "fix-bug", "SKILL.md"); fs.mkdirSync(path.dirname(skill), { recursive: true }); fs.writeFileSync(skill, "---\nname: fix-bug\ndescription: Fix bugs\n---\n");
   const configFile = path.join(root, ".ai", "config", "skill-routing.json"); fs.mkdirSync(path.dirname(configFile), { recursive: true }); fs.writeFileSync(configFile, JSON.stringify({ schema_version: 1, id: "router-v1", priority: ["fix-bug"], routes: { "fix-bug": { label: "Fix bug", skill: "fix-bug/SKILL.md", rules: [{ any: ["bug"], weight: 2 }] } } }));
   git(root, "add", ".ai"); git(root, "commit", "-qm", "add governed context");

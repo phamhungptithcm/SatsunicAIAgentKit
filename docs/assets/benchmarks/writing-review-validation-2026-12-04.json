@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-04T12:42:16.623481+00:00",
+  "status": "PASSED_AFTER_NETWORK_RETRY",
+  "scope": "LOCAL_CHECKS_AND_INSTALLED_GUIDANCE",
+  "source": {
+    "checkout": "/private/tmp/ai-agent-kit-workflow-20261202",
+    "head": "362343eca94189fc3de281fb289be88649df3e04",
+    "uncommitted_candidate": true,
+    "published": false
+  },
+  "environment": {
+    "platform": "Darwin",
+    "architecture": "arm64",
+    "node": "v24.22.3"
+  },
+  "pipeline": {
+    "command": "npm run check",
+    "exit_code": 1,
+    "completed_stages": [
+      "lint",
+      "typecheck",
+      "test",
+      "validate:capabilities",
+      "eval:pulse",
+      "eval:gate",
+      "eval:system-design",
+      "eval:team",
+      "eval:routing",
+      "eval:intent",
+      "eval:memory",
+      "conformance:adapters",
+      "evidence:verify",
+      "security:supply-chain",
+      "build"
+    ],
+    "tests": {
+      "total": 476,
+      "passed": 476,
+      "failed": 0,
+      "skipped": 0
+    },
+    "interruption": {
+      "stage": "smoke:packed",
+      "cause": "Sandbox DNS restriction: ENOTFOUND registry.npmjs.org",
+      "product_failure": false
+    },
+    "recovery": {
+      "command": "npm run smoke:packed",
+      "network_access": true,
+      "exit_code": 0,
+      "status": "PASSED"
+    }
+  },
+  "additional_checks": {
+    "skill_validation": "PASSED",
+    "profile_and_golden_case_yaml": "PASSED",
+    "generated_skill_sync": "PASSED",
+    "git_diff_check": "PASSED",
+    "harness_inventory": {
+      "status": "PASSED",
+      "rows": 48,
+      "mapped_test_files": 41
+    }
+  },
+  "writing_regression": {
+    "test": "W01",
+    "status": "PASSED",
+    "checks": [
+      "Primary coding skill retained",
+      "Writing skill and output rubric included once as mandatory context",
+      "Codex and Claude installed copies available",
+      "Missing review resource blocks context",
+      "Directory in place of review resource blocks context",
+      "Symlinked review resource blocks context",
+      "Each writing resource cannot be silently omitted by budget",
+      "Social-writing references are not mandatory"
+    ]
+  },
+  "earlier_findings": [
+    {
+      "issue": "Two new references were absent from canonical manifest",
+      "resolution": "Registered both resources; targeted manifest check and final 476-test run passed"
+    },
+    {
+      "issue": "New test assumed the rubric was the last mandatory item",
+      "resolution": "Compute budget boundary from compiled order and verify both required writing resources"
+    }
+  ],
+  "context_estimates": {
+    "method": "ceil(characters / 4); not billed tokens",
+    "mandatory_core": 5830,
+    "output_review_entry_and_rubric": 1014,
+    "combined": 6844
+  },
+  "limitations": [
+    "The tests verify delivery of instructions and context failure behavior, not universal model compliance or naturalness.",
+    "Scenario examples are editorial acceptance guidance, not model benchmark passes.",
+    "No additional native-host model-quality campaign was run for this prose change.",
+    "No time or cost saving is claimed.",
+    "This candidate has not been committed, published, or released."
+  ],
+  "logs": {
+    "writing-review-check-2026-12-04.log": "028483abff320026a057fca2327e1ccc3d5371e0b2ab9a0d0510fcd4a92a3a66",
+    "writing-review-packed-2026-12-04.log": "b984bb242a96d4ea9ba7a6ee1690334cd3e1043dcdd55bd1fdf9a7e4f80095c0"
+  }
+}

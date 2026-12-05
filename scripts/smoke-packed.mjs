@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
+import { pathToFileURL } from "node:url";
+import { runSmokeCommand, NPM_UPDATE_SUITE_TIMEOUT_MS } from "./harness/smoke-command.mjs";
 
 const workspace = process.cwd();
 const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), "ai-agent-kit-packed-"));
@@ -10,14 +11,8 @@ const packageData = JSON.parse(fs.readFileSync(path.join(workspace, "package.jso
 const npmCommand = process.platform === "win32" ? "npm.cmd" : "npm";
 
 function execute(command, args, cwd, options = {}) {
-  const spawnArgs = process.platform === "win32"
-    ? args.map((argument) => `"${argument.replaceAll('"', '\\"')}"`)
-    : args;
-  const result = spawnSync(command, spawnArgs, {
-    cwd,
-    encoding: "utf8",
-    input: options.input,
-    shell: process.platform === "win32",
+  return runSmokeCommand(command, args, cwd, {
+    ...options,
     env: {
       ...process.env,
       npm_config_cache: path.join(temporaryRoot, "npm-cache"),
@@ -25,12 +20,6 @@ function execute(command, args, cwd, options = {}) {
       ...(options.env ?? {})
     }
   });
-  if (result.status !== (options.expectedStatus ?? 0)) {
-    throw new Error(
-      `${command} ${args.join(" ")} failed:\n${result.stderr || result.stdout || result.error?.message || "unknown error"}`
-    );
-  }
-  return { stdout: result.stdout ?? "", stderr: result.stderr ?? "" };
 }
 
 try {
@@ -48,6 +37,8 @@ try {
     || /\.py[co]$/.test(entry)
   );
   assert.deepEqual(forbiddenPackageState, [], `package contains local or generated state: ${forbiddenPackageState.join(", ")}`);
+  for (const file of ["dist/src/mendix/setup.mjs", "dist/src/mendix/bridge.mjs", "dist/src/mendix/binding-template.mjs", "dist/src/mendix/toolchain.json", "assets/mendix/mendix-development/SKILL.md"]) assert.ok(packedPaths.includes(file), `Missing opt-in asset: ${file}`);
+  for (const file of ["dist/src/quality-gates.mjs", "dist/src/quality-source.mjs", "dist/src/quality-python.py", "assets/enterprise-ai-agent-os/.ai/guides/reuse-configuration.md"]) assert.ok(packedPaths.includes(file), `Missing quality asset: ${file}`);
   const tarball = path.join(temporaryRoot, packResult[0].filename);
   const packedCliRoot = path.join(temporaryRoot, "packed-cli");
   fs.mkdirSync(packedCliRoot);
@@ -78,6 +69,12 @@ try {
   assert.match(dryRunOutput, /AI Agent Kit Bootstrap: DRY RUN/);
   assert.equal(fs.existsSync(path.join(fixture, ".ai-agent-kit")), false);
 
+  fs.writeFileSync(path.join(fixture, "App.mpr"), "discovery-only fixture");
+  const mendixDry = executePacked(["bootstrap", "--agents", "codex", "--dry-run", "--mendix"], fixture);
+  assert.match(mendixDry.stdout, /PLANNED/);
+  assert.equal(fs.existsSync(path.join(fixture, ".ai-agent-kit/mendix")), false);
+  fs.rmSync(path.join(fixture, "App.mpr"));
+
   // npx runs the package outside the application dependency tree. Exercise the
   // installed hook files themselves, with no local package.json/node_modules.
   const externalFixture = path.join(temporaryRoot, "external bootstrap with spaces");
@@ -86,6 +83,17 @@ try {
   executePacked(["bootstrap", "--agents", "codex,claude"], externalFixture);
   assert.equal(fs.existsSync(path.join(externalFixture, "package.json")), false);
   assert.equal(fs.existsSync(path.join(externalFixture, "node_modules")), false);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(externalFixture, ".ai/verification.json"))).quality_gates.version, 1);
+  assert.ok(fs.existsSync(path.join(externalFixture, ".ai/guides/reuse-configuration.md")));
+  const qualityModule = path.join(packedCliRoot, "node_modules/@hunpeolabs/ai-agent-kit/dist/src/quality-gates.mjs");
+  fs.writeFileSync(path.join(externalFixture, "app.py"), 'SERVICE_URL = "https://production.example.invalid"\ndef total(a, b): return a+b\n');
+  const qualityResult = execute(process.execPath, ["--input-type=module", "-e", `import {assessQualityRequirements} from ${JSON.stringify(pathToFileURL(qualityModule).href)}; console.log(JSON.stringify(assessQualityRequirements(process.cwd(), {quality_gates:{version:1}}, {changed_paths:["app.py"], affected_paths:["app.py"], unknown:false})))`], externalFixture);
+  const packedQuality = JSON.parse(qualityResult.stdout);
+  assert.equal(packedQuality.scan.status, "COMPLETE");
+  assert.ok(packedQuality.required_profiles.includes("configuration"));
+  assert.ok(packedQuality.scan.findings.some(f => f.type === "configuration-literal"));
+  fs.rmSync(path.join(externalFixture, "app.py"));
+
   for (const adapter of ["codex", "claude"]) {
     const invoke = (script, event) => JSON.parse(execute(process.execPath,
       [path.join(externalFixture, `.ai/scripts/${script}.mjs`)], externalFixture, {
@@ -268,7 +276,8 @@ try {
   execute("git", ["init"], installFixture);
   fs.writeFileSync(path.join(installFixture, "package.json"), `${JSON.stringify({
     name: "ai-agent-kit-install-fixture",
-    private: true
+    private: true,
+    scripts: { test: "node --test" }
   }, null, 2)}\n`);
   const installResult = execute(
     npmCommand,
@@ -276,6 +285,10 @@ try {
     installFixture
   );
   assert.match(`${installResult.stdout}${installResult.stderr}`, /governed kit imported successfully/);
+  for (let step = 1; step <= 7; step++) assert.ok(installResult.stdout.includes(`[${step}/7]`), `missing install step ${step}`);
+  assert.match(installResult.stdout, /DONE \(installation complete\)/);
+  const firstPolicy = JSON.parse(fs.readFileSync(path.join(installFixture, ".ai/verification.json")));
+  assert.equal(firstPolicy.checks[0].command, "npm", "first npm lifecycle must detect checks before the lockfile is saved");
   const installedContract = JSON.parse(
     fs.readFileSync(path.join(installFixture, ".ai-agent-kit", "installation.json"), "utf8")
   );
@@ -431,6 +444,44 @@ try {
   fs.writeFileSync(path.join(ordinary, "app.mjs"), "export const add = () => 0;\n");
   assert.equal(JSON.parse(hook().stdout).decision, "block");
   assert.equal(execute("git", ["remote"], ordinary).stdout.trim(), "");
+  // Exercise npm postinstall across two real tarballs. The older version is a
+  // synthetic package fixture, not evidence of a published historical release.
+  const previousPackage = path.join(temporaryRoot, "previous-package");
+  fs.mkdirSync(previousPackage);
+  execute("tar", ["-xzf", tarball, "-C", previousPackage], workspace);
+  const previousRoot = path.join(previousPackage, "package");
+  const previousManifest = { ...packageData, version: "2.0.99" };
+  fs.writeFileSync(path.join(previousRoot, "package.json"), JSON.stringify(previousManifest));
+  const missionRel = ".ai/core/mission.md";
+  fs.appendFileSync(path.join(previousRoot, "assets/enterprise-ai-agent-os", missionRel), "\nPrevious package fixture text.\n");
+  const previousPack = JSON.parse(execute(npmCommand, ["pack", "--ignore-scripts", "--json", "--pack-destination", previousPackage], previousRoot).stdout);
+  const upgradeRoot = path.join(temporaryRoot, "npm-upgrade");
+  fs.mkdirSync(upgradeRoot); execute("git", ["init", "-q"], upgradeRoot);
+  fs.writeFileSync(path.join(upgradeRoot, "package.json"), JSON.stringify({ name: "upgrade-fixture", private: true }));
+  fs.writeFileSync(path.join(upgradeRoot, "app.mjs"), "// User application remains intact.\n");
+  execute(npmCommand, ["install", "--save-dev", "--foreground-scripts", path.join(previousPackage, previousPack[0].filename)], upgradeRoot);
+  const metadataPath = path.join(upgradeRoot, ".ai-agent-kit/installation.json");
+  assert.equal(JSON.parse(fs.readFileSync(metadataPath)).version, "2.0.99");
+  fs.writeFileSync(path.join(upgradeRoot, missionRel), "Local team convention.\n" + fs.readFileSync(path.join(upgradeRoot, missionRel), "utf8"));
+  fs.appendFileSync(path.join(upgradeRoot, "AGENTS.md"), "\nOutside managed section: preserve me.\n");
+  const settingsPath = path.join(upgradeRoot, ".claude/settings.json");
+  const customSettings = JSON.parse(fs.readFileSync(settingsPath)); customSettings.disableAllHooks = true;
+  fs.writeFileSync(settingsPath, JSON.stringify(customSettings));
+  const updateOutput = execute(npmCommand, ["install", "--save-dev", "--foreground-scripts", tarball], upgradeRoot).stdout;
+  assert.match(updateOutput, /DONE/);
+  assert.equal(JSON.parse(fs.readFileSync(metadataPath)).version, packageData.version);
+  assert.match(fs.readFileSync(path.join(upgradeRoot, missionRel), "utf8"), /^Local team convention/);
+  assert.doesNotMatch(fs.readFileSync(path.join(upgradeRoot, missionRel), "utf8"), /Previous package fixture/);
+  assert.match(fs.readFileSync(path.join(upgradeRoot, "AGENTS.md"), "utf8"), /Outside managed section: preserve me/);
+  assert.equal(JSON.parse(fs.readFileSync(settingsPath)).disableAllHooks, true);
+  assert.equal(fs.readFileSync(path.join(upgradeRoot, "app.mjs"), "utf8"), "// User application remains intact.\n");
+  const upgradeManifest = JSON.parse(fs.readFileSync(path.join(upgradeRoot, "package.json")));
+  assert.ok(upgradeManifest.devDependencies["@hunpeolabs/ai-agent-kit"]);
+  assert.match(execute(process.execPath, [path.join(upgradeRoot, ".ai/scripts/kit.mjs"), "--version"], upgradeRoot).stdout, new RegExp(packageData.version.replaceAll(".", "\\.")));
+  console.log("packed npm upgrade passed: version, customization, settings, application and bound runtime");
+  // Extend the existing packed stage without changing pinned npm check commands.
+  const manualUpdate = execute(process.execPath, [path.join(workspace, "scripts/smoke-npm-update.mjs")], workspace, { timeout: NPM_UPDATE_SUITE_TIMEOUT_MS });
+  if (manualUpdate.stdout.trim()) console.log(manualUpdate.stdout.trim());
   console.log("packed install smoke test passed");
 } finally {
   fs.rmSync(temporaryRoot, { recursive: true, force: true });

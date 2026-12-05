@@ -1,0 +1,31 @@
+[1/7] Checking Node, Git and the target repository...
+[2/7] Preparing Claude Code, OpenAI Codex configuration and preserving existing settings...
+[3/7] Installing skills, rules and the version-bound agent runtime...
+[4/7] Checking optional repository search tools (native search is available as fallback)...
+      CodeGraph: BLOCKED
+      CocoIndex: BLOCKED
+[5/7] Checking installed hook commands and offline runtime resolution...
+[6/7] Validating the installation, preserved files and verification setup...
+[7/7] Saving the installation report and next steps...
+AI Agent Kit — DONE (installation complete)
+Version: 2.1.0
+Installed for: claude, codex
+Files: 1294 created, 0 updated, 0 preserved
+Local hook probes: LOCAL_PROBES_PASSED; native host connection: pending
+Python: not required by Codex/Claude default hooks
+Optional indexes: CodeGraph BLOCKED; CocoIndex BLOCKED
+Missing optional indexes use native repository search; daily work can continue.
+Verification: CONFIGURATION_REQUIRED
+
+Next steps:
+1. Ask your agent to identify the real test/build commands for this project and configure verification.
+2. Target context is unknown; inspect evidence and resolve the actual target.
+3. Ask your agent to review and pin the project checks and identify the required independent reviewer before the first verified handoff. Installation does not approve its own checks or review.
+4. Open or reload claude / codex in this repository; accept project trust if prompted. Native hook dispatch is checked by the host session.
+Continue in your coding agent:
+You do not need kit commands or task IDs.
+Ask your agent: "Check setup, resolve the remaining steps you can, then help me with my task."
+
+Report: /private<project>/.ai-agent-kit/transactions/20261204T114503Z-964d1b/report.json
+Backups: /private<project>/.ai-agent-kit/backups/20261204T114503Z-964d1b
+Application source and Git history were preserved.

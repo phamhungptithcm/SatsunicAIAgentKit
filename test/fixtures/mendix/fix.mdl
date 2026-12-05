@@ -1,0 +1,5 @@
+CREATE OR MODIFY MICROFLOW MyFirstModule.CalculateTotal ($Quantity: Integer, $Price: Decimal)
+RETURNS Decimal AS $Total
+BEGIN
+  RETURN $Quantity * $Price;
+END;

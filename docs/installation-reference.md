@@ -20,6 +20,21 @@ npx --yes @hunpeolabs/ai-agent-kit@latest bootstrap --agents codex
 npx --yes @hunpeolabs/ai-agent-kit@latest bootstrap --agents claude
 ```
 
+The installer prints seven numbered steps, checks the installed runtime and guards,
+then prints DONE with file counts, local hook results, remaining actions, and a JSON
+report path. Existing settings and local skill changes are preserved or reported as
+an explicit merge conflict with rollback; they are never silently replaced.
+
+For a project dependency, use `npm install --foreground-scripts --save-dev @hunpeolabs/ai-agent-kit`
+to see lifecycle progress live. npm normally hides successful background lifecycle
+output; the same transaction report is saved either way. If scripts are disabled,
+activation cannot run: use one of the two bootstrap commands above.
+
+Default Codex/Claude hooks need no Python. Optional indexes can be absent; the agent
+uses native source search. Missing optional MCP executables are not registered; rerun installation after adding them to enable their integrations. Bootstrap detects supported project checks without running
+or approving them. Host installation/login/trust and independent reviewer credentials
+remain explicit next steps. The kit never treats installed files as live host proof.
+
 You'll need Node.js 20+, npm, Git, and your chosen agent installed and configured.
 The kit uses your existing model access; it does not include a subscription.
 Bootstrap binds the hooks to the exact package runtime used for installation,
@@ -61,20 +76,20 @@ with your project and the archive you just built:
 
 ```sh
 cd /path/to/your-project
-npm install --save-dev /path/to/SatsunicAIAgentKit/hunpeolabs-ai-agent-kit-2.1.0.tgz
-npx --no-install ai-agent-kit doctor --format json
+npm install --foreground-scripts --save-dev /path/to/SatsunicAIAgentKit/hunpeolabs-ai-agent-kit-2.1.0.tgz
+node .ai/scripts/kit.mjs doctor --format json
 ```
 
 Installation sets up repository-local agent configuration and reports readiness.
 It preserves application source and waits for you to start a task. If your package
-manager skips install scripts, run `npx --no-install ai-agent-kit bootstrap`.
+manager skips install scripts, run `npx --no-install ai-agent-kit bootstrap` once to create the local entrypoint.
 
 </details>
 
 ### Connect your checks
 
 ```sh
-npx --no-install ai-agent-kit runtime policy install --id SETUP --detect
+node .ai/scripts/kit.mjs runtime policy install --id SETUP --detect
 ```
 
 The kit detects supported npm and Maven checks and preserves an existing policy.
@@ -84,7 +99,7 @@ If checks are missing, [configure verification](https://github.com/phamhungptith
 ### Give your agent a task
 
 ```sh
-npx --no-install ai-agent-kit work --id ACCOUNT-1 \
+node .ai/scripts/kit.mjs work --id ACCOUNT-1 \
   --goal "Fix the missing-account response" \
   --acceptance "Missing accounts return 404; existing accounts behave as before"
 ```
@@ -94,7 +109,7 @@ a model by itself. Once you have [configured a worker](https://github.com/phamhu
 start the supervised run:
 
 ```sh
-npx --no-install ai-agent-kit work --id ACCOUNT-1 --run
+node .ai/scripts/kit.mjs work --id ACCOUNT-1 --run
 ```
 
 The foreground supervisor runs the worker, executes the required checks, and
@@ -105,7 +120,14 @@ independent review, which a trusted local reviewer can provide.
 **Follow progress** from another terminal, or **resume** after an interruption:
 
 ```sh
-npx --no-install ai-agent-kit status --id ACCOUNT-1 --watch
-npx --no-install ai-agent-kit work --id ACCOUNT-1 --hint "resume" --run
+node .ai/scripts/kit.mjs status --id ACCOUNT-1 --watch
+node .ai/scripts/kit.mjs work --id ACCOUNT-1 --hint "resume" --run
 ```
 
+
+## Updating an existing installation
+
+Ask your agent to update the kit and preserve your settings. It acquires the latest
+published package, merges the existing installation, and reports the result. You
+do not need to delete the old kit. See [Update without reinstalling](upgrade-journey.md)
+for recovery behavior and the agent-operated update interfaces.

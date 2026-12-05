@@ -399,7 +399,7 @@ export function authorizeAction(options) {
     capabilityHash: options.capabilityHash ?? task.capability_hash
   });
   const recovery = ["read", "search"].includes(envelope.tool) ? [] : [...recoveryBlockers({ target: root, id: task.id }), ...decisionBlockers({ target: root, id: task.id, path: envelope.path })];
-  const assessment = recovery.length ? { decision: "deny", reason_code: "RCA_OR_ESCALATION_REQUIRED", envelope_hash: digest(envelope) } : assessAction({ task, envelope, now: options.now });
+  const assessment = task.workflow_routing?.constraints?.read_only && !["read", "search"].includes(envelope.tool) ? { decision: "deny", reason_code: "READ_ONLY_TASK", envelope_hash: digest(envelope) } : recovery.length ? { decision: "deny", reason_code: "RCA_OR_ESCALATION_REQUIRED", envelope_hash: digest(envelope) } : assessAction({ task, envelope, now: options.now });
   task.action_count += 1;
   task.updated_at = new Date().toISOString();
   atomicWrite(taskPath(root, task.id), `${JSON.stringify(task, null, 2)}\n`);
@@ -435,7 +435,7 @@ export function simulateAction(options) {
     capabilityHash: options.capabilityHash ?? task.capability_hash
   });
   const recovery = ["read", "search"].includes(envelope.tool) ? [] : [...recoveryBlockers({ target: root, id: task.id }), ...decisionBlockers({ target: root, id: task.id, path: envelope.path })];
-  const assessment = recovery.length ? { decision: "deny", reason_code: "RCA_OR_ESCALATION_REQUIRED", envelope_hash: digest(envelope) } : assessAction({ task, envelope, now: options.now });
+  const assessment = task.workflow_routing?.constraints?.read_only && !["read", "search"].includes(envelope.tool) ? { decision: "deny", reason_code: "READ_ONLY_TASK", envelope_hash: digest(envelope) } : recovery.length ? { decision: "deny", reason_code: "RCA_OR_ESCALATION_REQUIRED", envelope_hash: digest(envelope) } : assessAction({ task, envelope, now: options.now });
   return {
     schema_version: 1,
     mode: "SIMULATION",

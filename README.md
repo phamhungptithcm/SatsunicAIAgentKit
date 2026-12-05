@@ -21,6 +21,7 @@ and conversation. The kit adds repository guidance, task memory, and verificatio
 | --- | --- |
 | **Changes that fit your codebase** | Relevant skills and repository rules guide fixes, features, and refactors within existing patterns. |
 | **Continuity across sessions** | Saved scope, decisions, and unfinished work support resume without rebuilding the task from scratch. |
+| **Clear plans and reports** | A writing review guides the agent to explain the result, supporting evidence, and next steps in plain English. |
 | **A trustworthy “done”** | Configured checks and required review are tied to the change being handed over. |
 | **Less avoidable overhead** | Load relevant guidance, reuse current verification evidence, and bound repair loops. Help-only chats do not launch project checks. |
 
@@ -48,7 +49,7 @@ executions, not model time, token savings, or a previous-version speedup.
 
 ## Start in your agent
 
-Run one command from your Git repository. Choose your agent:
+Run one command from your project folder. Choose your agent:
 
 **Codex**
 
@@ -62,9 +63,30 @@ npx --yes @hunpeolabs/ai-agent-kit@latest bootstrap --agents codex
 npx --yes @hunpeolabs/ai-agent-kit@latest bootstrap --agents claude
 ```
 
-Requires Node.js 20+, npm, Git, and your configured coding host. The kit uses your
+**For Mendix**
+
+**Optional Mendix support:** add `--mendix` to install or refresh project-bound model tools, MCP, skills and rules. Normal installation stays unchanged. Model inspection is tested; model writes remain gated pending qualification. [Mendix setup and status →](docs/mendix.md)
+
+Run from your Mendix Repository:
+
+```sh
+# Install — choose Codex or Claude Code
+npx --yes @hunpeolabs/ai-agent-kit@latest bootstrap --agents codex --mendix
+npx --yes @hunpeolabs/ai-agent-kit@latest bootstrap --agents claude --mendix
+
+# Update an existing installation
+npx --yes @hunpeolabs/ai-agent-kit@latest update --latest --apply --mendix
+```
+
+Reload your agent, then ask: “Explain this microflow and find its callers.”
+
+Requires Node.js 20+, npm, your configured coding host, and a Git or SVN working copy. The governed runtime requires Git. The kit uses your
 existing model access. Preserve existing configuration and approve host trust
 when prompted. [Setup details →](docs/installation-reference.md)
+
+Git and SVN working copies use the same install/update commands. SVN projects get native status/diff, reviewed text-conflict resolution, scoped checkpoints and recovery through the agent. Git-backed verification hooks stay inactive. [Source-control support →](docs/source-control.md)
+
+Installation shows **7 clear steps**, checks the local hooks, and ends with **DONE**, a summary and a saved report. Missing optional indexes use native search; host trust and required review remain visible next steps.
 
 After setup, **just describe the work**. Ask your agent to check that the kit is
 active, then give it a task—no kit commands, task IDs, or skill names for daily work.
@@ -75,6 +97,12 @@ active, then give it a task—no kit commands, task IDs, or skill names for dail
 | “Add CSV export using this app's patterns.” | Extend the existing project with its constraints in view. |
 | “Review this change for bugs. Don't edit yet.” | Investigate and report findings within a read-only scope. |
 | “Continue where we left off.” | Recover the saved task and check what still needs doing. |
+
+**Already installed?** Tell your agent: “Update AI Agent Kit and keep my custom settings.”
+It checks the latest published version, upgrades in place, and resolves safe merges.
+Your agent handles any remaining conflict using saved versions of the affected files;
+you do not need to delete the kit. Project dependencies also support ordinary
+`npm update`; add `--foreground-scripts` to see installation progress. [How upgrades work →](docs/upgrade-journey.md)
 
 [Everyday chat guide →](docs/efficient-workflow.md) · [New projects and advanced workflows →](docs/advanced-kit.md)
 

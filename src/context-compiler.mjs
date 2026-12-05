@@ -18,6 +18,11 @@ const MANDATORY_CORE = [
   ".ai/core/output-contract.md",
   ".ai/core/memory-policy.md"
 ];
+const OUTPUT_REVIEW_CONTEXT = [
+  ".ai/skills-src/humanize-writing/SKILL.md",
+  ".ai/skills-src/humanize-writing/references/agent-output-review.md"
+];
+const REQUIRED_CONTEXT = [...MANDATORY_CORE, ...OUTPUT_REVIEW_CONTEXT];
 const OPTIONAL_ROOTS = [".ai/rules", ".ai/quality-profiles", ".ai/skills-src"];
 
 function stable(value) {
@@ -155,15 +160,19 @@ export function compileContext(options, deps = {}) {
   ].join("\n");
   const intent = words(intentText);
   const candidates = [];
-  for (const relPath of MANDATORY_CORE) {
+  for (const relPath of REQUIRED_CONTEXT) {
     const file = path.join(root, relPath);
-    if (fs.existsSync(file) && !hasSymlinkComponent(root, relPath)) {
+    if (fs.existsSync(file) && !hasSymlinkComponent(root, relPath) && fs.lstatSync(file).isFile()) {
       candidates.push({ path: relPath, content: fs.readFileSync(file, "utf8"), mandatory: true, score: Number.MAX_SAFE_INTEGER });
     }
   }
   for (const relPath of OPTIONAL_ROOTS.flatMap((item) => listFiles(root, item))) {
+    if (REQUIRED_CONTEXT.includes(relPath)) continue;
+    const mendixAsset = relPath.includes("/mendix-development/") || relPath.endsWith("/mendix-model-safety.md");
+    if (mendixAsset && (!fs.existsSync(path.join(root, ".ai-agent-kit/mendix/installation.json")) || !/\b(mendix|microflow|nanoflow|mpr|mxcli)\b/i.test(intentText))) continue;
     const content = fs.readFileSync(path.join(root, relPath), "utf8");
-    candidates.push({ path: relPath, content, mandatory: false, score: scoreCandidate(relPath, content, intent) });
+    if (mendixAsset && relPath.includes("/references/")) continue;
+    candidates.push({ path: relPath, content, mandatory: mendixAsset, score: mendixAsset ? Number.MAX_SAFE_INTEGER : scoreCandidate(relPath, content, intent) });
   }
   if (task.skill_routing?.status === "ROUTED" && task.skill_routing.skill) {
     const routedPath = normalizeRelPath(path.posix.join(".ai/skills-src", task.skill_routing.skill));
@@ -247,7 +256,8 @@ export function compileContext(options, deps = {}) {
       selectionReason: candidate.mandatory ? "mandatory governed context" : `task-intent match score ${candidate.score}`
     });
   }
-  const missingMandatory = MANDATORY_CORE.filter((relPath) => !items.some((item) => item.path === relPath));
+  const requiredPaths = [...new Set([...REQUIRED_CONTEXT, ...candidates.filter(item => item.mandatory).map(item => item.path)])];
+  const missingMandatory = requiredPaths.filter((relPath) => !items.some((item) => item.path === relPath));
   const status = missingMandatory.length ? "BLOCKED" : intelligence.mode;
   for (const relPath of missingMandatory) exclusions.push({ path: relPath, reason: "required context missing or over budget" });
   const pack = {

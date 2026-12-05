@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-04",
+  "scope": "PERFORMANCE_AND_RESOURCE_REPORT_GUIDANCE",
+  "published": false,
+  "source_checkout": "/private/tmp/ai-agent-kit-npm-update-20261204",
+  "base_commit": "362343eca94189fc3de281fb289be88649df3e04",
+  "dirty": true,
+  "checks": {
+    "build": "PASSED",
+    "configuration": "PASSED",
+    "generated_skill_sync": "PASSED",
+    "diff_whitespace": "PASSED",
+    "targeted_tests": {
+      "passed": 5,
+      "failed": 0
+    }
+  },
+  "runtime_inspection": {
+    "files": [
+      "src/pipeline-policy.mjs",
+      "src/verification-selection.mjs",
+      "src/verification.mjs",
+      "src/chat-hooks.mjs"
+    ],
+    "findings": [
+      "Selected required configured checks block verified completion unless current passing evidence exists.",
+      "Unknown impact widens configured obligations, not missing checks.",
+      "Automatic command discovery does not create workload-specific resource tests.",
+      "Release-tier checks may be deferred at handoff according to policy.",
+      "Stop behavior does not guarantee all arbitrary chat completion claims are intercepted."
+    ]
+  },
+  "limits": [
+    "Guidance changes only; no new executable runtime gates installed.",
+    "No application load, leak, or database contention benchmark was run.",
+    "Structural and guidance-delivery tests are not live-model adherence proof."
+  ],
+  "logs": {
+    "build": {
+      "file": "resource-report-build-2026-12-04.log",
+      "sha256": "993ed03f6a69c4567cddb0fa2f7e0d90bad3c6c857c12df4184e3a49bb4241d9"
+    },
+    "config": {
+      "file": "resource-report-config-2026-12-04.log",
+      "sha256": "900dd2aa64d5cd1f55d70ca550ce96765728cd5b12681b9085d33b7bc9d18d03"
+    },
+    "tests": {
+      "file": "resource-report-tests-2026-12-04.log",
+      "sha256": "f329794834829ee3121d6fd53ce9064f627b893cf0150ab595eac345c35d0269"
+    }
+  }
+}

@@ -1,7 +1,6 @@
 # Human Writing Integrity Rules
 
-These rules apply when prose is rewritten to sound more natural, authentic,
-personal, or less model-generated.
+These rules apply to agent output review and requested natural-voice rewriting.
 
 ## Preserve Substance
 
@@ -46,8 +45,9 @@ personal, or less model-generated.
 
 - Return the rewrite directly unless the user asks for rationale, alternatives,
   tracked changes, or a review.
-- Do not add emojis, hashtags, engagement bait, headings, or calls to action
-  unless requested or already supported by the source.
-- Keep technical, academic, legal, regulated, and structured content outside the
-  default scope; when explicitly requested, prioritize precision over style.
+- Use useful headings for longer agent reports; skip empty or formulaic sections.
+  Do not add unrequested emojis, hashtags, or engagement bait.
+- Review agent explanations of technical work by default, prioritizing precision
+  over style. Editing supplied academic, legal, or regulated prose requires a
+  request; preserve code, commands, quotations, and structured data.
 - Report unresolved factual or voice questions instead of guessing.

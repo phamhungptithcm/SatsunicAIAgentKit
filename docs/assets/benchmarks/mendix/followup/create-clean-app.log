@@ -1,0 +1,35 @@
+Step 1/6: Resolving MxBuild 11.13.0...
+
+Step 2/6: Creating Mendix project 'KitQualification'...
+Creating project from the 'Blank' template...
+Done.
+  Created /tmp/aak-mendix-qualification-zuDBYE/app/KitQualification.mpr
+  Mendix version: 11.13.0
+
+Step 3/7: Skipped styling (--theme none)
+
+Step 4/7: Skipped the project layout (--layout none)
+
+Step 5/7: Skipped (--skip-init)
+
+Step 6/7: Skipped first build (--skip-build)
+
+Step 7/7: Setting up mxcli binary...
+  Copied mxcli to /tmp/aak-mendix-qualification-zuDBYE/app/mxcli
+
+✓ Project 'KitQualification' created at /tmp/aak-mendix-qualification-zuDBYE/app
+
+Next steps:
+  1. Open the project folder in VS Code
+  2. Reopen in Dev Container when prompted
+  3. Run './mxcli -p KitQualification.mpr' to start working
+
+Note: the first time Studio Pro opens this project it may convert it once
+(mx's template can be a conversion behind Studio Pro). Commit that conversion
+on its own, before other changes.
+Executing step 'Extract package'
+Extracting package...
+Executing step 'Convert project'
+Checking project version...
+Loading project...
+Saving project...

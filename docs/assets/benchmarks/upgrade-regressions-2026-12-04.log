@@ -1,0 +1,29 @@
+✔ three-way update merges non-overlapping edits and preserves dry-run decisions (2487.406625ms)
+✔ overlapping update edits preserve local content and emit review artifacts (1831.252791ms)
+✔ update fault injection rolls back managed files and installation metadata (6877.308041ms)
+✔ legacy v0.1.0 through v0.4.0 ownership fixtures update unchanged files safely (5798.659459ms)
+✔ U01: line insertions, deletions, adjacent edits and final newlines merge without positional conflicts (101.06825ms)
+✔ U02: consecutive upgrades retain customization once and store incoming baselines (156.4395ms)
+✔ U03: a true conflict changes no installed file or version; reviewed exact-input resolution resumes (139.743291ms)
+✔ U04: missing owned files repair automatically and dangling symlinks are never followed (61.090042ms)
+✔ U05: structured host settings and custom root instructions survive upgrade (56.511125ms)
+✔ U06: latest acquisition pins registry version and preserves npm dependency kind and host selection (130.736084ms)
+✔ U07: registry outage, malformed versions and package failures never claim a completed upgrade (110.664959ms)
+✔ U08: npm with scripts disabled automatically activates the downloaded package offline (28.104458ms)
+✔ U09: latest preview, equal version and older registry tag perform no package mutation (80.323583ms)
+✔ U10: bootstrap upgrades preserve managed-section edits, adapters and package baselines across reruns (2666.495042ms)
+✔ U11: CLI returns failure when an update needs review (70.041ms)
+✔ U12: legacy merged baselines recover upstream text from matching transaction evidence (63.615666ms)
+✔ U13: canonical skill customization survives generated mirrors and later upgrades (2618.422792ms)
+✔ U14: bootstrap conflict saves review inputs and rolls back installation files (1012.730792ms)
+✔ U15: uninstall rejects update acquisition and resolution flags (23.519833ms)
+✔ U16: an existing managed section without a trustworthy baseline is preserved for review (1003.099125ms)
+✔ U17: missing legacy provenance never turns a customized baseline into permission to overwrite (45.3785ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17169.127417

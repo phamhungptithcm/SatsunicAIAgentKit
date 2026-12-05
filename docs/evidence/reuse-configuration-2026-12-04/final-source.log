@@ -1,0 +1,12 @@
+✔ R03/R04: exact clones across and within files are detected (9.09325ms)
+✔ R07/R08: untouched legacy clones remain visible; new copies and moved source require review (2309.793333ms)
+✔ G08: staged-only source and report replacement cannot inherit passing evidence (7911.55275ms)
+✔ C08/C11: frontend credential literals and unquoted env secrets remain findings (563.29475ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10900.539542

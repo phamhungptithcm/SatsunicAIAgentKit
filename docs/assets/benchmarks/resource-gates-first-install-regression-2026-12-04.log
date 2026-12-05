@@ -1,0 +1,11 @@
+✔ CI executes the same candidate-bound policy and rejects deleted stages (7359.046958ms)
+✔ fresh repositories retain observable impact before their first commit (530.328459ms)
+✔ harness inventory covers every existing suite, supported platform and registered host (6.222375ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7517.161542

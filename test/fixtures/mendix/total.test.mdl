@@ -1,0 +1,12 @@
+/**
+ * @test Quantity times unit price
+ * @expect $result = 30
+ */
+$result = CALL MICROFLOW MyFirstModule.CalculateTotal(Quantity = 3, Price = 10);
+/
+/**
+ * @test Zero quantity costs nothing
+ * @expect $result = 0
+ */
+$result = CALL MICROFLOW MyFirstModule.CalculateTotal(Quantity = 0, Price = 10);
+/

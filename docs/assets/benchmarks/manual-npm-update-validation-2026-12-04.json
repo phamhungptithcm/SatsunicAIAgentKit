@@ -1,0 +1,126 @@
+{
+  "date": "2026-12-04",
+  "status": "PASSED_TARGETED_VALIDATION",
+  "source_commit": "362343e",
+  "checkout": "/private/tmp/ai-agent-kit-npm-update-20261204",
+  "node": "v24.23.0",
+  "npm": "11.12.1",
+  "published": false,
+  "evidence_class": "LOCAL_NPM_REGISTRY_SYNTHETIC_ARCHIVES",
+  "focused_tests": {
+    "passed": 25,
+    "failed": 0,
+    "npm_update_regressions": 7,
+    "existing_upgrade_scenarios": 18
+  },
+  "real_npm_scenarios": [
+    {
+      "id": "M01",
+      "status": "PASSED",
+      "detail": "plain npm update activates the kit; npm captures lifecycle progress by default",
+      "log": "manual-npm-update-final-packed-2026-12-04.log"
+    },
+    {
+      "id": "M02",
+      "status": "PASSED",
+      "detail": "subdirectory update activates the owning project and displays all seven steps",
+      "log": "manual-npm-update-final-packed-2026-12-04.log"
+    },
+    {
+      "id": "M03",
+      "status": "PASSED",
+      "detail": "an exact dependency pin is respected; npm update does not promise latest",
+      "log": "manual-npm-update-final-packed-2026-12-04.log"
+    },
+    {
+      "id": "M04",
+      "status": "PASSED",
+      "detail": "disabled lifecycle scripts leave activation pending; agent-operated activation completes without deletion",
+      "log": "manual-npm-update-final-packed-2026-12-04.log"
+    },
+    {
+      "id": "M05",
+      "status": "PASSED",
+      "detail": "npm update cannot upgrade an external npx-only kit that is not a project dependency",
+      "log": "manual-npm-update-final-packed-2026-12-04.log"
+    },
+    {
+      "id": "M06",
+      "status": "PASSED",
+      "detail": "conflicting npm update preserves installed files; exact-input resolution and activation resume successfully",
+      "log": "manual-npm-update-recovery-final-2026-12-04.log"
+    },
+    {
+      "id": "M07",
+      "status": "PASSED",
+      "detail": "chat update pins the acquired version while keeping the caret dependency range",
+      "log": "manual-npm-update-recovery-final-2026-12-04.log"
+    }
+  ],
+  "verification": {
+    "lint": {
+      "status": "PASSED",
+      "files": 209
+    },
+    "syntax": {
+      "status": "PASSED",
+      "files": 195
+    },
+    "full_suite_initial": {
+      "passed": 499,
+      "failed": 2,
+      "total": 501,
+      "note": "The initial script extension violated the pinned baseline. Existing package scripts were restored, and the harness was added to the existing packed stage."
+    },
+    "ci_policy_recheck": {
+      "status": "PASSED",
+      "passed": 2,
+      "failed": 0
+    },
+    "remaining_pipeline": {
+      "status": "PASSED_THROUGH_EXISTING_PACKED_UPGRADE",
+      "note": "Capability, evaluation, adapter, evidence, supply-chain, build and existing packed upgrade stages passed. Extended manual harness initially failed recovery; affected scenarios passed after correction."
+    },
+    "manual_harness": {
+      "status": "PASSED_ACROSS_SCOPED_RUNS",
+      "note": "M01-M05 passed in the full harness run. M06 initially failed because offline npm exec lacked cached metadata. After removing forced offline resolution, the scoped M06-M07 rerun passed. No claim of one uninterrupted final npm run check."
+    }
+  },
+  "limitations": [
+    "Synthetic old/new archives use the current implementation; they do not certify every historical release migration.",
+    "No public package was published.",
+    "No new live Codex or Claude session verification was performed.",
+    "npm workspace-root updates for child-only dependencies and other operating systems were not exercised by the real npm harness.",
+    "npm can suppress lifecycle output or disable scripts; exact version constraints remain respected."
+  ],
+  "logs": [
+    {
+      "file": "manual-npm-update-final-targeted-2026-12-04.log",
+      "sha256": "303e55be4d2960e8766066af3bf761ec8c5261368781fc09d003887cde54c4f8"
+    },
+    {
+      "file": "manual-npm-update-final-packed-2026-12-04.log",
+      "sha256": "daff0feaa0d72932900cf31415e3881b541bac7019243ef2c31819e9994a7367"
+    },
+    {
+      "file": "manual-npm-update-recovery-final-2026-12-04.log",
+      "sha256": "856928bbe8139314915cb6237f21f38b23af8d2511e11cddad7a525a56a2958a"
+    },
+    {
+      "file": "manual-npm-update-full-check-2026-12-04.log",
+      "sha256": "41b5f6240fe9dda2a54a9fb681876666415ac3f8bce5e0b882ebe797a1c90845"
+    },
+    {
+      "file": "manual-npm-update-ci-recheck-2026-12-04.log",
+      "sha256": "7230ff91a9a8ceb76322327cdb9ad788d1766ba479d9884aa8947fb8b33a001e"
+    },
+    {
+      "file": "manual-npm-update-remaining-checks-2026-12-04.log",
+      "sha256": "d3a7cf1f242acf85b7a26b35fbc608a2286ef1eb213dee7fa79359d3eb0400f2"
+    },
+    {
+      "file": "manual-npm-update-final-static-2026-12-04.log",
+      "sha256": "aed94ff58cb90e91029669c2e87469354948852c37a5cfd99a911d7868f999bc"
+    }
+  ]
+}

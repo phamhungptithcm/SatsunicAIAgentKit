@@ -97,13 +97,17 @@ function normalizedRules(rules) {
   });
 }
 
-function verifyWaivers(waivers = [], now = new Date()) {
+export function verifyWaivers(waivers = [], now = new Date()) {
   const valid = new Map();
   const invalid = [];
   for (const waiver of waivers) {
     const { integrity, ...body } = waiver;
     if (integrity?.algorithm !== "SHA-256" || pulseDigest(body) !== integrity?.digest) {
       invalid.push({ fingerprint: waiver.fingerprint, reason_code: "WAIVER_INVALID", reason: "waiver integrity verification failed" });
+      continue;
+    }
+    if (!Number.isFinite(Date.parse(waiver.created_at)) || !Number.isFinite(Date.parse(waiver.expires_at))) {
+      invalid.push({ fingerprint: waiver.fingerprint, reason_code: "WAIVER_INVALID", reason: "waiver dates are invalid" });
       continue;
     }
     if (Date.parse(waiver.expires_at) <= now.getTime()) {

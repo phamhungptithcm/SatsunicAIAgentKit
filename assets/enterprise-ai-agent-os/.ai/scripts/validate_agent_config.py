@@ -283,6 +283,10 @@ def required_paths() -> list[str]:
         ".ai/skills-src/humanize-writing/SKILL.md",
         ".ai/skills-src/humanize-writing/references/ai-patterns-dictionary.md",
         ".ai/skills-src/humanize-writing/references/voices.md",
+        ".ai/skills-src/humanize-writing/references/agent-output-review.md",
+        ".ai/skills-src/humanize-writing/references/rewrite-prose.md",
+        ".ai/skills-src/humanize-writing/references/report-formats.md",
+        ".ai/guides/report-evidence.md",
         ".ai/skills-src/write-product-content/SKILL.md",
         ".ai/skills-src/write-product-content/agents/openai.yaml",
         ".ai/skills-src/write-product-content/references/apple-human-interface-principles.md",
@@ -473,13 +477,13 @@ def validate_hooks(root: Path, errors: list[str]) -> None:
             if not (root / rel).exists():
                 fail(errors, f"hook references missing script: {rel}")
     joined = "\n".join(commands)
-    if "bootstrap-repository-intelligence" not in joined and "check-repository-intelligence" not in joined:
+    if "bootstrap-repository-intelligence" not in joined and "check-repository-intelligence" not in joined and not re.search(r"host_hook\.mjs (?:claude|codex) session", joined):
         fail(errors, "session hooks do not invoke the Repository Intelligence Gate")
-    if "validate_implementation_approval.py --hook" not in joined:
+    if "validate_implementation_approval.py --hook" not in joined and not re.search(r"host_hook\.mjs (?:claude|codex) approval", joined):
         fail(errors, "pre-tool hooks do not enforce tracked implementation approval")
-    if "enforce_command_policy.py --hook" not in joined:
+    if "enforce_command_policy.py --hook" not in joined and not re.search(r"host_hook\.mjs (?:claude|codex) command", joined):
         fail(errors, "pre-tool hooks do not enforce command policy")
-    if "governed_action_gateway.mjs" not in joined:
+    if "governed_action_gateway.mjs" not in joined and not re.search(r"host_hook\.mjs (?:claude|codex) gateway", joined):
         fail(errors, "pre-tool hooks do not invoke the universal action gateway")
 
 
@@ -529,24 +533,44 @@ def validate_delivery_templates(root: Path, errors: list[str]) -> None:
             fail(errors, f"implementation approval gate missing: {fragment}")
 
 
-def validate_team_ready_governance(root: Path, errors: list[str]) -> None:
-    output_contract = read(root / ".ai" / "core" / "output-contract.md")
+def validate_output_profiles(root: Path, errors: list[str]) -> None:
+    contract = read(root / ".ai/core/output-contract.md")
+    evidence_path = ".ai/guides/report-evidence.md"
+    formats_path = ".ai/skills-src/humanize-writing/references/report-formats.md"
+    for rel in [evidence_path, formats_path]:
+        if rel not in contract:
+            fail(errors, f"output contract missing reference: {rel}")
+    evidence = read(root / evidence_path)
     for fragment in [
-        "Summary",
-        "Context reviewed",
-        "Root cause / rationale",
-        "Changes made",
-        "Files changed",
-        "Tests executed",
-        "Validation results",
-        "Compatibility impact",
-        "Security and performance considerations",
-        "Assumptions",
-        "Remaining risks",
+        "Summary", "Context reviewed", "Root cause / rationale", "Changes made",
+        "Files changed", "Tests executed", "Validation results", "Compatibility impact",
+        "Security and performance considerations", "Assumptions", "Remaining risks",
         "Memory candidates",
     ]:
-        if fragment not in output_contract:
-            fail(errors, f"output contract missing section: {fragment}")
+        if fragment not in evidence:
+            fail(errors, f"report evidence missing section: {fragment}")
+    rows = re.findall(r"^\| ([a-z][a-z0-9-]*) \| (.+) \|$", contract, re.MULTILINE)
+    profiles = dict(rows)
+    required = {"answer", "plan", "progress", "investigation", "review", "verification",
+                "delivery", "blocked", "decision", "setup", "release"}
+    if not required.issubset(profiles) or len(profiles) != len(rows):
+        fail(errors, "output contract has missing or duplicate profile rows")
+    formats = read(root / formats_path)
+    for name, facts in profiles.items():
+        if not facts.strip():
+            fail(errors, f"output profile {name} has no required facts")
+        sections = re.findall(rf"^## {re.escape(name)}\n(.*?)(?=^## |\Z)", formats, re.MULTILINE | re.DOTALL)
+        if len(sections) != 1:
+            fail(errors, f"output profile {name} needs one detailed format")
+            continue
+        for field in ["Form", "Optional", "Omit"]:
+            match = re.search(rf"\*\*{field}:\*\*(.*?)(?=\*\*[A-Za-z ]+:\*\*|\Z)", sections[0], re.DOTALL)
+            if not match or not match.group(1).strip():
+                fail(errors, f"output profile {name} missing {field} content")
+
+
+def validate_team_ready_governance(root: Path, errors: list[str]) -> None:
+    validate_output_profiles(root, errors)
 
     quality_gates = read(root / ".ai" / "core" / "quality-gates.md")
     for fragment in [

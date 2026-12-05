@@ -1,0 +1,54 @@
+{
+  "scope": "Compiler character-based estimate, not provider tokens or billing",
+  "baseline": "v2.1.0",
+  "rows": [
+    {
+      "name": "instruction-precedence",
+      "before": 136,
+      "after": 136
+    },
+    {
+      "name": "mission",
+      "before": 156,
+      "after": 156
+    },
+    {
+      "name": "engineering-principles",
+      "before": 252,
+      "after": 252
+    },
+    {
+      "name": "required-workflow",
+      "before": 2925,
+      "after": 1113
+    },
+    {
+      "name": "product-delivery",
+      "before": 2309,
+      "after": 539
+    },
+    {
+      "name": "risk-model",
+      "before": 308,
+      "after": 308
+    },
+    {
+      "name": "quality-gates",
+      "before": 773,
+      "after": 773
+    },
+    {
+      "name": "output-contract",
+      "before": 856,
+      "after": 856
+    },
+    {
+      "name": "memory-policy",
+      "before": 1523,
+      "after": 1523
+    }
+  ],
+  "before": 9238,
+  "after": 5656,
+  "default_budget": 12000
+}

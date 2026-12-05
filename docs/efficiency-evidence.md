@@ -57,3 +57,19 @@ the existing pilot; it must not be rendered as zero.
 The [monthly-download badge](https://shields.io/badges/npm-downloads) uses npm's
 rolling-month count. Downloads indicate package activity, not unique users,
 successful outcomes or product quality.
+
+## Outcome comparison for the hardening work
+
+The repeatable protocol compares `bare-host`, `v2.1.0` and `candidate` on the same
+tasks, host/model versions, permission setup and budgets. Rotate arm order and
+repeat each task; predeclare acceptance and use a different grader identity.
+Record setup, work, review and rework time separately; include rejected and blocked
+attempts and human interventions. Keep provider usage/billing unavailable when
+not observed. Never convert the scripted native-host usage fields into money.
+
+`scripts/benchmarks/outcomes.mjs` aggregates recorded trials, includes all attempts
+in the denominator, and reports cost per accepted result only when all contributing
+costs are known. It makes no model calls. The identity/evidence fields are required
+traceability, not cryptographic proof of independent grading. This hardening run
+provides local context/check-count and host-protocol evidence; it does not claim a
+new measured model-cost advantage.

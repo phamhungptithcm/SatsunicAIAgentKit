@@ -1,4 +1,11 @@
+import { resolveRepository, adaptFilesToRepository } from "./repository.mjs";
+import { recoverLegacyBaselines } from "./baselines.mjs";
 import crypto from "node:crypto";
+import { filterOptionalIntegrations } from "./optional-integrations.mjs";
+import { checkCodeGraph, checkCocoIndex } from "./tools.mjs";
+import { mergeThreeWay } from "./content-merge.mjs";
+import { mergeHostJson, mergeHostToml } from "./config-merge.mjs";
+export { mergeThreeWay } from "./content-merge.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import {
@@ -8,10 +15,10 @@ import {
   shouldIncludeScaffoldPath
 } from "./adapters.mjs";
 import { loadInstallationFiles } from "./assets.mjs";
-import { requireGitRoot, getBranch, getCommit } from "./git.mjs";
+import { requireRepositoryRoot, getBranch, getCommit } from "./repository.mjs";
 import { createRunner } from "./runner.mjs";
 import { createOwnershipPlan, finalizeOwnership, ownedContent } from "./ownership.mjs";
-import { hasSymlinkComponent, normalizeRelPath } from "./paths.mjs";
+import { hasSymlinkComponent, normalizeRelPath, isApprovedConfigPath } from "./paths.mjs";
 import { gitignoreSection, managedSection } from "./templates.mjs";
 import { getPackageVersion } from "./version.mjs";
 
@@ -65,61 +72,55 @@ function snapshotContent(root, entry) {
   }
   if (!rel.startsWith(".ai-agent-kit/baselines/") || hasSymlinkComponent(root, rel)) return null;
   const filePath = path.join(root, rel);
-  return fs.existsSync(filePath) ? fs.readFileSync(filePath, "utf8") : null;
+  if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile() || fs.statSync(filePath).size > 10_000_000) return null;
+  const text = fs.readFileSync(filePath, "utf8");
+  return entry.baseSha256 && sha256(text) !== entry.baseSha256 ? null : text;
 }
 
-export function mergeThreeWay(base, local, incoming) {
-  if (local === incoming) return { content: local, changed: false };
-  if (local === base) return { content: incoming, changed: true };
-  if (incoming === base) return { content: local, changed: false };
-  const baseLines = base.split("\n");
-  const localLines = local.split("\n");
-  const incomingLines = incoming.split("\n");
-  const length = Math.max(baseLines.length, localLines.length, incomingLines.length);
-  const result = [];
-  const conflicts = [];
-  for (let index = 0; index < length; index += 1) {
-    const baseLine = baseLines[index];
-    const localLine = localLines[index];
-    const incomingLine = incomingLines[index];
-    if (localLine === incomingLine) result.push(localLine);
-    else if (localLine === baseLine) result.push(incomingLine);
-    else if (incomingLine === baseLine) result.push(localLine);
-    else conflicts.push(index + 1);
-  }
-  if (conflicts.length) return { conflict: true, lines: conflicts };
-  return { content: result.filter((line) => line !== undefined).join("\n"), changed: true };
-}
 
-function baseForEntry(root, installedEntry, local) {
+function baseForEntry(root, installedEntry, local, recovered) {
+  if (recovered != null) return { content: recovered, source: "recovered-upstream-transaction" };
   const snapshot = snapshotContent(root, installedEntry);
-  if (snapshot != null) return { content: snapshot, source: installedEntry.baseSnapshot };
+  if (snapshot != null) return { content: snapshot, source: installedEntry.baseKind === "upstream" ? installedEntry.baseSnapshot : "legacy-snapshot-unverified" };
   if (installedEntry?.installedSha256 && local != null && sha256(local) === installedEntry.installedSha256) {
     return { content: local, source: "legacy-installed-hash" };
   }
   return { content: null, source: installedEntry ? "legacy-base-unavailable" : "new-entry" };
 }
 
-function decisionFor({ root, entry, installedEntry, incoming }) {
+function decisionFor({ root, entry, installedEntry, incoming, recovered }) {
   // ownedContent excludes whitespace outside the managed section. Compare the
   // same boundary, otherwise every repeated update rewrites unchanged sections.
   if (entry.mode === "managed-section") incoming = incoming.trimEnd();
+  if (!isApprovedConfigPath(entry.path) || hasSymlinkComponent(root, entry.path)) throw new Error(`Unsafe managed update path: ${entry.path}`);
   const local = ownedContent(root, entry);
-  const base = baseForEntry(root, installedEntry, local);
+  const base = baseForEntry(root, installedEntry, local, recovered);
   const evidence = {
     baseSha256: base.content == null ? installedEntry?.installedSha256 ?? null : sha256(base.content),
     localSha256: local == null ? null : sha256(local),
     incomingSha256: sha256(incoming),
     baseSource: base.source
   };
-  if (!installedEntry) {
+  const structuredHost = [".claude/settings.json", ".codex/hooks.json", ".mcp.json", ".codex/config.toml"].includes(entry.path);
+  if (!installedEntry && local === incoming) return { path: entry.path, mode: entry.mode, action: "UNCHANGED", incoming, local, base: incoming, evidence };
+  if (!installedEntry && !(structuredHost && local != null)) {
     return local == null
       ? { path: entry.path, mode: entry.mode, action: "CREATE", incoming, local, base: null, evidence }
       : { path: entry.path, mode: entry.mode, action: "NEEDS_REVIEW", reason: "unowned local path exists", incoming, local, base: null, evidence };
   }
   if (local == null) {
-    return { path: entry.path, mode: entry.mode, action: "NEEDS_REVIEW", reason: "managed path is missing", incoming, local, base: base.content, evidence };
+    return { path: entry.path, mode: entry.mode, action: "CREATE", reason: "restore missing kit-owned file", incoming, local, base: base.content, evidence };
   }
+  if (structuredHost) {
+    try {
+      const next = entry.path.endsWith(".toml") ? mergeHostToml(local, incoming, base.content) : mergeHostJson(local, incoming, base.content);
+      return { path: entry.path, mode: entry.mode, action: next === local ? "PRESERVE_LOCAL" : "MERGE", next, incoming, local, base: base.content, evidence };
+    } catch (error) {
+      return { path: entry.path, mode: entry.mode, action: "NEEDS_REVIEW", reason: error.message, incoming, local, base: base.content, evidence };
+    }
+  }
+  if (local === incoming) return { path: entry.path, mode: entry.mode, action: "UNCHANGED", incoming, local, base: base.content, evidence };
+  if (base.source === "legacy-snapshot-unverified") return { path: entry.path, mode: entry.mode, action: "NEEDS_REVIEW", reason: "historical baseline may contain local edits; agent must recover upstream or review the saved inputs", incoming, local, base: base.content, evidence };
   if (base.content == null) {
     return { path: entry.path, mode: entry.mode, action: "NEEDS_REVIEW", reason: "legacy base snapshot unavailable for modified content", incoming, local, base: null, evidence };
   }
@@ -139,27 +140,54 @@ function decisionFor({ root, entry, installedEntry, incoming }) {
 
 export function planUpdate(options, deps = {}) {
   const runner = deps.runner ?? createRunner();
-  const root = requireGitRoot(runner, path.resolve(options.target));
+  const root = requireRepositoryRoot(runner, path.resolve(options.target));
+  for (const rel of [".ai-agent-kit/installation.json", ".ai-agent-kit/transactions", ".ai-agent-kit/backups", ".ai-agent-kit/conflicts", ".ai-agent-kit/baselines"]) if (hasSymlinkComponent(root, rel)) throw new Error(`Unsafe update metadata path: ${rel}`);
   const installation = readInstallation(root);
   if (!installation) throw new Error("AI Agent Kit is not installed in this repository.");
+  if (!Array.isArray(installation.managedFiles)) throw new Error("Invalid installation ownership metadata");
+  for (const entry of installation.managedFiles) if (!isApprovedConfigPath(normalizeRelPath(entry.path))) throw new Error("Invalid installation ownership path");
+  const legacyBaselines = recoverLegacyBaselines(root, installation.managedFiles);
   const selectedAdapters = installedAdapterIds(installation);
-  const files = incomingFiles({ selectedAdapters }, deps.scaffoldFiles);
+  const files = adaptFilesToRepository(incomingFiles({ selectedAdapters }, deps.scaffoldFiles), resolveRepository(runner, root));
+  const optionalRunner = { run: (command, args, runOptions) => runner.run(command, args, { ...runOptions, timeout: 5000 }) };
+  filterOptionalIntegrations(files, { codegraph: checkCodeGraph(optionalRunner, root), cocoindex: checkCocoIndex(optionalRunner, root) });
   const plan = createOwnershipPlan(files, { selectedAdapters })
     .filter((entry) => files.has(entry.path))
     .map((entry) => decisionFor({
       root,
       entry,
       installedEntry: (installation.managedFiles ?? []).find((candidate) => candidate.path === entry.path),
-      incoming: files.get(entry.path)
+      incoming: files.get(entry.path),
+      recovered: legacyBaselines.get(entry.path)
     }));
   const retired = (installation.managedFiles ?? [])
     .filter((entry) => !files.has(entry.path))
     .map((entry) => ({ path: entry.path, mode: entry.mode, action: "PRESERVE_RETIRED", reason: "no longer managed by incoming version" }));
+  if (options.resolutions) {
+    const rel = normalizeRelPath(options.resolutions);
+    if (hasSymlinkComponent(root, rel)) throw new Error("Unsafe update resolution path");
+    const file = path.join(root, rel);
+    const stat = fs.statSync(file);
+    if (!stat.isFile() || stat.size > 10 * 1024 * 1024) throw new Error("Update resolutions must be a bounded JSON file");
+    const resolutions = JSON.parse(fs.readFileSync(file, "utf8"));
+    if (!Array.isArray(resolutions)) throw new Error("Update resolutions must be an array");
+    const seen = new Set();
+    for (const resolution of resolutions) {
+      const decision = plan.find(item => item.path === resolution.path);
+      if (!decision || decision.action !== "NEEDS_REVIEW" || seen.has(resolution.path)) throw new Error("Unknown, duplicate, or unnecessary update resolution. Use the exact package version that created the conflict evidence; npm may have restored the old dependency after activation failed.");
+      seen.add(resolution.path);
+      for (const field of ["baseSha256", "localSha256", "incomingSha256"]) if (resolution[field] !== decision.evidence[field]) throw new Error(`Stale update resolution: ${resolution.path}`);
+      if (typeof resolution.content !== "string" || resolution.content.includes("<<<<<<<") || resolution.content.includes(">>>>>>>")) throw new Error("Resolution must contain reviewed content without conflict markers");
+      if (decision.mode === "managed-section" && (!resolution.content.startsWith("<!-- BEGIN @hunpeolabs/ai-agent-kit managed -->") || !resolution.content.trimEnd().endsWith("<!-- END @hunpeolabs/ai-agent-kit managed -->"))) throw new Error("Resolution must preserve managed section boundaries");
+      Object.assign(decision, { action: "MERGE", next: resolution.content, reason: "reviewed resolution matches all three inputs" });
+    }
+  }
   const decisions = [...plan, ...retired].sort((left, right) => left.path.localeCompare(right.path));
   return {
     schemaVersion: 1,
     operation: "update",
     repositoryRoot: root,
+    sourceControl: resolveRepository(runner, root),
     installedVersion: installation.version ?? "legacy",
     incomingVersion: deps.packageVersion ?? getPackageVersion(),
     repositoryCommit: getCommit(runner, root),
@@ -176,7 +204,8 @@ function replaceOwnedSection(fullText, ownedText) {
   const begin = fullText.indexOf("<!-- BEGIN @hunpeolabs/ai-agent-kit managed -->");
   const endMarker = "<!-- END @hunpeolabs/ai-agent-kit managed -->";
   const end = fullText.indexOf(endMarker);
-  if (begin < 0 || end < begin) return ownedText;
+  if (begin < 0 && end < 0) return `${fullText}${fullText.endsWith("\n") ? "\n" : "\n\n"}${ownedText}`;
+  if (begin < 0 || end < begin) throw new Error("Incomplete managed section; preserve the file and review its boundaries");
   return `${fullText.slice(0, begin)}${ownedText.trimEnd()}${fullText.slice(end + endMarker.length)}`;
 }
 
@@ -212,15 +241,19 @@ export function applyUpdate(options, deps = {}) {
   fs.mkdirSync(backupRoot, { recursive: true });
   try {
     write(path.relative(root, path.join(txRoot, "journal.json")), `${JSON.stringify({ ...plan, status: "PLANNED" }, null, 2)}\n`);
-    for (const decision of plan.decisions) {
-      if (decision.action === "NEEDS_REVIEW") {
-        const artifactDir = path.join(conflictRoot, decision.path);
-        write(path.relative(root, path.join(artifactDir, "base.txt")), decision.base ?? `UNAVAILABLE\nsha256=${decision.evidence.baseSha256 ?? "unknown"}\n`);
-        write(path.relative(root, path.join(artifactDir, "local.txt")), decision.local ?? "MISSING\n");
-        write(path.relative(root, path.join(artifactDir, "incoming.txt")), decision.incoming);
-        write(path.relative(root, path.join(artifactDir, "metadata.json")), `${JSON.stringify({ action: decision.action, reason: decision.reason, evidence: decision.evidence }, null, 2)}\n`);
-        continue;
+    if (plan.summary.NEEDS_REVIEW) {
+      const conflicts = plan.decisions.filter(item => item.action === "NEEDS_REVIEW");
+      for (const decision of conflicts) {
+        const directory = path.join(conflictRoot, decision.path);
+        for (const [name, content] of Object.entries({ "base.txt": decision.base ?? "BASE UNAVAILABLE", "local.txt": decision.local ?? "MISSING", "incoming.txt": decision.incoming, "metadata.json": JSON.stringify({ reason: decision.reason, evidence: decision.evidence }, null, 2) })) write(path.relative(root, path.join(directory, name)), content);
       }
+      const resolutionFile = path.relative(root, path.join(conflictRoot, "resolutions.json"));
+      write(resolutionFile, JSON.stringify(conflicts.map(item => ({ path: item.path, ...item.evidence, content: null })), null, 2) + "\n");
+      const report = { ...plan, transactionId: txId, status: "NEEDS_REVIEW", resolutionFile, nextAction: "Ask your agent to review the saved base/local/incoming files, fill the resolution file, then retry this update with --resolutions. Keep the existing installation; do not delete it." };
+      write(path.relative(root, path.join(txRoot, "report.json")), JSON.stringify(report, null, 2) + "\n");
+      return report;
+    }
+    for (const decision of plan.decisions) {
       if (!["CREATE", "UPDATE", "MERGE"].includes(decision.action)) continue;
       const rel = normalizeRelPath(decision.path);
       const target = path.join(root, rel);
@@ -235,21 +268,21 @@ export function applyUpdate(options, deps = {}) {
       write(rel, next);
     }
     const selectedAdapters = installedAdapterIds(readInstallation(root));
-    const updateFiles = incomingFiles({ selectedAdapters }, deps.scaffoldFiles);
+    const updateFiles = new Map(plan.decisions.filter(item => item.incoming != null).map(item => [item.path, item.incoming]));
     const activeEntries = createOwnershipPlan(updateFiles, { selectedAdapters })
-      .filter((entry) => fs.existsSync(path.join(root, entry.path)));
+      .filter((entry) => (plan.sourceControl.type === "git" || entry.path !== ".gitignore") && fs.existsSync(path.join(root, entry.path)));
     const previousInstallation = readInstallation(root);
     const finalizedEntries = finalizeOwnership(root, activeEntries, plan.incomingVersion);
     const managedFiles = finalizedEntries.map((entry) => {
       const decision = plan.decisions.find((candidate) => candidate.path === entry.path);
-      if (decision?.action === "NEEDS_REVIEW") {
+      if (!decision || decision.incoming == null || decision.action === "NEEDS_REVIEW") {
         const previous = previousInstallation.managedFiles?.find((candidate) => candidate.path === entry.path);
         return previous ?? entry;
       }
-      const content = ownedContent(root, entry);
+      const content = decision.incoming;
       const baseSnapshot = `.ai-agent-kit/baselines/${plan.incomingVersion}/${entry.path}`;
       write(baseSnapshot, content);
-      return { ...entry, baseSnapshot, baseSha256: sha256(content) };
+      return { ...entry, baseKind: "upstream", installedSha256: sha256(content), baseSnapshot, baseSha256: sha256(content) };
     });
     const activePaths = new Set(managedFiles.map((entry) => entry.path));
     for (const retired of previousInstallation.managedFiles ?? []) {
@@ -261,6 +294,8 @@ export function applyUpdate(options, deps = {}) {
       version: plan.incomingVersion,
       contractVersion: 3,
       repositoryCommit: plan.repositoryCommit,
+      sourceControl: plan.sourceControl,
+      runtimeMode: plan.sourceControl.type === "git" ? "governed" : "guidance",
       managedFiles
     };
     write(".ai-agent-kit/installation.json", `${JSON.stringify(nextInstallation, null, 2)}\n`);
@@ -296,5 +331,6 @@ Decisions:
 ${plan.decisions.map((item) => `- ${item.action}: ${item.mode ?? "retired"}: ${item.path}${item.reason ? ` — ${item.reason}` : ""}`).join("\n") || "- None"}
 
 ${mode === "DRY RUN" ? "No files were modified." : "Transaction evidence was written under .ai-agent-kit/."}
+${plan.nextAction ?? "Keep working in your agent. Reload the host if it has cached the previous hooks."}
 No Git operations were performed.`;
 }

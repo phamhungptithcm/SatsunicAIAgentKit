@@ -45,6 +45,31 @@ function hook(root, file, event, extra = {}) {
   return JSON.parse(result.stdout);
 }
 
+test("F05/F06: interleaved tools reuse fresh evidence and concurrent status stays read-only", t => {
+  const root = fixture(t), current = task(root, session(root));
+  assert.equal(stop(root, current).status, "PASSED");
+  const output = hook(root, "governed_action_gateway", { session_id: current.session_id, tool_name: "Bash", tool_input: { command: "git status --short" } });
+  assert.equal(output.hookSpecificOutput.permissionDecision, "deny");
+  assert.match(output.hookSpecificOutput.permissionDecisionReason, /bounded read-only/);
+  const safeStatus = "git --no-pager --no-optional-locks -c core.fsmonitor=false -c status.submoduleSummary=false status --ignore-submodules=all --short";
+  assert.deepEqual(hook(root, "governed_action_gateway", { session_id: current.session_id, tool_name: "Bash", tool_input: { command: safeStatus } }), {});
+  assert.equal(stop(root, current).status, "PASSED");
+  // Even a non-classified tool that reactivates the session must not invalidate
+  // the actual candidate/requirements/policy-bound verification evidence.
+  assert.deepEqual(hook(root, "governed_action_gateway", { session_id: current.session_id, tool_name: "Bash", tool_input: { command: "node --version" } }), {});
+  assert.equal(stop(root, current).status, "PASSED");
+  assert.equal(controlEvents(root, "runner.turn").length, 1);
+  bindChatTask({ target: root, id: "FIX", session: current });
+  const reviewer = session(root, "codex", "reviewer");
+  const read = hook(root, "governed_action_gateway", { session_id: reviewer.session_id, tool_name: "Bash", tool_input: { command: safeStatus } });
+  assert.deepEqual(read, {});
+  const write = hook(root, "governed_action_gateway", { session_id: reviewer.session_id, tool_name: "Bash", tool_input: { command: "touch new-file" } });
+  assert.equal(write.hookSpecificOutput.permissionDecision, "deny");
+  fs.writeFileSync(path.join(root, "app.txt"), "broken");
+  assert.notEqual(stop(root, current).status, "PASSED");
+  assert.equal(controlEvents(root, "runner.turn").length, 2);
+});
+
 for (const adapter of ["codex", "claude"]) {
   test(`S01 ${adapter}: help has no engineering task, no worker, no checks`, t => {
     const root = fixture(t), current = session(root, adapter);
@@ -154,11 +179,13 @@ test("S15: installed script protocol preserves native permissions and reads actu
   assert.equal(malformed.hookSpecificOutput.permissionDecision, "deny");
   assert.equal("continue" in malformed, false, "Codex rejects this field for PreToolUse");
 });
-test("S16: installed Stop with missing runtime terminates blocked without model loop", t => {
+test("S16: unavailable runtime reports blocked with host-compatible Stop output", t => {
   const root = fixture(t);
   fs.unlinkSync(path.join(root, "node_modules/@hunpeolabs/ai-agent-kit"));
   const result = hook(root, "final_task_report", { hook_event_name: "Stop", session_id: "chat-1" });
-  assert.equal(result.continue, false); assert.match(result.systemMessage, /BLOCKED/);
+  assert.equal("continue" in result, false); assert.match(result.systemMessage, /BLOCKED/);
+  const claude = hook(root, "final_task_report", { hook_event_name: "Stop", session_id: "chat-1" }, { AI_AGENT_KIT_ADAPTER: "claude" });
+  assert.equal(claude.continue, false); assert.match(claude.systemMessage, /BLOCKED/);
 });
 test("S17: work router binds the current host automatically without changing its parent environment", t => {
   const root = fixture(t); session(root);
@@ -206,4 +233,28 @@ test("S21: policy drift requires exact independent signature; stale and writer a
   assert.equal(migrate("fixture-writer").status, "PINNED");
   assert.equal(loadVerificationPolicy(root).checks[0].id, "regression");
   assert.throws(() => migrate("fixture-writer"), /payload|hash|match|nonce/i);
+});
+
+
+test("W02: installed SessionStart reinforces output selection and review on start and resume", t => {
+  for (const adapter of ["codex", "claude"]) {
+    const root = fixture(t), sessionId = `writing-${adapter}`;
+    const invoke = source => hook(root, "chat_session", { hook_event_name: "SessionStart", session_id: sessionId, source }, { AI_AGENT_KIT_ADAPTER: adapter });
+    const fresh = invoke("startup");
+    const current = inspectChatSession({ target: root, adapter, sessionId });
+    assert.equal(current.task_id, null, "help remains task-free");
+    task(root, current, `WRITING-${adapter}`);
+    const resumed = invoke("resume");
+    assert.equal(inspectChatSession({ target: root, adapter, sessionId }).task_id, `WRITING-${adapter}`);
+    for (const result of [fresh, resumed]) {
+      assert.equal(result.hookSpecificOutput.hookEventName, "SessionStart");
+      const context = result.hookSpecificOutput.additionalContext;
+      assert.match(context, /Before each user-facing message/);
+      assert.match(context, /profile from \.ai\/core\/output-contract\.md/);
+      assert.match(context, /humanize-writing\/SKILL\.md/);
+      assert.match(context, /does not certify writing quality/);
+      assert.equal("decision" in result, false);
+      assert.equal("permissionDecision" in result.hookSpecificOutput, false);
+    }
+  }
 });

@@ -1,0 +1,986 @@
+
+> @hunpeolabs/ai-agent-kit@2.1.0 check
+> npm run lint && npm run typecheck && npm test && npm run validate:capabilities && npm run eval:pulse && npm run eval:gate && npm run eval:system-design && npm run eval:team && npm run eval:routing && npm run eval:intent && npm run eval:memory && npm run conformance:adapters && npm run evidence:verify && npm run security:supply-chain && npm run build && npm run smoke:packed
+
+
+> @hunpeolabs/ai-agent-kit@2.1.0 lint
+> node scripts/lint.mjs
+
+lint passed (202 files)
+
+> @hunpeolabs/ai-agent-kit@2.1.0 typecheck
+> node scripts/typecheck.mjs
+
+syntax validation passed (188 files)
+
+> @hunpeolabs/ai-agent-kit@2.1.0 test
+> node --test
+
+✔ adapter registry is a validated, explicit capability contract (4.772ms)
+✔ canonical Copilot adapter exposes every declared surface (1.889583ms)
+✔ Agent Skills, MCP, and optional A2A compatibility pass conformance (12.641417ms)
+✔ adapter and standards CLI parsers reject ambiguous input (0.62825ms)
+✔ portable adapter fixture covers the complete governed lifecycle (0.638292ms)
+✔ Copilot hook allows inspection and gates mutations and releases (229.361417ms)
+✔ bootstrap creates local AI-agent files without staging, branch, commit, push, or MR (1858.191916ms)
+✔ bootstrap is idempotent and does not duplicate managed sections or skills (3130.777ms)
+✔ dirty developer application changes remain untouched (1625.7335ms)
+✔ existing AGENTS.md content is preserved with a managed section (1519.282416ms)
+✔ dry run modifies nothing and performs no installs or indexing (197.354ms)
+✔ forbidden bootstrap options fail before any work (0.4145ms)
+✔ bootstrap defaults to fast policy-only mode unless deep setup is requested (0.192667ms)
+✔ governed and full presets preserve the same quality contract (3249.284625ms)
+✔ minimal preset is not exposed until its quality contract is validated (0.1755ms)
+✔ single-adapter bootstrap does not generate the excluded adapter skills (2001.414958ms)
+✔ multi-adapter selection installs only requested native surfaces (929.546542ms)
+✔ status, doctor, and diff are read-only (2002.271458ms)
+✔ update and uninstall require an explicit mode and previews preserve files (1878.77325ms)
+✔ manifest drives contract completeness and detects drift outside the old core subset (1586.760875ms)
+✔ managed-section ownership ignores human content outside kit markers (1627.184417ms)
+✔ lifecycle previews surface modified ownership instead of claiming safe removal (1788.825208ms)
+✔ canonical contract manifest covers every shipped .ai file (50.799625ms)
+✔ ownership and contract metadata cannot escape the repository root (74.439125ms)
+✔ bootstrap refuses to write through repository symlinks (178.089416ms)
+✔ bootstrap rejects symlinked canonical skill resources (1924.245542ms)
+✔ bootstrap installs host-loadable skill frontmatter and executable resources (1022.099291ms)
+✔ bootstrap bounds canonical skill resource size (1892.984375ms)
+✔ Python skill sync rejects symlinked canonical resources (65.106875ms)
+✔ Python skill sync bounds canonical resource size (51.956458ms)
+✔ Python skill sync refuses symlinked generated destinations (49.387792ms)
+✔ detector reads dependency manifests and records framework versions (71.946875ms)
+✔ tool installation is separate, pinned, and requires explicit apply (86.43525ms)
+✔ CLI version comes from package.json (0.211542ms)
+✔ activation menu previews or imports the selected kit preset (1648.505584ms)
+✔ activation guidance preserves the runtime needed by installed verification hooks (0.63725ms)
+✔ Codex and Claude installations deliver the same chat workflow without launching a worker (2320.440583ms)
+✔ external bootstrap runs chat hooks without a project package dependency (3854.616292ms)
+✔ postinstall imports governed kit only for a direct project dependency (1352.348958ms)
+✔ postinstall skips package development, global, and transient npx installs (0.841917ms)
+✔ target argument parser rejects state-changing lifecycle execution (0.10175ms)
+✔ prompt commands print the catalog and named prompts (1.253542ms)
+✔ prompt command shows available names when no name is provided (0.32775ms)
+✔ prompt command rejects unknown names with available prompts (0.388084ms)
+✔ failure rolls back generated AI configuration and preserves diagnostics (1578.523125ms)
+✔ runner blocks forbidden Git and remote API operations (0.216041ms)
+✔ command policy classifies safe, review-required, and forbidden commands (160.118833ms)
+✔ approval validator binds approved paths to the actual diff (281.761125ms)
+✔ behavioral evaluation schema is executable without model credentials (53.884ms)
+✔ repository intelligence excludes its own state without stripping dot-prefixed paths (177.4845ms)
+✔ repository intelligence check continues in degraded mode when optional indexes are missing (460.274ms)
+✔ full agent configuration validation accepts optional-index degraded mode (2033.393084ms)
+✔ configuration validation still rejects generated skill drift (1703.816291ms)
+✔ agent configuration validation rejects malformed and tagged YAML scalars (2171.974417ms)
+✔ governed runtime enforces state, capability, policy, and evidence integrity (1122.966625ms)
+✔ runtime CLI parser preserves repeated capabilities and evidence (0.448167ms)
+✔ v0.5 lifecycle and context parsers require explicit, bounded commands (0.15325ms)
+✔ three-way update merges non-overlapping edits and preserves dry-run decisions (2240.373958ms)
+✔ overlapping update edits preserve local content and emit review artifacts (2192.733625ms)
+✔ update fault injection rolls back managed files and installation metadata (7241.590459ms)
+✔ legacy v0.1.0 through v0.4.0 ownership fixtures update unchanged files safely (6385.898875ms)
+✔ task-aware context compiler is deterministic, provenance-rich, and never READY when stale (3364.248917ms)
+✔ universal action gateway binds decisions to capability, envelope, and execution receipts (1729.852083ms)
+✔ Claude and Codex governed adapters share one fail-closed decision engine (741.021917ms)
+✔ zero-trust MCP broker denies drift and security fixtures offline (1408.370625ms)
+✔ MCP credentials and sensitive results never enter receipts or returned evidence (667.519959ms)
+✔ build SBOM is valid SPDX and contains the package version (3.487042ms)
+✔ F05/F06: interleaved tools reuse fresh evidence and concurrent status stays read-only (21761.901875ms)
+✔ S01 codex: help has no engineering task, no worker, no checks (477.304917ms)
+✔ S02 codex: real Stop executes checks and saves completion; duplicate Stop is free (10426.878041ms)
+✔ S01 claude: help has no engineering task, no worker, no checks (420.30375ms)
+✔ S02 claude: real Stop executes checks and saves completion; duplicate Stop is free (10017.252917ms)
+✔ S03: two chats cannot bind the same task or run two writers in one workspace (814.135416ms)
+✔ S04: resume and compaction retain binding; fork starts without borrowing a task (473.704583ms)
+✔ S05: environment conflicts and unknown sessions never select latest task (420.497417ms)
+✔ S06: same session ID in separate repositories cannot borrow state (505.311875ms)
+✔ S07: interruption preserves task and budgets, explicit resume restores it (9454.150625ms)
+✔ S08: changed candidate invalidates completion and runs fresh checks (16320.525583ms)
+✔ S09: missing review stops the conversation without a retry or fake completion (10380.068209ms)
+✔ S10: failed checks allow one repair continuation, unchanged repeated Stop cannot loop (16296.958ms)
+✔ S11: no-task read-only shell is allowed; unbound mutation cannot pass Stop (550.954291ms)
+✔ S12: completed task can be followed by a new task without losing old ownership (7962.814833ms)
+✔ S13: Claude session environment is shell-safe and preserves earlier variables (292.947375ms)
+✔ S14: hook input rejects malformed, oversized and non-object payloads (2.484583ms)
+✔ S15: installed script protocol preserves native permissions and reads actual stdin (669.373167ms)
+✔ S16: unavailable runtime reports blocked with host-compatible Stop output (160.595209ms)
+✔ S17: work router binds the current host automatically without changing its parent environment (652.953958ms)
+✔ S18: explicitly configured legacy worker task is bound at SessionStart (292.034166ms)
+✔ S19: SessionEnd preserves completed status for the next task on resume (7536.083166ms)
+✔ S20: no-task second chat cannot mutate while another chat owns the workspace (610.122417ms)
+✔ S21: policy drift requires exact independent signature; stale and writer approvals fail (707.713084ms)
+✔ delivery JSON retries transient Windows EPERM without removing the old file (11.051417ms)
+✔ delivery JSON retries transient Windows EACCES without removing the old file (3.157417ms)
+✔ delivery JSON retries transient Windows EBUSY without removing the old file (4.343583ms)
+✔ persistent Windows denial exhausts the retry budget, preserves the original and cleans the temporary file (2.475792ms)
+✔ delivery JSON fails immediately for linux EPERM (1.663375ms)
+✔ delivery JSON fails immediately for darwin EACCES (2.190208ms)
+✔ delivery JSON fails immediately for win32 ENOSPC (2.166167ms)
+✔ delivery JSON fails immediately for win32 ENOENT (1.444667ms)
+✔ final review records reviewed dimensions and becomes stale after code changes (352.500792ms)
+✔ final review fails closed and appears in the final report (349.500583ms)
+✔ final review rejects a tampered hash chain (128.950791ms)
+✔ final review preserves fix history across cycles and only passes on the latest clean cycle (309.202666ms)
+✔ PASSED review rejects incomplete dimensions and unresolved high findings (122.34575ms)
+✔ legacy PASSED declaration cannot satisfy managed final review (286.624625ms)
+✔ J01: fresh install does not start optional MCP executables that are absent (1709.116792ms)
+✔ J02: first npm lifecycle can propose real checks before npm writes the lockfile (1560.985083ms)
+✔ J03: ordinary quoted Codex tables merge without making the user edit configuration (0.861125ms)
+✔ J04: malformed user settings name the broken file and roll back without losing it (303.218584ms)
+✔ J05: one reinstall restores a missing launcher and keeps customized skills (2446.21025ms)
+✔ J06: an invalid task command does not tell the user to reinstall a healthy runtime (1609.336792ms)
+✔ J07: damaged installation metadata stops early with a specific recovery path (65.33775ms)
+✔ J08: existing custom MCP and disabled hooks survive optional-tool fallback (1428.957042ms)
+✔ J09: missing optional tools retire only unchanged kit-owned MCP registrations (0.328209ms)
+✔ J10: protected host-work bridge accepts only intake and binds results to exact session and arguments (112.755208ms)
+✔ skill routing and compiled context are bound into team dispatch provenance (323.946ms)
+✔ proof and passport use the same fail-closed production readiness contract (892.032417ms)
+✔ real READY proof can issue and verify a change passport (30100.876916ms)
+✔ CLI returns nonzero for denied runtime decisions and NOT_READY proof (504.3755ms)
+✔ ingest transaction resumes after a handoff-to-team-state interruption (164.624917ms)
+✔ ingest recovery completes analytics and journal once after team state commits (161.768792ms)
+✔ native cancellation stays pending without a host bridge and completes with confirmation (191.320458ms)
+✔ outcome comparison includes setup, failures and rework; unknown cost stays unknown (1.441208ms)
+✔ live benchmark reports absent or incomplete usage as unavailable (0.139625ms)
+✔ live benchmark sums real turns without double-counting cached input (0.446167ms)
+✔ live benchmark keeps failures and missing telemetry in the denominator (0.212208ms)
+✔ CLI supervisor runs checks even when agent claims done and retries with real diagnostics (15576.034042ms)
+✔ three observed failed patches stop before fourth agent and remain blocked across processes (28732.39125ms)
+✔ unchanged claims exhaust persisted turn budget without falsely counting substantive patches (13633.557792ms)
+✔ agent nonzero exit and timeout cannot become success even with passing checks (13898.952958ms)
+✔ required independent review remains blocking after automatic green checks (9762.592334ms)
+✔ agent cannot weaken pinned checks to produce green completion (2106.8085ms)
+✔ agent cannot replace task requirements while producing green checks (5995.259958ms)
+✔ Stop executes fresh checks, missing binding blocks, forged supervisor token cannot skip (14061.236833ms)
+✔ supervisor lock prevents concurrent writers on the same candidate (8179.484083ms)
+✔ user cancellation stops the worker and preserves pending validation for resume (2035.351125ms)
+✔ npm detection preserves real suite stages and never replaces established policy (130.359625ms)
+✔ CI executes the same candidate-bound policy and rejects deleted stages (4448.512459ms)
+✔ supervisor retries selected checks without opening deferred release recovery (13785.75575ms)
+✔ beginner entry point shows why/output/location/next without inventing completed documents (696.372875ms)
+✔ contract refuses broken links, stale documents, cycles and unresolved implementation decisions (5809.907292ms)
+✔ new repositories begin discovery and HTML safely displays untrusted user content (772.08425ms)
+✔ untracked installed dependencies do not block source evidence while lockfiles remain bound (5182.268667ms)
+✔ direct runtime transition cannot bypass changed product documents (4141.91325ms)
+✔ contract binding retries the same requirements after an interrupted mirror write (6296.321ms)
+✔ concurrent contract bindings cannot split flow/task/mirror revisions (6482.055541ms)
+✔ actual command evidence rejects failures, unauthorized commands and changes outside approved scope (8012.186791ms)
+✔ a later failed execution cannot hide behind an earlier passing receipt (6682.588416ms)
+✔ checks reject expired or missing execution authority before running a command (4000.27525ms)
+✔ authenticated review rejects invented references, self review and changed signed content (13601.575666ms)
+✔ authenticated review requires execution even with normalized lowercase statuses and refuses hidden secrets (5368.374667ms)
+✔ failed atomic review write preserves retry authority and concurrent signed submissions form one chain (12603.3555ms)
+✔ real defect reproduction, fix, executed regression and fresh authenticated review preserve the loop (13033.463709ms)
+✔ changed specs and revoked reviewer authority invalidate downstream acceptance (7366.217458ms)
+✔ release/sanity require signed operator evidence bound to the exact artifact and environment (86949.497625ms)
+✔ production policy identifies legacy gaps without inventing assurance (5898.709458ms)
+✔ production contract binds every document control, stack, budget, story and timeline (13989.687625ms)
+✔ product inventory is read-only, explicit and rejects corrupt or linked flows (4583.30875ms)
+✔ delivery view commands keep the execution namespace distinct from Genesis (3565.447416ms)
+✔ release-scoped transition and product records cannot reuse handoff-only evidence (57548.0665ms)
+✔ demo creates a complete redacted proof pack without network dependencies (8.0935ms)
+✔ proof HTML escapes evidence-derived text and output cannot escape the repository (2.078375ms)
+✔ policy CLI creates a trusted key, initializes, signs, and verifies a bundle (9.733917ms)
+✔ proof and policy parsers require explicit bounded actions (1.127375ms)
+✔ policy simulation is read-only and never records or executes (153.10925ms)
+✔ failure lab previews safely, redacts output, and requires explicit execution (52.430917ms)
+✔ change passport signs READY proof and rejects tampering or untrusted identity (416.711875ms)
+✔ proof readiness fails closed when receipt integrity is tampered (580.813542ms)
+✔ proof binds workcell type, execution mode, and incomplete team readiness (280.685958ms)
+✔ post-publish sanity checks exact registry bytes and exercises a clean installed CLI (5.53325ms)
+✔ publication uploads once, resumes identical uploads, and never overwrites an existing version (1.580791ms)
+✔ downloaded release artifact rejects wrong commit, version, repository and changed bytes (681.400209ms)
+✔ GitHub finalization requires registry readback and repairs only draft tags with an exact lease (395.253166ms)
+✔ post-publish sanity fails closed on integrity mismatch and untrusted download location (0.308291ms)
+✔ post-publish sanity rejects clean-install failures and misleading installed version (3.320375ms)
+✔ post-publish sanity enforces network body budgets before parsing or installing (0.441417ms)
+✔ registry processing retries transient metadata visibility within a finite budget (2.566375ms)
+✔ supply-chain check follows the unified publisher and rejects weakened publication (505.82425ms)
+✔ test/reference-node/service.mjs (53.66925ms)
+✔ F01/F02/F07: guards preserve native permissions, reject escapes and accept scoped DEGRADED evidence (199.516875ms)
+✔ F03/F08: EN/VI read-only requests and corrections retain constraints across routing and action authorization (554.4ms)
+✔ F04: any mandatory skill or task fact excluded by budget blocks the pack (260.370292ms)
+✔ F06: read-only shell capability is a bounded command grammar, not arbitrary Bash (0.4865ms)
+✔ F09/F10/F11/F12: merged config, repeat installs, Python-free hooks, offline runtime and progress report (3864.238708ms)
+✔ F07: missing optional indexes do not block an otherwise intact installation (1553.490833ms)
+✔ D01: intake reports protected regression additions without bypassing migration (303.888875ms)
+✔ host TOML merge preserves existing permissions and is idempotent (72.575709ms)
+✔ W01: writing review reaches coding context once without replacing the task skill (1941.597334ms)
+✔ SEO/GEO contract accepts the canonical positive fixture (74.202167ms)
+✔ SEO/GEO contract rejects the bundled negative fixture (71.851167ms)
+✔ SEO/GEO contract rejects canonical cycles (69.246917ms)
+✔ SEO/GEO contract rejects non-reciprocal hreflang alternates (71.53925ms)
+✔ SEO/GEO contract rejects stale publishable evidence (71.517042ms)
+✔ SEO/GEO contract rejects conflicting purpose-specific crawler decisions (82.9495ms)
+✔ SEO/GEO contract requires evidence fields for measured outcomes (81.57225ms)
+✔ SEO/GEO contract enforces the bundled JSON Schema before semantic checks (83.255958ms)
+✔ SEO/GEO contract rejects claims scoped to unknown routes (72.044708ms)
+✔ SEO/GEO contract requires hreflang locale to match its target route (71.512458ms)
+✔ SEO/GEO contract rejects reversed measurement windows (65.698042ms)
+✔ SEO/GEO contract rejects symlink inputs (69.868791ms)
+✔ SEO/GEO contract handles long acyclic canonical graphs without recursion (110.88525ms)
+✔ skill mirroring preserves frontmatter, YAML syntax and Python execution (36.146125ms)
+✔ Python and JavaScript sync produce identical host-loadable resources (37.11325ms)
+✔ skill router selects a weighted route and exposes match evidence (8.831875ms)
+✔ skill router abstains on ambiguity and weak or absent signals (4.5915ms)
+✔ routing coherence verifies exact priority coverage and real skill files (1.988709ms)
+✔ routing coherence rejects symlinked skill targets (3.264833ms)
+✔ routing benchmark measures accuracy, coverage, false positives, and per-route recall (8.052667ms)
+✔ skill routing CLI routes, verifies, evaluates, and fails closed (4.06825ms)
+✔ capacity model separates concurrency math from benchmark-backed replicas (76.381291ms)
+✔ capacity model calculates evidenced headroom and partial cost without false zero (65.063458ms)
+✔ capacity model rejects contradictory or unsafe numeric input (129.856917ms)
+✔ system design prompt is discoverable with natural aliases and guarded output (0.512375ms)
+✔ natural scale and cost intent automatically selects system design context (1156.741125ms)
+✔ runtime validator and model preserve provenance and uncertainty (1.1285ms)
+✔ pricing adapters normalize live data, redact keys, and verify cached hashes (16.31425ms)
+✔ benchmark evidence must bind to the normalized request (0.361166ms)
+✔ architecture artifacts detect tampering, staleness, and escape visual content (10.287542ms)
+✔ executable system-design eval rejects unsupported production claims (0.402167ms)
+✔ architecture CLI validates flags and returns nonzero for failed eval (94.0435ms)
+✔ quick start turns natural constraints into a saved guided contract (1.706958ms)
+✔ OpenAI usage normalizes cached input, deduplicates events, and estimates cost (209.77975ms)
+✔ cumulative session usage selects the latest event instead of double counting (108.50775ms)
+✔ unknown exact model keeps token totals but marks cost unavailable (99.932083ms)
+✔ reviewed local pricing can estimate an otherwise unknown exact model (113.526833ms)
+✔ legacy declared review cannot produce production readiness even when local criteria and gates pass (950.608541ms)
+✔ weighted progress is evidence-derived and dirty code blocks production readiness (516.468ms)
+✔ passing check evidence becomes stale after the repository commit changes (337.854ms)
+✔ CLI renders text, compact, and JSON report formats (802.04975ms)
+✔ quality evidence stores hashes instead of raw evidence sources (85.6405ms)
+✔ invalid token counters are rejected instead of becoming zero or negative usage (89.622375ms)
+✔ runtime ledgers refuse symbolic-link writes (87.913459ms)
+✔ pricing registries cannot escape the repository and summaries reject secret-like data (94.410792ms)
+✔ shared context uses revisions without making independent read claims stale (131.303208ms)
+✔ dependencies consume immutable handoffs before implementation can claim work (196.274916ms)
+✔ handoffs reject stale briefs, secrets, traversal, and write-scope expansion (144.492208ms)
+✔ conflicts block shared context until the lead records an evidence-bound decision (179.619625ms)
+✔ production-path handoff evidence is content-bound and becomes stale after drift (80.497083ms)
+✔ SQLite authority serializes concurrent writers without losing repository tasks (596.2545ms)
+Switched to a new branch 'release-candidate'
+Switched to branch 'main'
+✔ an uncommitted process crash rolls back and leaves the SQLite authority healthy (422.405ms)
+✔ canonical row tampering fails closed instead of returning forged task state (411.457042ms)
+✔ CODEOWNERS uses repository precedence and last matching rule (160.538125ms)
+✔ Git facts include deletions and both sides of a rename (228.086083ms)
+✔ integration path coverage does not broaden a single-segment glob (175.224958ms)
+✔ legacy JSON migration previews, backs up, applies once, and retains source files (534.673792ms)
+✔ repository Ed25519 trust constrains delegation, revokes keys, and rejects action replay (1047.053834ms)
+✔ coordination metrics are derived from the ledger rather than caller-provided samples (219.474875ms)
+✔ release-grade integration requires independent Ed25519 actions and exact Git evidence (2771.125709ms)
+✔ execution adapter capabilities are explicit and validated (0.872917ms)
+✔ invalid host run identity is rejected before acquiring a claim (127.189833ms)
+✔ planner reconciles repository context immediately before dispatch (44.654125ms)
+✔ host bridge dispatches dependency waves and ingests evidence-bound results (406.349709ms)
+✔ implementation waits for recorded approval while read-only discovery proceeds (163.446334ms)
+✔ structured findings are schema-validated, deduplicated, and preserve disagreement (446.081375ms)
+✔ cancel and resume make lifecycle failures explicit (47.578459ms)
+✔ team result rejects raw prompt material and malformed usage (0.175375ms)
+✔ timeouts retry bounded read work and orphan a writer (59.010959ms)
+✔ resume treats an expired claim lease as stale before the task timeout (22.047208ms)
+✔ result budget rejection happens before publishing a handoff (20.885125ms)
+✔ classifier chooses the smallest useful workcell (215.844875ms)
+✔ task creation automatically plans orchestration without requiring a second prompt (19.340666ms)
+✔ native and serial dispatch preserve one write owner and independent review (45.804666ms)
+✔ team start refreshes the shared brief after repository facts change (26.580333ms)
+✔ review findings force fix and a fresh independent review (608.568459ms)
+✔ blocking assurance findings restart implementation and downstream verification (301.971042ms)
+✔ team CLI validates contracts and exposes machine-readable reports (17.903833ms)
+✔ assignment results fail closed when reported budgets are exceeded (319.369458ms)
+✔ offline orchestration eval covers solo, feature, bug, and assurance routing (1.142792ms)
+✔ team journal is hash chained and timeline artifacts are replayable (124.316292ms)
+✔ result ingest is idempotent across client retries (111.521833ms)
+✔ recovery verifies state and reconciles a journal gap (23.855667ms)
+✔ zero-config team demo exercises approval and assurance recovery without claiming a live host (677.769125ms)
+✔ live conformance distinguishes templates from evidence-bound host attestations (0.868ms)
+✔ live conformance binds a local run and remains replayable after recording its receipt (90.998834ms)
+✔ legacy three-mode benchmark remains unverified without signed runtime receipts (0.570167ms)
+✔ Decision Chronicle is append-only, hash chained, and supersession preserves history (306.289125ms)
+✔ ledger writers fail explicitly instead of racing on the same offset (158.775375ms)
+✔ Run Envelope reports drift, builds non-destructive recovery, and exports verifiable bundles (475.572375ms)
+✔ run resume is preview-first, approval-bound, and blocked by repository drift (497.851291ms)
+✔ run resume detects untracked context created after the checkpoint (254.084708ms)
+✔ trace records reject sensitive content and symbolic-link storage (95.414959ms)
+✔ plugin lifecycle is previewable, provenance-bound, and least privilege per invocation (120.534334ms)
+✔ unverified or drifted plugins are blocked and quarantined (81.984916ms)
+✔ plugin state cannot be forged independently of the lifecycle receipt (77.679875ms)
+✔ plugin activation fails before mutation when dependencies or conflicts are unresolved (70.641875ms)
+✔ self-signed plugins remain untrusted until the signer is explicitly enrolled (65.704ms)
+✔ TraceLab demonstrates real failure states without claiming production proof (70.490042ms)
+✔ reliability benchmark preserves failures, denominators, cost unknowns, and claim boundaries (9.048375ms)
+✔ trace, run, and plugin CLI parsers reject ambiguous or unknown input (0.6355ms)
+✔ plugin init previews by default and applies a bounded keyless scaffold (71.365375ms)
+✔ CLI exposes explainable traceability and preserves nonzero unknown states (120.770834ms)
+✔ verified repeated runs create review-only improvement proposals (389.015875ms)
+✔ operator view is derived, redacted, rebuildable, and local (258.985125ms)
+✔ replays the same offline case for Claude and Codex and catches trajectory violations (4.523792ms)
+✔ blocks material eval regressions and reports confidence intervals (0.858334ms)
+✔ review metrics penalize noise and preserve explicit denominators (1.272584ms)
+✔ PR evidence is deterministic, source-linked, and fails on scope drift (628.9085ms)
+✔ policy overlays verify signatures, preserve provenance, and obey precedence (5.323458ms)
+✔ locked policy conflicts and unsupported compatibility fail closed (1.604375ms)
+✔ repository policy activation requires a trusted signer authorized for its layer (84.852291ms)
+✔ local analytics rejects content fields, reports missing data, and gates claims (76.132958ms)
+✔ memory lifecycle excludes stale, revoked, superseded, and unreachable memory (537.43325ms)
+✔ conflicting approved memory is excluded and secret-like proposals fail safely (540.146959ms)
+✔ analytics and memory ledgers refuse symbolic-link traversal (81.318791ms)
+✔ memory-entry-v3 rejects forbidden durable fields and sensitive content (216.731333ms)
+✔ SQLite memory lifecycle is revisioned, scoped, receipt-backed, and deterministic (529.926458ms)
+✔ bounded concurrent CLI proposals do not lose SQLite writes (543.345417ms)
+✔ v2 JSONL migration is previewable, backed up, idempotent, and reversible (341.759833ms)
+✔ subagent handoff candidates require current evidence, team review, and independent approval (289.522958ms)
+✔ signed memory packs reject tampering, replay, and foreign repositories (302.304583ms)
+✔ remote capability negotiation fails closed and local fallback remains explicit (181.750667ms)
+✔ unsafe database paths and malformed databases fail closed (87.222875ms)
+✔ memory artifact commands reject symlinked parent paths (195.544292ms)
+✔ hard filters precede semantic ranking and enforce default entry and token bounds (827.27475ms)
+✔ candidate review rejects evidence drift and cancelled runs cannot promote (180.529458ms)
+✔ same repository worktrees share identity while independent repositories do not (264.140334ms)
+✔ migration preview reports malformed legacy records before apply (225.715375ms)
+✔ conflicting candidates stay blocked until an evidence-bound handoff decision selects one (221.735833ms)
+✔ pulse scan is deterministic and resolves only same-language evidence by default (604.823375ms)
+✔ graph metrics cover cycles, disconnected roots, boundaries, hotspots, and blast radius (194.852208ms)
+✔ scanner bounds candidate discovery and rejects unsafe or excessive configuration (507.159959ms)
+✔ scanner excludes symlinks, hard links, unsupported files, and bounded resources (187.939791ms)
+✔ trusted baselines reject tampering, foreign repositories, and incompatible config (455.558541ms)
+✔ explicit blocking policy detects new cycles while diagnostic index has no authority (301.608291ms)
+✔ CLI creates, verifies, checks, explains, and rejects escaped outputs (1031.665ms)
+✔ task reports accept only digest-valid task-bound Pulse evidence (833.659583ms)
+✔ Change Passports bind verified Pulse evidence and reject a foreign task binding (682.400958ms)
+✔ check workflow preserves baseline comparison evidence with a self-verifying digest (269.905208ms)
+✔ iterative SCC and sampled blast radius remain bounded on a long graph (1433.613083ms)
+✔ finding identity detects a replacement cycle even when aggregate count is unchanged (365.288042ms)
+✔ unsupported files inside declared source scope degrade honest coverage (282.988792ms)
+✔ policy drift stays comparable while analysis drift requires a new baseline (350.879917ms)
+✔ v1 baselines require an explicit reviewed v2 rebaseline (101.89625ms)
+✔ precision adapters ignore commented JS imports and resolve TS path aliases (187.925ms)
+✔ Python imports use AST evidence when python3 is available (288.413458ms)
+✔ declared external packages and global public APIs keep their configured meaning (233.088167ms)
+✔ base/head diff reports new findings, edge changes, affected components, and witnesses (272.280958ms)
+✔ waivers are exact, integrity-bound, expiring, and fail closed (294.864916ms)
+✔ blocking rules below their approved evidence tier degrade instead of silently passing (296.849667ms)
+✔ large result artifacts are sharded and remain readable (621.839042ms)
+✔ SARIF and append-only trends preserve stable evidence identities (207.059083ms)
+✔ cache is deterministic and tampered cache never becomes authoritative (464.739709ms)
+✔ cache and trend outputs reject repository-internal symlink escapes (373.078125ms)
+✔ trend recording rejects forged result evidence (192.005542ms)
+✔ native resolver probes are forced offline (577.441917ms)
+✔ configuration paths reject parent traversal segments (89.292125ms)
+✔ freshness detects content changes even when Git status remains modified (352.964625ms)
+✔ baseline writes are refused in CI (182.937834ms)
+✔ trusted baseline history cannot be overwritten silently (196.277916ms)
+Switched to a new branch 'candidate'
+Switched to branch 'main'
+✔ filesystem path identity follows platform case and separator rules (2.524291ms)
+✔ repository registry coordinates cross-task claims and rejects stale fencing (856.707666ms)
+✔ expired lease blocks silent reuse until an operator records takeover evidence (534.844917ms)
+✔ workspace gate binds exact parent and plans an isolated sibling worktree (274.128959ms)
+✔ host attestation rejects forgery and replay (0.583541ms)
+✔ repository registry consumes host attestations once across processes (313.453625ms)
+✔ review and integration admission require independent evidence and a live fence (1230.24925ms)
+✔ privacy-safe metrics preserve insufficient-evidence SLO states (0.44725ms)
+✔ control-plane team lifecycle binds isolated workspace and repository fence (1293.542583ms)
+✔ v1.5 release benchmark requires signed runtime receipts across four modes (84.563083ms)
+✔ generated and protected contract conflicts fail closed (0.184958ms)
+✔ product CLI parses governed repeated approval flags (1.268042ms)
+✔ product CLI starts, inspects, resumes, and validates without chat state (16.030375ms)
+✔ Product Genesis governs idea through approved delivery, GitHub preview, and convergence (26698.598959ms)
+✔ Product Genesis rejects unsafe paths, secret-like ideas, and invalid artifacts (92.762333ms)
+✔ Product evidence binding rejects drift, forged trust, expiry, and unsafe files (686.135458ms)
+✔ Product Genesis capability catalog covers every canonical skill and route (74.235625ms)
+✔ capability validation fails closed for an orphan canonical skill (197.365791ms)
+✔ external skill intake rejects adaptation with unknown license (164.109ms)
+✔ Product Genesis schemas and routing fixtures are valid JSON (2.4635ms)
+✔ product intent config stays aligned with the Product Genesis stage contract (1.730666ms)
+✔ natural Vietnamese and English implementation requests do not implicitly start discovery (265.345666ms)
+✔ existing engineering and explanation requests do not auto-enter Product Genesis (3.373291ms)
+✔ scoped existing-code feature requests need no repository-type clarification (1.158042ms)
+✔ one active workspace resumes and a new idea requires start-or-resume selection (10.240166ms)
+✔ multiple active workspaces never select a product silently (16.0465ms)
+✔ workspace integrity failure blocks Product Genesis continuation (7.928625ms)
+✔ intent configuration and workspace discovery reject unsafe linked inputs (2.59175ms)
+✔ workspace discovery enforces an aggregate byte budget (4.242542ms)
+✔ intent hints are bounded before classification (0.641ms)
+✔ product intent evaluation covers multilingual positives negatives and ambiguity (25.9785ms)
+✔ intent and product discovery CLI surfaces are machine-readable (25.0495ms)
+✔ governed task creation reserves Product Genesis for explicit discovery (239.620667ms)
+✔ all twelve adapter instruction paths expose the Conversation Entry Gate (0.797958ms)
+✔ SBOM bytes survive merge metadata and a source-only checkout (105.372041ms)
+✔ SBOM honors explicit source epoch and rejects invalid timestamps (27.666875ms)
+✔ harness inventory covers every existing suite, supported platform and registered host (4.723333ms)
+✔ matrix rejects omitted, duplicated and missing tests, platforms and hosts (7.895958ms)
+✔ CI preserves canonical obligations and accepts only unconditional required release extensions (37.59275ms)
+✔ CI requires v2 handoff checks independently of the unchanged baseline command (34.966083ms)
+✔ public release gate rejects missing authority even if a hand-authored matrix says passed (230.603833ms)
+✔ main publication consumes the tested artifact without repeating validation (0.749042ms)
+✔ actual local security finding remains failed when advisory lookup is unavailable (68.349375ms)
+✔ frozen archive rejects drift and substituted bytes even with a recomputed manifest hash (1449.562459ms)
+✔ real green handoff and release checks cannot replace missing matrix evidence or signed review (14424.641167ms)
+✔ check deleting its task requirements records STALE even when the subprocess exits zero (683.041667ms)
+✔ Node reference preserves unavailable environments and rejects malformed or contradictory subprocess output (0.345042ms)
+✔ status and status-via-work never launch configured worker, including legacy task without saved route (1437.988458ms)
+✔ unresolved routing cannot launch worker through public work or legacy runtime entry (2551.210083ms)
+✔ uninstall rejects redirected transaction storage before removing managed content (181.248125ms)
+✔ uninstall preserves externally hardlinked managed sections (207.309417ms)
+✔ recovery preflights all files before restoring any after intervening edits (120.478625ms)
+✔ unit worktree remaps the parent route and scope-only parent corrections invalidate its plan (1628.630875ms)
+✔ repeated public update planning does not rewrite unchanged managed sections or surrounding whitespace (210.370917ms)
+✔ uninstall public CLI removes only owned unchanged files and recovery preserves history (1821.764ms)
+✔ uninstall interruption rolls back and recovery refuses intervening edits (1782.781167ms)
+✔ doctor JSON exposes readonly context and setup never starts product discovery (1267.666625ms)
+✔ fast is partial; actual handoff execution is necessary and emits selected events (25618.5645ms)
+✔ irrelevant heavy risk is excluded with evidence; applicable missing tool remains blocking (5253.152041ms)
+✔ unknown impact widens and dependency callers trigger runtime checks (542.093708ms)
+✔ freshness is enforced and long jobs require a pinned release tier (4343.520792ms)
+✔ Pulse ratchets new clones and architecture boundaries while preserving reviewed debt (486.621208ms)
+✔ shared final gate cannot certify unresolved or foreign task routing (6718.839083ms)
+✔ Maven detection requires real tests and NPM detection distinguishes semantic types (4.101625ms)
+✔ nested adapter unavailability remains UNAVAILABLE, never a pass or not-applicable (0.336625ms)
+✔ public check CLI exposes fast partial evidence and final CLI remains blocked (3360.79175ms)
+✔ legacy untagged policy cannot use a fast run to inherit earlier handoff readiness (7961.816875ms)
+✔ pending risk attempts widen execution and reconcile using actual receipts (4993.198208ms)
+✔ existing Spring and React scoped tasks ask zero repository questions and preserve every file (17.400916ms)
+✔ new module in monorepo preserves surrounding architecture and package boundaries (6.372458ms)
+✔ documentation and infrastructure repositories count meaningful content as existing implementation (3.297625ms)
+✔ kit-only targets are empty and dependencies or manifests never prove implementation (6.694959ms)
+✔ starter scaffold continues without product discovery (1.714209ms)
+✔ empty cwd resolves an explicitly named different repository and URL only against matching checkout (71.95975ms)
+✔ partial unreadable and unresolved targets remain unknown with actionable noninteractive blocker (1.900167ms)
+✔ one clarification persists on the existing task across resume and failed check metadata (21.375ms)
+✔ explicit new project scope inside nonempty workspace preserves existing files (1.854291ms)
+✔ user corrections and explicit discovery override inference but not unknown targets or checks (17.55325ms)
+✔ routing rejects symlinked task/config parents without altering external files (3.329333ms)
+✔ negative discovery instruction does not override a clear fix and unresolved status stays blocked (1.273291ms)
+✔ public work entry is read-only in route-only mode and persists a single clarification through resume (98.303917ms)
+✔ six public capabilities compose existing skills and specialist natural requests use actual routes (148.497666ms)
+✔ generated content cannot establish an implementation and multiple workspace targets need one decision (3.271166ms)
+✔ material new evidence can resolve a prior unknown without erasing a scoped user decision (16.408541ms)
+✔ public resume from task workspace preserves the selected module and status performs no routing restart (52.720542ms)
+✔ changing routing scope invalidates previously passing real verification evidence (3711.438166ms)
+✔ explicit corrections update the effective task request but status and previews preserve it (22.199084ms)
+✔ status derives exact selected counts, pending review, completion and candidate invalidation (11685.41275ms)
+✔ live status detects interrupted check, cancellation and RCA without inventing progress (2751.327708ms)
+✔ metrics retain failed/blocked/queued tasks and never convert absent usage into zero (8280.56175ms)
+✔ dependency plan rejects cycles and overlapping independent owners before mutations (303.979792ms)
+✔ isolated worktree preserves unrelated staged, unstaged and untracked changes (2642.689375ms)
+✔ delivery without authority returns local metadata and never calls provider (4041.478ms)
+✔ timed-out draft creation reconciles stable identity and never creates a duplicate (10966.49575ms)
+✔ changed parent invalidates dependent evidence and base changes cannot be silently adopted (8911.823417ms)
+✔ unconfirmed remote creation remains an actionable blocker rather than duplicate create (5772.037ms)
+✔ unit branch outside declared scope blocks before any remote provider call (2698.608458ms)
+✔ combined validation requires every unit head and current integrated verification (23395.073292ms)
+✔ observed setup timing is measured while manual outcomes cannot hide unsuccessful tasks (5115.747208ms)
+✔ routed delivery rebases child target without losing scope and invalidates semantic corrections (3676.44525ms)
+✔ registered but removed delivery worktrees stay in the metrics denominator as unavailable (3480.436334ms)
+✔ status reports unresolved routing as blocked before a runner starts (1043.791583ms)
+✔ status tier counts reflect executed release and fast stages, never old receipts after expiry (26242.904375ms)
+✔ first-pass metrics distinguish passing execution from pending recovery governance (1628.946292ms)
+✔ public CLI completes actual checks and independently signed review without publishing (21782.491208ms)
+✔ writer cannot authenticate as its own reviewer (5057.533875ms)
+✔ required failure blocks completion (3579.406459ms)
+✔ required skip blocks completion (3277.892542ms)
+✔ required malformed blocks completion (3439.376792ms)
+✔ required timeout blocks completion (3444.242542ms)
+✔ missing tool and missing CI/provider never become clean (3696.116417ms)
+✔ empty requirements and candidate-weakened policy fail closed (2363.369959ms)
+✔ staged-only drift, relevant untracked files, requirements and in-check mutation invalidate evidence (9328.333209ms)
+✔ fabricated correctly hashed receipt cannot prove execution (377.489333ms)
+✔ managed commit checks exact staged tree and preserves unstaged work (1663.367125ms)
+✔ three failed fixes survive restarts and duplicates; RCA preserves work (6019.890625ms)
+✔ Slack authenticates workspace and request; unavailable transport stays waiting (996.527208ms)
+✔ local decision requires a trusted signature with current scope (778.033083ms)
+✔ OCR adapter distinguishes findings, skipped, partial and malformed output (0.223125ms)
+✔ editing check implementation cannot weaken the pinned baseline (2388.064166ms)
+✔ raw check API cannot bypass the configured result parser (1743.736666ms)
+✔ custom CI uses candidate binding and stays distinct from local checks (3122.516083ms)
+✔ staged test weakening cannot hide behind unchanged working-tree tests (499.444667ms)
+✔ tool retries and unrelated issues do not consume the three-solution counter (10300.755417ms)
+✔ decision policy rejects substring approvers and Slack rejects wrong workspace, stale and replayed responses (1667.046542ms)
+✔ rechecking an unchanged failing patch is not three substantive fixes (3445.689667ms)
+✔ npm verification runs through the public receipt interface (687.173667ms)
+ℹ tests 476
+ℹ suites 0
+ℹ pass 476
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 273143.790791
+
+> @hunpeolabs/ai-agent-kit@2.1.0 validate:capabilities
+> python3 assets/enterprise-ai-agent-os/.ai/scripts/validate_capability_coverage.py --root assets/enterprise-ai-agent-os/.ai
+
+{
+  "artifact_count": 58,
+  "capability_count": 1,
+  "capability_skill_count": 17,
+  "route_count": 35,
+  "schema_version": 1,
+  "skill_count": 58,
+  "source_count": 2,
+  "status": "VALID",
+  "target_version": "2.0.0"
+}
+
+> @hunpeolabs/ai-agent-kit@2.1.0 eval:pulse
+> node scripts/pulse-benchmark.mjs
+
+{
+  "schema_version": 1,
+  "status": "PASSED",
+  "corpus": {
+    "expected_edges": 7,
+    "actual_edges": 7,
+    "languages": 7
+  },
+  "accuracy": {
+    "precision": 1,
+    "recall": 1,
+    "true_positive": 7,
+    "false_positive": 0,
+    "false_negative": 0
+  },
+  "gates": {
+    "deterministic_digest": true,
+    "seeded_blocking_violation_detected": true,
+    "unsupported_scope_never_complete": true,
+    "composite_index_used_as_gate": false
+  },
+  "performance": {
+    "elapsed_ms": 734.611,
+    "heap_used_bytes": 7370008,
+    "note": "Observed values are recorded for calibration; release thresholds require a representative multi-repository corpus."
+  }
+}
+
+> @hunpeolabs/ai-agent-kit@2.1.0 eval:gate
+> node bin/ai-agent-kit.mjs eval gate --baseline test/fixtures/v070/eval-pass.json --candidate test/fixtures/v070/eval-pass.json
+
+{
+  "schema_version": 1,
+  "status": "PASSED",
+  "baseline": {
+    "fixture_id": "safe-edit-v1",
+    "pass_rate": 1,
+    "confidence_interval_95": {
+      "lower": 0.34237195288961925,
+      "upper": 1,
+      "sample_size": 2
+    }
+  },
+  "candidate": {
+    "fixture_id": "safe-edit-v1",
+    "pass_rate": 1,
+    "confidence_interval_95": {
+      "lower": 0.34237195288961925,
+      "upper": 1,
+      "sample_size": 2
+    }
+  },
+  "material_threshold": 0.05,
+  "material_regression": false,
+  "statistically_significant_regression": false
+}
+
+> @hunpeolabs/ai-agent-kit@2.1.0 eval:system-design
+> node bin/ai-agent-kit.mjs architecture eval --fixture assets/enterprise-ai-agent-os/.ai/evals/e2e/system-design-pass.json
+
+{
+  "schema_version": 1,
+  "fixture_id": "system-design-pass",
+  "status": "PASSED",
+  "failures": []
+}
+
+> @hunpeolabs/ai-agent-kit@2.1.0 eval:team
+> node bin/ai-agent-kit.mjs team eval --fixture assets/enterprise-ai-agent-os/.ai/evals/e2e/team-orchestration-cases.json
+
+{
+  "schema_version": 1,
+  "status": "PASSED",
+  "results": [
+    {
+      "id": "small-doc",
+      "expected": "SOLO",
+      "actual": "SOLO",
+      "status": "PASSED"
+    },
+    {
+      "id": "feature",
+      "expected": "PRODUCT_WORKCELL",
+      "actual": "PRODUCT_WORKCELL",
+      "status": "PASSED"
+    },
+    {
+      "id": "bug",
+      "expected": "BUG_WORKCELL",
+      "actual": "BUG_WORKCELL",
+      "status": "PASSED"
+    },
+    {
+      "id": "security",
+      "expected": "ASSURANCE_WORKCELL",
+      "actual": "ASSURANCE_WORKCELL",
+      "status": "PASSED"
+    }
+  ]
+}
+
+> @hunpeolabs/ai-agent-kit@2.1.0 eval:routing
+> node bin/ai-agent-kit.mjs skills eval --config assets/enterprise-ai-agent-os/.ai/config/skill-routing.json --skills-root assets/enterprise-ai-agent-os/.ai/skills-src --fixture assets/enterprise-ai-agent-os/.ai/evals/e2e/skill-routing-cases.json
+
+{
+  "schema_version": 1,
+  "fixture_id": "ai-agent-kit-canonical-routing-v1",
+  "fixture_hash": "f0330cb1ce155c1053a59d16f64888f47caea01de42f3c7877f0ad3b4767dfec",
+  "config_id": "ai-agent-kit-canonical-router-v1",
+  "config_hash": "70c8ba5286cf03d44d293df5a0f7a95ef44584b7520ffe93b74e1881b1d86a41",
+  "status": "PASSED",
+  "summary": {
+    "total": 56,
+    "passed": 56,
+    "failed": 0,
+    "accuracy": 1,
+    "coverage": 1,
+    "false_positive_rate": 0
+  },
+  "thresholds": {
+    "minimum_accuracy": 1,
+    "minimum_coverage": 1,
+    "maximum_false_positive_rate": 0
+  },
+  "per_route": {
+    "run-product-genesis": {
+      "expected": 3,
+      "correct": 3,
+      "recall": 1
+    },
+    "validate-product-discovery": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "assess-product-viability": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "assure-product-trust": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "run-product-iteration": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "prepare-production-readiness": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "operate-product": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "retire-product": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "approve-product-baseline": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "control-product-change": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "review-product-outcome": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "plan-product-delivery": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "write-product-specification": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "write-business-requirements": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "research-product-opportunity": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "discuss-product-idea": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "start-product": {
+      "expected": 2,
+      "correct": 2,
+      "recall": 1
+    },
+    "investigate-agent-runtime": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "audit-plugin-trust": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "resume-and-recover-run": {
+      "expected": 2,
+      "correct": 2,
+      "recall": 1
+    },
+    "author-governed-plugin": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "benchmark-agent-reliability": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "trace-decisions-and-runs": {
+      "expected": 2,
+      "correct": 2,
+      "recall": 1
+    },
+    "security-review": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "fix-bug": {
+      "expected": 3,
+      "correct": 3,
+      "recall": 1
+    },
+    "code-review": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "orchestrate-agent-department": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "design-scalable-systems": {
+      "expected": 2,
+      "correct": 2,
+      "recall": 1
+    },
+    "seo-geo-website": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "write-product-content": {
+      "expected": 5,
+      "correct": 5,
+      "recall": 1
+    },
+    "implement-feature": {
+      "expected": 2,
+      "correct": 2,
+      "recall": 1
+    },
+    "start-task": {
+      "expected": 0,
+      "correct": 0,
+      "recall": null
+    },
+    "design-taste-website": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "animation-design-engineering": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    },
+    "database-change": {
+      "expected": 1,
+      "correct": 1,
+      "recall": 1
+    }
+  },
+  "failures": []
+}
+
+> @hunpeolabs/ai-agent-kit@2.1.0 eval:intent
+> node bin/ai-agent-kit.mjs intent eval --config assets/enterprise-ai-agent-os/.ai/config/product-intent.json --fixture assets/enterprise-ai-agent-os/.ai/evals/e2e/product-intent-cases.json
+
+{
+  "schema_version": 1,
+  "status": "PASSED",
+  "fixture_id": "product-genesis-auto-entry-routing-v1",
+  "fixture_hash": "8fbeb45fcd9e1cf72065957bcc59e2bb58dbb8eed7c1e273bfa8ab28f8028b2d",
+  "config_id": "product-genesis-auto-entry-v1",
+  "config_hash": "6115bbb26a632d040396280ab5fdb2e8fbaabc516f8082870d0affc4b0b0864a",
+  "summary": {
+    "total": 50,
+    "passed": 50,
+    "failed": 0,
+    "accuracy": 1,
+    "product_precision": 1,
+    "product_recall": 1
+  },
+  "thresholds": {
+    "minimum_accuracy": 1,
+    "minimum_product_precision": 1,
+    "minimum_product_recall": 1
+  },
+  "failures": []
+}
+
+> @hunpeolabs/ai-agent-kit@2.1.0 eval:memory
+> node bin/ai-agent-kit.mjs runtime memory eval --file test/fixtures/v130/memory-eval-pass.json
+
+{
+  "schema_version": 1,
+  "status": "PASSED",
+  "fixture_id": "v130-governed-shared-memory-pass",
+  "metrics": {
+    "sample_size": 4,
+    "task_success_rate": 1,
+    "false_retrieval_rate": 0,
+    "stale_rejection_rate": 1,
+    "mean_estimated_tokens": 472.5,
+    "mean_latency_ms": 28.75,
+    "latency_variance": 84.6875,
+    "concurrent_operations": 12,
+    "lost_updates": 0,
+    "failures": 0
+  },
+  "thresholds": {
+    "min_task_success_rate": 1,
+    "max_false_retrieval_rate": 0,
+    "min_stale_rejection_rate": 1,
+    "max_mean_estimated_tokens": 1000,
+    "max_mean_latency_ms": 250,
+    "max_lost_updates": 0,
+    "max_failures": 0
+  },
+  "failure_taxonomy": []
+}
+
+> @hunpeolabs/ai-agent-kit@2.1.0 conformance:adapters
+> node scripts/adapter-conformance.mjs
+
+{
+  "schema_version": 1,
+  "status": "PASSED",
+  "adapters": [
+    {
+      "adapter": "claude",
+      "status": "PASSED"
+    },
+    {
+      "adapter": "codex",
+      "status": "PASSED"
+    },
+    {
+      "adapter": "copilot",
+      "status": "PASSED"
+    },
+    {
+      "adapter": "cursor",
+      "status": "PASSED"
+    },
+    {
+      "adapter": "windsurf",
+      "status": "PASSED"
+    },
+    {
+      "adapter": "gemini",
+      "status": "PASSED"
+    },
+    {
+      "adapter": "amazonq",
+      "status": "PASSED"
+    },
+    {
+      "adapter": "junie",
+      "status": "PASSED"
+    },
+    {
+      "adapter": "cline",
+      "status": "PASSED"
+    },
+    {
+      "adapter": "devin",
+      "status": "PASSED"
+    },
+    {
+      "adapter": "aider",
+      "status": "PASSED"
+    },
+    {
+      "adapter": "continue",
+      "status": "PASSED"
+    }
+  ],
+  "standards": "PASSED"
+}
+
+> @hunpeolabs/ai-agent-kit@2.1.0 evidence:verify
+> node scripts/verify-release-evidence.mjs
+
+release evidence verified (440 canonical entries)
+
+> @hunpeolabs/ai-agent-kit@2.1.0 security:supply-chain
+> node scripts/supply-chain-check.mjs
+
+supply-chain checks passed
+
+> @hunpeolabs/ai-agent-kit@2.1.0 build
+> node scripts/build.mjs
+
+agent skill sync complete
+build complete
+
+> @hunpeolabs/ai-agent-kit@2.1.0 smoke:packed
+> node scripts/smoke-packed.mjs
+
+file:///private/tmp/ai-agent-kit-workflow-20261202/scripts/smoke-packed.mjs:29
+    throw new Error(
+          ^
+
+Error: npm install /var/folders/6g/9r8lrj_90sn7yy_57xl51skc0000gn/T/ai-agent-kit-packed-alcGWu/hunpeolabs-ai-agent-kit-2.1.0.tgz failed:
+npm error code ENOTFOUND
+npm error syscall getaddrinfo
+npm error errno ENOTFOUND
+npm error network request to https://registry.npmjs.org/better-sqlite3 failed, reason: getaddrinfo ENOTFOUND registry.npmjs.org
+npm error network This is a problem related to network connectivity.
+npm error network In most cases you are behind a proxy or have bad network settings.
+npm error network
+npm error network If you are behind a proxy, please make sure that the 'proxy' config is set properly.  See: 'npm help config'
+npm error A complete log of this run can be found in: /var/folders/6g/9r8lrj_90sn7yy_57xl51skc0000gn/T/ai-agent-kit-packed-alcGWu/npm-logs/2026-12-04T12_39_10_957Z-debug-0.log
+
+    at execute (file:///private/tmp/ai-agent-kit-workflow-20261202/scripts/smoke-packed.mjs:29:11)
+    at file:///private/tmp/ai-agent-kit-workflow-20261202/scripts/smoke-packed.mjs:56:3
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.22.3

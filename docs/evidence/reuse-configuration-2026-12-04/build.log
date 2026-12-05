@@ -1,0 +1,6 @@
+
+> @hunpeolabs/ai-agent-kit@2.1.0 build
+> node scripts/build.mjs
+
+agent skill sync complete
+build complete

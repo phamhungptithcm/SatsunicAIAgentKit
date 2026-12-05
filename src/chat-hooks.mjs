@@ -23,7 +23,7 @@ export function runChatLifecycle({ target, adapter, event, env = process.env }) 
       // Host-provided session file; values already validated as shell-safe IDs.
       fs.appendFileSync(env.CLAUDE_ENV_FILE, `\nexport AAK_HOST_ADAPTER=claude\nexport AAK_HOST_SESSION_ID=${session.session_id}\n`);
     }
-    return { hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: `AI Agent Kit chat binding is ready. Continue in this agent; do not launch another worker. ${session.task_id ? `Resume task ${session.task_id}.` : "Help needs no task. Before engineering work use the internal work router; it binds this conversation automatically."} Host=${adapter}; session=${session.session_id}. Keep task IDs and commands internal.` } };
+    return { hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: `AI Agent Kit chat binding is ready. Continue in this agent; do not launch another worker. ${session.task_id ? `Resume task ${session.task_id}.` : "Help needs no task. Before engineering work use the internal work router; it binds this conversation automatically."} Optional repository indexes may be DEGRADED: use native source inspection when unavailable. Use node .ai/scripts/kit.mjs for internal runtime operations. Host=${adapter}; session=${session.session_id}. Keep task IDs and commands internal. Before each user-facing message, select its profile from .ai/core/output-contract.md, then apply .ai/skills-src/humanize-writing/SKILL.md in agent-output mode. Preserve required facts and blockers after editing. This reminder does not certify writing quality.` } };
   }
   if (["Interrupt", "SessionEnd"].includes(event.hook_event_name)) {
     updateChatSession({ target, adapter, sessionId: event.session_id, action: "interrupt" });
@@ -38,7 +38,7 @@ export function stopHookOutput(report, event = {}) {
   // Stop "block" actually starts another model turn. Never loop on prerequisites,
   // missing review, budget exhaustion, or the host's repeated Stop continuation.
   if (deterministicFailure && !event.stop_hook_active && report.checks.every(c => !c.required || ["PASSED", "FAILED", "DEFERRED", "NOT_APPLICABLE"].includes(c.status))) return { decision: "block", reason };
-  return { continue: false, stopReason: reason, systemMessage: reason };
+  return process.env.AI_AGENT_KIT_ADAPTER === "codex" ? { systemMessage: reason } : { continue: false, stopReason: reason, systemMessage: reason };
 }
 function evaluateChatStop({ target, adapter, event, env = process.env, onProgress }) {
   const { id, session } = resolveChatTask({ target, adapter, event, legacyId: env.AI_AGENT_KIT_TASK_ID });
@@ -48,7 +48,7 @@ function evaluateChatStop({ target, adapter, event, env = process.env, onProgres
   }
   // A status/help reply after completion must not consume another retry budget.
   // Freshness and candidate identity are still checked, never inferred from chat.
-  if (session?.status === "COMPLETE") {
+  if (session && session.status !== "INTERRUPTED") {
     const current = verificationDecision({ target, id });
     if (current.status === "PASSED") return current;
   }

@@ -1,0 +1,99 @@
+{
+  "date": "2026-12-04",
+  "scope": "LOCAL_GUIDANCE_AND_HOOK_DELIVERY",
+  "source_checkout": "/private/tmp/ai-agent-kit-npm-update-20261204",
+  "base_commit": "362343eca94189fc3de281fb289be88649df3e04",
+  "uncommitted": true,
+  "published": false,
+  "profiles": [
+    "answer",
+    "plan",
+    "progress",
+    "investigation",
+    "review",
+    "verification",
+    "delivery",
+    "blocked",
+    "decision",
+    "setup",
+    "release"
+  ],
+  "checks": {
+    "focused_tests": {
+      "status": "PASSED",
+      "passed": 37,
+      "failed": 0,
+      "skipped": 0
+    },
+    "bootstrap_configuration_tests": {
+      "status": "PASSED",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "configuration": "PASSED",
+    "build": "PASSED",
+    "lint": {
+      "status": "PASSED",
+      "files": 209
+    },
+    "syntax": {
+      "status": "PASSED",
+      "files": 195
+    },
+    "generated_skill_sync": "PASSED",
+    "diff_whitespace": "PASSED",
+    "package_allowlist": {
+      "status": "PASSED",
+      "method": "npm pack --ignore-scripts --dry-run",
+      "required_paths": [
+        "assets/enterprise-ai-agent-os/.ai/core/output-contract.md",
+        "assets/enterprise-ai-agent-os/.ai/guides/report-evidence.md",
+        "assets/enterprise-ai-agent-os/.ai/skills-src/humanize-writing/references/report-formats.md",
+        "dist/src/chat-hooks.mjs",
+        "assets/enterprise-ai-agent-os/.agents/skills/humanize-writing/references/report-formats.md",
+        "assets/enterprise-ai-agent-os/.claude/skills/humanize-writing/references/report-formats.md",
+        "assets/enterprise-ai-agent-os/.cline/skills/humanize-writing/references/report-formats.md",
+        "assets/enterprise-ai-agent-os/.cursor/skills/humanize-writing/references/report-formats.md",
+        "assets/enterprise-ai-agent-os/.github/skills/humanize-writing/references/report-formats.md",
+        "assets/enterprise-ai-agent-os/.windsurf/skills/humanize-writing/references/report-formats.md"
+      ]
+    },
+    "custom_profile_extension": "PASSED: hyphenated profile accepted, missing form rejected",
+    "workspace_index_and_verify": "PASSED",
+    "editorial_cases": "DEFINED: four acceptance cases; not executed as a model-quality benchmark"
+  },
+  "limits": [
+    "Local executable and configuration checks; not a live-model editorial quality evaluation.",
+    "Mandatory context delivery and SessionStart reminders do not intercept every outgoing message.",
+    "No strict per-message text-review gateway implemented.",
+    "Package dry run is not a clean installation or registry publication check.",
+    "Other cumulative work is preserved; these results cover the focused output-format change."
+  ],
+  "logs": {
+    "tests": {
+      "file": "output-formats-tests-2026-12-04.log",
+      "sha256": "9fb5282b3cfd082034fc0b78484452b738cc6179d82b8f574370efe56d619142"
+    },
+    "bootstrap": {
+      "file": "output-formats-bootstrap-2026-12-04.log",
+      "sha256": "ddeb2fd368b57fe490d735824adc8b65bae2697e59c483d34a197a19806be98f"
+    },
+    "build": {
+      "file": "output-formats-build-2026-12-04.log",
+      "sha256": "993ed03f6a69c4567cddb0fa2f7e0d90bad3c6c857c12df4184e3a49bb4241d9"
+    },
+    "config": {
+      "file": "output-formats-config-2026-12-04.log",
+      "sha256": "900dd2aa64d5cd1f55d70ca550ce96765728cd5b12681b9085d33b7bc9d18d03"
+    },
+    "static": {
+      "file": "output-formats-static-2026-12-04.log",
+      "sha256": "4a6b8649137f4b4dd7dd68147cdcee925131286c0dddd6993a1fc8b29fec627d"
+    },
+    "sync": {
+      "file": "output-formats-sync-2026-12-04.log",
+      "sha256": "008f6a6008912f3193a2653446884005a7e522454bc6dca07c122ccfd3b707f1"
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-04",
+  "scope": "HUMAN_REVIEW_REPORT_GUIDANCE",
+  "published": false,
+  "source_checkout": "/private/tmp/ai-agent-kit-npm-update-20261204",
+  "base_commit": "362343eca94189fc3de281fb289be88649df3e04",
+  "dirty": true,
+  "checks": {
+    "build": "PASSED",
+    "configuration": "PASSED",
+    "generated_skill_sync": "PASSED",
+    "diff_whitespace": "PASSED",
+    "targeted_tests": {
+      "passed": 5,
+      "failed": 0,
+      "scope": [
+        "mandatory context budget",
+        "writing guidance delivery",
+        "profile definition validation",
+        "skill resource formatting",
+        "host mirror parity"
+      ]
+    }
+  },
+  "limits": [
+    "Guidance and documentation changes; executable runtime behavior unchanged.",
+    "Tests validate guidance delivery and structural compatibility, not generated prose quality.",
+    "Live model adherence and human review effectiveness were not evaluated.",
+    "Code coverage was not measured."
+  ],
+  "logs": {
+    "build": {
+      "file": "human-review-output-build-2026-12-04.log",
+      "sha256": "993ed03f6a69c4567cddb0fa2f7e0d90bad3c6c857c12df4184e3a49bb4241d9"
+    },
+    "config": {
+      "file": "human-review-output-config-2026-12-04.log",
+      "sha256": "900dd2aa64d5cd1f55d70ca550ce96765728cd5b12681b9085d33b7bc9d18d03"
+    },
+    "tests": {
+      "file": "human-review-output-tests-2026-12-04.log",
+      "sha256": "cfd9dd2a022172e5eaf00410db14d87aee7ed8dc31e2c4d2c1ca13a5bcad995c"
+    }
+  }
+}
