@@ -53,6 +53,15 @@ Platform smoke performs its own prepack build; a redundant preceding build and
 repeated full-suite recovery tests were removed. The regression catalog still
 requires every test file to be mapped.
 
+Packed smoke gives individual commands a three-minute limit and its nested
+seven-scenario npm-update suite a separate fifteen-minute limit. The suite's
+individual commands retain their own four-minute limits. This avoids terminating
+healthy Windows runs at the aggregate three-minute mark. Failures report exit
+status, signal, timeout/error code, elapsed time, stdout and stderr. Budgets remain
+bounded by the surrounding canonical check or Actions job; no test is skipped or
+retried into success. Platform jobs allow 25 minutes for development smoke and
+60 minutes for release coverage, which also includes the full Windows suite.
+
 The reusable gate requires every expected job result, including explicitly
 planned skips, and rejects missing, failed, cancelled or unexpectedly skipped
 jobs. Both entry points expose the stable top-level `required-suite` check.

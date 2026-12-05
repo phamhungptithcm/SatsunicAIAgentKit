@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { spawnCommandSync } from "../src/command.mjs";
+import { runSmokeCommand, NPM_UPDATE_SUITE_TIMEOUT_MS } from "./harness/smoke-command.mjs";
 
 const workspace = process.cwd();
 const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), "ai-agent-kit-packed-"));
@@ -11,12 +11,8 @@ const packageData = JSON.parse(fs.readFileSync(path.join(workspace, "package.jso
 const npmCommand = process.platform === "win32" ? "npm.cmd" : "npm";
 
 function execute(command, args, cwd, options = {}) {
-  const result = spawnCommandSync(command, args, {
-    cwd,
-    encoding: "utf8",
-    input: options.input,
-    timeout: 180000,
-    maxBuffer: 8 * 1024 * 1024,
+  return runSmokeCommand(command, args, cwd, {
+    ...options,
     env: {
       ...process.env,
       npm_config_cache: path.join(temporaryRoot, "npm-cache"),
@@ -24,12 +20,6 @@ function execute(command, args, cwd, options = {}) {
       ...(options.env ?? {})
     }
   });
-  if (result.status !== (options.expectedStatus ?? 0)) {
-    throw new Error(
-      `${command} ${args.join(" ")} failed:\n${result.stderr || result.stdout || result.error?.message || "unknown error"}`
-    );
-  }
-  return { stdout: result.stdout ?? "", stderr: result.stderr ?? "" };
 }
 
 try {
@@ -490,7 +480,7 @@ try {
   assert.match(execute(process.execPath, [path.join(upgradeRoot, ".ai/scripts/kit.mjs"), "--version"], upgradeRoot).stdout, new RegExp(packageData.version.replaceAll(".", "\\.")));
   console.log("packed npm upgrade passed: version, customization, settings, application and bound runtime");
   // Extend the existing packed stage without changing pinned npm check commands.
-  const manualUpdate = execute(process.execPath, [path.join(workspace, "scripts/smoke-npm-update.mjs")], workspace);
+  const manualUpdate = execute(process.execPath, [path.join(workspace, "scripts/smoke-npm-update.mjs")], workspace, { timeout: NPM_UPDATE_SUITE_TIMEOUT_MS });
   if (manualUpdate.stdout.trim()) console.log(manualUpdate.stdout.trim());
   console.log("packed install smoke test passed");
 } finally {

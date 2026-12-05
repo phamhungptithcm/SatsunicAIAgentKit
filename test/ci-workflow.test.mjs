@@ -7,6 +7,7 @@ import test from "node:test";
 import { verificationPlan, assertJobResults, changedFiles } from "../scripts/ci/plan.mjs";
 import { releaseIntent, compareStableVersions, assertVersionUnpublished } from "../scripts/ci/release-intent.mjs";
 import { assertWorkflowContract } from "../scripts/ci/workflow-contract.mjs";
+import { runSmokeCommand, SMOKE_COMMAND_TIMEOUT_MS, NPM_UPDATE_SUITE_TIMEOUT_MS } from "../scripts/harness/smoke-command.mjs";
 
 const source = path.resolve(import.meta.dirname, "..");
 function temporary(t) {
@@ -126,5 +127,22 @@ test("packed-smoke module import accepts paths with spaces and URL metacharacter
   const child = spawnSync(process.execPath, ["--input-type=module", "-e", 'import {pathToFileURL} from "node:url"; const module = await import(pathToFileURL(process.argv[1]).href); console.log(module.value)', file], { encoding: "utf8" });
   assert.equal(child.status, 0, child.stderr); assert.equal(child.stdout.trim(), "42");
   const smoke = fs.readFileSync(path.join(source, "scripts/smoke-packed.mjs"), "utf8");
-  assert.match(smoke, /JSON.stringify\(pathToFileURL\(qualityModule\).href\)/); assert.match(smoke, /spawnCommandSync\(command, args/); assert.doesNotMatch(smoke, /shell: true|shell: process.platform/);
+  assert.match(smoke, /JSON.stringify\(pathToFileURL\(qualityModule\).href\)/); assert.match(smoke, /runSmokeCommand\(command, args/); assert.doesNotMatch(smoke, /shell: true|shell: process.platform/);
+});
+
+test("packed smoke distinguishes suite budgets and reports actual subprocess failures", () => {
+  assert.ok(NPM_UPDATE_SUITE_TIMEOUT_MS > 240000, "The suite must outlive one of its own command budgets");
+  assert.ok(NPM_UPDATE_SUITE_TIMEOUT_MS > SMOKE_COMMAND_TIMEOUT_MS);
+  const smoke = fs.readFileSync(path.join(source, "scripts/smoke-packed.mjs"), "utf8");
+  assert.match(smoke, /scripts\/smoke-npm-update.mjs"\)\], workspace, \{ timeout: NPM_UPDATE_SUITE_TIMEOUT_MS \}/);
+  assert.throws(() => runSmokeCommand(process.execPath, ["-e", "setInterval(() => {}, 1000)"], source, { timeout: 100 }), /"error":"ETIMEDOUT"/);
+  assert.throws(() => runSmokeCommand(process.execPath, ["-e", 'console.log("progress-before-failure"); console.error("assertion-detail"); process.exit(7)'], source), error => {
+    assert.match(error.message, /"status":7/);
+    assert.match(error.message, /progress-before-failure/);
+    assert.match(error.message, /assertion-detail/);
+    return true;
+  });
+  assert.equal(runSmokeCommand(process.execPath, ["-e", 'console.log("expected-negative-case"); process.exit(7)'], source, { expectedStatus: 7 }).stdout.trim(), "expected-negative-case");
+  assert.throws(() => runSmokeCommand("aak-missing-command-fixture", [], source), /ENOENT/);
+  for (const timeout of [0, -1, NaN, Infinity]) assert.throws(() => runSmokeCommand(process.execPath, [], source, { timeout }), /positive finite/);
 });

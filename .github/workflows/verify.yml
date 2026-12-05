@@ -83,7 +83,8 @@ jobs:
     needs: [plan]
     if: needs.plan.outputs.runtime == 'true'
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 50
+    # Full Windows suites previously take 30-40 minutes, before packed smoke.
+    timeout-minutes: ${{ needs.plan.outputs.full == 'true' && 60 || 25 }}
     strategy:
       fail-fast: true
       matrix:
