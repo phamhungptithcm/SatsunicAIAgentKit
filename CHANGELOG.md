@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2.2.0 - 2026-12-05
+
+- Upgrade installed projects in place, preserve custom settings, and keep conflicting edits available for reviewed recovery.
+- Show setup progress and verify activation after npm updates, including updates started from a project subfolder.
+- Add native SVN inspection, scoped checkpoints, restore previews and interrupted-restore recovery.
+- Add optional Mendix discovery, tooling and skills; production model writes remain disabled pending further qualification.
+- Require current source-backed reuse decisions and executed configuration scenarios before verified task completion under the new policies.
+- Reduce duplicate CI triggers, select checks by branch and change scope, and publish only the frozen archive that passed release qualification.
+- Fix cross-platform configuration merges, receipt path checks and nested smoke-suite timeouts.
+- See [release notes](docs/releases/v2.2.0-smoother-upgrades.md) for installation, compatibility and validation details.
+
 ## 2.1.0
 
 - Connect Codex and Claude conversations to repository-scoped engineering tasks and completion evidence.
