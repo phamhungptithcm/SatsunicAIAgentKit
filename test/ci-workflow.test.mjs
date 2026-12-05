@@ -92,7 +92,7 @@ test("automatic event ownership has no push/PR, tag/release, or reusable-workflo
   for (const [event, branch, count] of [["push", "feature", 0], ["push", "dev", 0], ["push", "main", 1], ["push", "v2.2.0", 0], ["pull_request", "dev", 1], ["pull_request", "main", 1], ["merge_group", "main", 1], ["release", "main", 0], ["workflow_run", "main", 0]]) {
     assert.equal([ci, release].filter(text => owns(text, event, branch)).length, count, `${event}/${branch}`);
   }
-  assert.match(ci, /github.event.action != 'edited' \|\| github.event.changes.base != null/);
+  assert.doesNotMatch(ci, /edited|metadata-gate/);
   assert.doesNotMatch(ci, /ready_for_review|labeled|unlabeled/);
 });
 
@@ -103,8 +103,9 @@ test("workflow contract rejects duplicate triggers, weakened gates and artifact 
     ["verify.yml", "  workflow_call:", "  push:\n  workflow_call:"],
     ["svn.yml", "  workflow_call:", "  pull_request:\n  workflow_call:"],
     ["ci.yml", "cancel-in-progress: true", "cancel-in-progress: false"],
-    ["ci.yml", "format('metadata-{0}', github.run_id)", "github.event.pull_request.number"],
-    ["ci.yml", "node scripts/ci/metadata-gate.mjs", "echo passed"],
+    ["ci.yml", "types: [opened, synchronize, reopened]", "types: [opened, synchronize, reopened, edited]"],
+    ["ci.yml", "'work-suite' || 'required-suite'", "'required-suite' || 'required-suite'"],
+    ["ci.yml", "'manual-suite'", "'required-suite'"],
     ["ci.yml", 'test "$PASSED" = true', 'echo skipped'],
     ["verify.yml", "node scripts/ci/plan.mjs gate", "echo passed"],
     ["verify.yml", "Baseline verification script changed", "Baseline guard disabled"],
@@ -145,42 +146,4 @@ test("packed smoke distinguishes suite budgets and reports actual subprocess fai
   assert.equal(runSmokeCommand(process.execPath, ["-e", 'console.log("expected-negative-case"); process.exit(7)'], source, { expectedStatus: 7 }).stdout.trim(), "expected-negative-case");
   assert.throws(() => runSmokeCommand("aak-missing-command-fixture", [], source), /ENOENT/);
   for (const timeout of [0, -1, NaN, Infinity]) assert.throws(() => runSmokeCommand(process.execPath, [], source, { timeout }), /positive finite/);
-});
-
-test("metadata gate reuses only successful verification of the exact source and target", async () => {
-  const { verifyMetadata } = await import("../scripts/ci/metadata-gate.mjs");
-  const pr = { number: 119, head: { sha: "a".repeat(40), repo: { id: 1 } }, base: { sha: "b".repeat(40), ref: "main", repo: { id: 1 } } };
-  const event = { action: "edited", changes: { body: {} }, pull_request: pr };
-  const run = { id: 10, event: "pull_request", path: ".github/workflows/ci.yml", repository: { full_name: "owner/repo" }, head_sha: pr.head.sha, pull_requests: [pr], status: "completed", conclusion: "success" };
-  const jobs = ["verify / plan", "verify / gate", "required-suite"].map(name => ({ name, conclusion: "success" }));
-  const verify = (patch = {}) => verifyMetadata(patch.event ?? event, { repository: "owner/repo", runId: 20, attempts: 2, sleep: async () => {}, api: async route => {
-    if (route.startsWith("/pulls/")) return patch.current ?? pr;
-    if (route.includes("/jobs?")) return { total_count: patch.count ?? 3, jobs: patch.jobs ?? jobs };
-    return { workflow_runs: patch.runs ?? [run] };
-  } });
-  assert.equal((await verify()).reused_run, 10);
-  for (const mutation of [
-    { head_sha: "x" }, { repository: { full_name: "other/repo" } }, { event: "workflow_dispatch" },
-    { path: ".github/workflows/other.yml" }, { id: 21 }, { conclusion: "failure" },
-    { pull_requests: [{ ...pr, base: { ...pr.base, ref: "dev" } }] },
-    { pull_requests: [{ ...pr, base: { ...pr.base, sha: "c".repeat(40) } }] },
-    { pull_requests: [{ ...pr, head: { ...pr.head, repo: { id: 2 } } }] }
-  ]) await assert.rejects(verify({ runs: [{ ...run, ...mutation }] }));
-  for (const conclusion of ["skipped", "cancelled", "failure", null]) {
-    await assert.rejects(verify({ jobs: jobs.map(job => job.name === "verify / gate" ? { ...job, conclusion } : job) }));
-  }
-  await assert.rejects(verify({ jobs: [{ name: "verify", conclusion: "skipped" }] }));
-  await assert.rejects(verify({ count: 101 }));
-  await assert.rejects(verify({ event: { ...event, changes: { base: {} } } }));
-  await assert.rejects(verify({ current: { ...pr, base: { ...pr.base, ref: "dev" } } }));
-  await assert.rejects(verify({ runs: [{ ...run, status: "in_progress", conclusion: null }] }), /still pending/);
-  // Never fall back to an older passing run after a newer verification failed.
-  await assert.rejects(verify({ runs: [run, { ...run, id: 11, conclusion: "failure" }] }));
-  let polls = 0;
-  const result = await verifyMetadata(event, { repository: "owner/repo", runId: 20, attempts: 2, sleep: async () => {}, api: async route => {
-    if (route.startsWith("/pulls/")) return pr;
-    if (route.includes("/jobs?")) return { total_count: jobs.length, jobs };
-    return { workflow_runs: [{ ...run, status: ++polls === 1 ? "in_progress" : "completed" }] };
-  } });
-  assert.equal(result.status, "PASSED"); assert.equal(polls, 2);
 });

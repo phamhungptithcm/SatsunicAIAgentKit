@@ -14,9 +14,10 @@ export function assertWorkflowContract(root) {
   assert.deepEqual(events(release), ["push"]);
   assert.deepEqual(events(verify), ["workflow_call"]);
   assert.deepEqual(events(svn), ["workflow_call"]);
-  assert.match(ci, /pull_request:\n    branches: \[dev, main\]\n    types: \[opened, synchronize, reopened, edited\]/);
+  assert.match(ci, /pull_request:\n    branches: \[dev, main\]\n    types: \[opened, synchronize, reopened\]/);
   assert.match(release, /push:\n    branches: \[main\]/);
-  assert.ok(ci.includes("group: ci-${{ github.event.action == 'edited' && github.event.changes.base == null && format('metadata-{0}', github.run_id) || github.event.pull_request.number || github.ref }}"), "Metadata edits must not cancel candidate verification");
+  assert.ok(ci.includes("group: ci-${{ github.event.pull_request.number || github.ref }}"));
+  assert.doesNotMatch(ci, /edited|metadata-gate/, "Metadata edits must not create workflow runs");
   assert.match(ci, /cancel-in-progress: true/);
   assert.doesNotMatch(verify + svn, /^\s*concurrency:/m, "Called workflows must not cancel their caller");
   for (const text of [ci, release, verify, svn]) {
@@ -25,8 +26,8 @@ export function assertWorkflowContract(root) {
     for (const match of text.matchAll(/uses: (actions\/[^\s]+)/g)) assert.match(match[1], /@[a-f0-9]{40}$/, "Actions must be SHA pinned");
   }
   assert.doesNotMatch(ci + verify + svn, /id-token: write|contents: write|--publish/);
-  assert.match(ci, /name: required-suite\n    needs: \[verify\]\n    if: always\(\)/);
-  assert.match(ci, /node scripts\/ci\/metadata-gate.mjs/);
+  assert.ok(ci.includes("name: ${{ github.event_name == 'workflow_dispatch' && 'manual-suite' || (github.base_ref == 'dev' || github.event.merge_group.base_ref == 'refs/heads/dev') && 'work-suite' || 'required-suite' }}"), "Dev and manual checks must not qualify main");
+  assert.match(ci, /needs: \[verify\]\n    if: always\(\)/);
   assert.match(ci, /test "\$RESULT" = success\n\s+test "\$PASSED" = true/);
   assert.match(verify, /needs: \[plan, validate, platform, references, native-svn, package, archive-smoke\]/);
   assert.match(verify, /EXPECTED_JOBS: \$\{\{ needs.plan.outputs.expected \}\}/);

@@ -9,8 +9,8 @@ a new candidate, so main is verified independently of its PR merge-ref.
 | Work-branch push, no PR | None | Run checks locally or dispatch verification explicitly |
 | PR opened/updated/reopened into `dev` | `ci.yml` | Work tier; cancel obsolete runs for that PR |
 | PR into `main` | `ci.yml` | Integration tier |
-| PR base retargeted | `ci.yml` | Recalculate the target tier |
-| Title/body edit, ready-for-review or label change | No expensive verification | Metadata-only edits do not repeat checks |
+| PR base retargeted | No automatic run | Close/reopen the PR to verify its new target |
+| Title/body edit, ready-for-review or label change | None | No workflow run or waiting runner |
 | Push to `dev` | None | Its incoming PR already ran; the outgoing PR into main owns promotion checks |
 | Merge queue | `ci.yml` | Integration checks on the queue candidate |
 | Push to `main`, unchanged version | `npm-publish.yml` | Verify the new commit, never publish |
@@ -40,13 +40,16 @@ There is no required release branch or manual tag step.
 Changes to CI, package/lock files, verification policy or publication code select
 release coverage even in a work PR. Unknown paths and unavailable diff history
 also select the full tier. Docs are shipped in this package, so docs-only work
-still receives canonical verification. There is no workflow-level path filter. Metadata-only PR edits use a separate
-concurrency group, so they cannot cancel verification. Their small gate job checks
-the existing full verification run for the exact PR head, base commit and target
-branch. If that run is still active, the gate waits for it (bounded to one hour);
-it never starts duplicate tests or accepts a skipped gate. This is necessary
-because GitHub evaluates only the latest check suite for each workflow. Missing,
-failed or mismatched verification blocks the metadata gate.
+still receives canonical verification. There is no workflow-level path filter. Title/body edits do not trigger a workflow. One source push to an open PR creates
+one verification run. The `edited` event is deliberately excluded: GitHub cannot
+filter that event to target-branch changes without also creating runs for prose
+edits. After retargeting a PR, close and reopen it to run the new target's checks.
+Prefer a separate promotion PR from `dev` to `main` over retargeting a work PR.
+
+Protect `work-suite` on `dev` and `required-suite` on `main`, with strict checks.
+These distinct names prevent a lightweight dev result from satisfying main's
+integration requirement after a retarget. Manual runs report `manual-suite` and
+cannot substitute for a PR gate. Merge-queue checks use their target's gate name.
 
 The immutable-baseline check preserves existing npm script definitions.
 `ci-verification.mjs` still executes every canonical handoff obligation through
@@ -68,8 +71,9 @@ retried into success. Platform jobs allow 25 minutes for development smoke and
 
 The reusable gate requires every expected job result, including explicitly
 planned skips, and rejects missing, failed, cancelled or unexpectedly skipped
-jobs. Both entry points expose the stable top-level `required-suite` check.
-Protect that check and require independent review for workflow/policy changes;
+jobs. PR/merge-queue runs expose the target-specific gate described above; main pushes
+expose `required-suite`. Protect the matching check and require independent review
+for workflow/policy changes;
 CI success is executable evidence, not a replacement for independent review.
 
 ## Release authority and recovery
@@ -131,7 +135,7 @@ This exception does not suppress other YAML/expression errors. Remove it when
 updating to a linter version that recognizes the field.
 
 Rollout requires merging this change, creating `dev` from the intended integration
-baseline, and verifying protection on both `dev` and `main` uses `required-suite`.
+baseline, and verifying `dev` requires `work-suite` and `main` requires `required-suite`.
 Replace old individually named required matrix jobs only after the new gate is
 present and passing. Do not remove protection before the replacement gate exists.
 Check the npm trusted publisher's repository/workflow identity; keep its filename
